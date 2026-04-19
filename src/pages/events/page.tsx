@@ -46,32 +46,15 @@ export default function EventsPage() {
       <section className="pb-14 pt-36">
         <div className="section-frame">
           <div className="surface-card overflow-hidden p-6 sm:p-8 lg:p-10">
-            <div className="grid gap-8 lg:grid-cols-[1fr_320px] lg:items-end">
-              <div>
-                <div className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Marketplace</div>
-                <h1 className="text-5xl font-bold text-slate-900">
-                  Discover ticketed experiences your audience can buy now.
-                </h1>
-                <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-500">
-                  Search concerts, conferences, food activations, and community events. Checkout is backed by the new
-                  TypeScript + MongoDB API in this repo.
-                </p>
-              </div>
-
-              <div className="rounded-[28px] bg-[var(--pp-charcoal)] p-6 text-white">
-                <div className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--pp-gold-soft)]">
-                  Need operator access?
-                </div>
-                <p className="text-sm leading-7 text-slate-300">
-                  Head to the admin workspace to create events, review orders, and scan tickets live.
-                </p>
-                <a
-                  href="/admin/login"
-                  className="mt-4 inline-flex rounded-full bg-[var(--pp-gold)] px-4 py-2 text-sm font-semibold text-[var(--pp-charcoal)]"
-                >
-                  Open dashboard
-                </a>
-              </div>
+            <div>
+              <div className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Marketplace</div>
+              <h1 className="text-5xl font-bold text-slate-900">
+                Discover ticketed experiences your audience can buy now.
+              </h1>
+              <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-500">
+                Search concerts, conferences, food activations, and community events. Checkout is backed by the new
+                TypeScript + MongoDB API in this repo.
+              </p>
             </div>
 
             <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">

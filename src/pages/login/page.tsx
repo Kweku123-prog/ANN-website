@@ -1,6 +1,6 @@
 import { AlertCircle, LockKeyhole, Ticket, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError } from "../../api/client";
 import Footer from "../../components/feature/Footer";
 import Navbar from "../../components/feature/Navbar";
@@ -181,13 +181,6 @@ export default function CustomerLoginPage() {
                 </button>
               </form>
 
-              <p className="mt-6 text-sm text-slate-500">
-                Admin access is separate. Use{" "}
-                <Link to="/admin/login" className="font-semibold text-slate-900">
-                  the admin login
-                </Link>{" "}
-                for organizers and scanners.
-              </p>
             </div>
           </div>
         </div>

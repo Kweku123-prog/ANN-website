@@ -1,12 +1,10 @@
 import {
   ArrowRight,
-  BarChart3,
   CalendarDays,
   QrCode,
   ReceiptText,
   ShieldCheck,
   Sparkles,
-  Ticket,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -99,13 +97,11 @@ export default function HomePage() {
     return () => window.clearInterval(sliderTimer);
   }, [heroSlides.length]);
 
-  const activeSlide = heroSlides[activeSlideIndex];
-
   return (
     <div className="min-h-screen">
       <Navbar />
 
-      <section className="relative overflow-hidden pb-24 pt-36">
+      <section className="relative flex min-h-[640px] items-center overflow-hidden pb-24 pt-36">
         <div className="absolute inset-0">
           {heroSlides.map((slide, slideIndex) => (
             <img
@@ -122,72 +118,27 @@ export default function HomePage() {
         </div>
 
         <div className="section-frame relative">
-          <div className="grid gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
-            <div className="relative z-10">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] text-[var(--pp-gold-soft)] backdrop-blur">
-                <Sparkles size={14} />
-                Inspired by modern African ticketing platforms
-              </div>
-              <h1 className="max-w-4xl text-5xl font-bold leading-[1.02] text-white sm:text-6xl lg:text-7xl">
-                A full ticketing stack for live events, launch nights, and venue operations.
-              </h1>
-              <p className="mt-6 max-w-2xl text-base leading-8 text-slate-200 sm:text-lg">
-                PulsePass gives attendees a polished discovery and checkout flow, while organizers get an Egotickets-style
-                control room for inventory, orders, payouts, and QR gate scanning.
-              </p>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  to="/events"
-                  className="pill-button gold-glow bg-[var(--pp-gold)] px-6 py-4 text-base text-[var(--pp-charcoal)]"
-                >
-                  Explore events
-                  <ArrowRight size={18} />
-                </Link>
-                <Link to="/admin/login" className="pill-button bg-[var(--pp-charcoal)] px-6 py-4 text-base text-white">
-                  Open admin console
-                  <BarChart3 size={18} />
-                </Link>
-              </div>
+          <div className="relative z-10">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] text-[var(--pp-gold-soft)] backdrop-blur">
+              <Sparkles size={14} />
+              Inspired by modern African ticketing platforms
             </div>
+            <h1 className="max-w-4xl text-3xl font-bold leading-[1.1] text-white sm:text-4xl lg:text-5xl">
+              A full ticketing stack for live events, launch nights, and venue operations.
+            </h1>
+            <p className="mt-6 max-w-2xl text-base leading-8 text-slate-200 sm:text-lg">
+              Ticket PayNow Services gives attendees a polished discovery and checkout flow, while organizers get an Egotickets-style
+              control room for inventory, orders, payouts, and QR gate scanning.
+            </p>
 
-            <div className="relative z-10 flex min-h-[560px] items-end justify-end">
-              <div className="w-full max-w-[520px] space-y-4">
-                <div className="flex items-start justify-between gap-4 rounded-[28px] border border-white/10 bg-black/35 p-5 backdrop-blur">
-                  <div>
-                    <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-[var(--pp-gold-soft)]">
-                      <Ticket size={14} />
-                      {activeSlide.meta}
-                    </div>
-                    <h2 className="mt-4 text-3xl font-bold text-white">{activeSlide.title}</h2>
-                    <p className="mt-3 max-w-md text-sm leading-7 text-slate-200">{activeSlide.detail}</p>
-                  </div>
-                  <div className="flex gap-2 pt-1">
-                    {heroSlides.map((slide, slideIndex) => (
-                      <button
-                        key={`${slide.title}-dot`}
-                        type="button"
-                        aria-label={`Show slide ${slideIndex + 1}`}
-                        onClick={() => setActiveSlideIndex(slideIndex)}
-                        className={`h-2.5 rounded-full transition-all ${
-                          slideIndex === activeSlideIndex ? "w-10 bg-[var(--pp-gold)]" : "w-2.5 bg-white/35"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                <div className="rounded-[28px] border border-white/10 bg-black/35 p-5 backdrop-blur">
-                  <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-white">
-                    <Sparkles size={14} />
-                    Featured event background
-                  </div>
-                  <p className="text-sm leading-7 text-slate-200">
-                    The hero rotates through concert and event imagery so the landing page feels like a live marketplace
-                    instead of an analytics screen.
-                  </p>
-                </div>
-              </div>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link
+                to="/events"
+                className="pill-button gold-glow bg-[var(--pp-gold)] px-6 py-4 text-base text-[var(--pp-charcoal)]"
+              >
+                Explore events
+                <ArrowRight size={18} />
+              </Link>
             </div>
           </div>
         </div>

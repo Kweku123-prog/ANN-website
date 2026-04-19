@@ -16,12 +16,12 @@ export default function Hero() {
       {/* Content */}
       <div className="relative z-10 max-w-7xl mx-auto px-8 py-32 text-center w-full">
         <h1 className="text-6xl md:text-7xl font-bold text-white mb-6" style={{ fontFamily: 'Inter, sans-serif' }}>
-          Experience Live Events
+          Live Events,
           <br />
-          <span className="text-[#FDB913]">Like Never Before</span>
+          <span className="text-[#FDB913]">Made Simple</span>
         </h1>
         <p className="text-xl text-white/90 mb-10 max-w-2xl mx-auto" style={{ fontFamily: 'Inter, sans-serif' }}>
-          Discover and book tickets to the hottest concerts, festivals, sports events, and more across Africa
+          Book tickets to the best events across Africa.
         </p>
         <div className="flex items-center justify-center gap-4">
           <Link

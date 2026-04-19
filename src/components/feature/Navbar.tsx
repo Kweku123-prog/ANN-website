@@ -6,7 +6,6 @@ const navLinks = [
   { to: "/", label: "Home" },
   { to: "/events", label: "Events" },
   { to: "/tickets", label: "My Tickets" },
-  { to: "/admin/login", label: "Admin" },
 ];
 
 export default function Navbar() {
@@ -36,8 +35,8 @@ export default function Navbar() {
               <Ticket size={18} />
             </div>
             <div className="min-w-0">
-              <div className={`text-xs font-bold uppercase tracking-[0.28em] ${isScrolled ? "text-slate-500" : "text-[#9c6a1b]"}`}>
-                PulsePass
+              <div className={`text-xs font-bold uppercase tracking-[0.2em] ${isScrolled ? "text-slate-500" : "text-[#9c6a1b]"}`}>
+                Ticket PayNow Services
               </div>
               <div className={`truncate text-base font-bold ${isScrolled ? "text-slate-900" : "text-[var(--pp-charcoal)]"}`}>
                 Event Command Center

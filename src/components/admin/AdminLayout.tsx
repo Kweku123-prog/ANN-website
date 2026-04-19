@@ -51,7 +51,7 @@ export default function AdminLayout() {
           <div className="bg-[var(--pp-charcoal)] px-6 py-6 text-white">
             <div className="admin-chip bg-white/10 text-[var(--pp-gold-soft)]">
               <Ticket size={14} />
-              PulsePass
+              Ticket PayNow Services
             </div>
             <h2 className="mt-4 text-3xl font-bold">Organizer Studio</h2>
             <p className="mt-3 text-sm leading-7 text-slate-300">
