@@ -1,0 +1,150 @@
+import type {
+  AdminAccount,
+  CustomerAccount,
+  DashboardSummary,
+  EventItem,
+  MobileMoneyNetwork,
+  Order,
+  PaymentMethod,
+} from "../types/api";
+
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000/api";
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+type RequestOptions = RequestInit & {
+  token?: string | null;
+};
+
+async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { token, headers, ...init } = options;
+
+  const response = await fetch(`${API_URL}${path}`, {
+    cache: "no-store",
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...headers,
+    },
+  });
+
+  if (!response.ok) {
+    const body = (await response.json().catch(() => ({ message: "Request failed" }))) as { message?: string };
+    throw new ApiError(response.status, body.message ?? "Request failed");
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  return (await response.json()) as T;
+}
+
+function queryString(params: Record<string, string | undefined>) {
+  const search = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value) {
+      search.set(key, value);
+    }
+  });
+  const output = search.toString();
+  return output ? `?${output}` : "";
+}
+
+export const publicApi = {
+  listEvents: (params?: { search?: string; category?: string; featured?: boolean }) =>
+    request<{ events: EventItem[] }>(
+      `/events${queryString({
+        search: params?.search,
+        category: params?.category,
+        featured: params?.featured ? "true" : undefined,
+      })}`
+    ),
+  getEvent: (id: string) => request<{ event: EventItem }>(`/events/${id}`),
+  lookupOrders: (params: { email?: string; reference?: string }) =>
+    request<{ orders: Order[] }>(
+      `/orders/lookup${queryString({
+        email: params.email,
+        reference: params.reference,
+      })}`
+    ),
+};
+
+export const customerApi = {
+  register: (payload: { name: string; email: string; phone: string; password: string }) =>
+    request<{ token: string; user: CustomerAccount; sessionExpiresInMinutes: number }>("/auth/customer/register", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  login: (payload: { email: string; password: string }) =>
+    request<{ token: string; user: CustomerAccount; sessionExpiresInMinutes: number }>("/auth/customer/login", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  me: (token: string) =>
+    request<{ user: CustomerAccount; sessionExpiresInMinutes: number }>("/auth/customer/me", { token }),
+  checkout: (
+    token: string,
+    payload: {
+      eventId: string;
+      customer: { name: string; email: string; phone: string };
+      items: Array<{ ticketTierId: string; quantity: number }>;
+      paymentMethod: PaymentMethod;
+      mobileNetwork?: MobileMoneyNetwork;
+    }
+  ) =>
+    request<{ order: Order }>("/orders/checkout", {
+      token,
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  myOrders: (token: string, params?: { reference?: string }) =>
+    request<{ orders: Order[] }>(
+      `/orders/my${queryString({
+        reference: params?.reference,
+      })}`,
+      { token }
+    ),
+};
+
+export const adminApi = {
+  login: (payload: { email: string; password: string }) =>
+    request<{ token: string; admin: AdminAccount }>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  me: (token: string) => request<{ admin: AdminAccount }>("/auth/me", { token }),
+  dashboard: (token: string) => request<DashboardSummary>("/admin/dashboard", { token }),
+  listEvents: (token: string) => request<{ events: EventItem[] }>("/admin/events", { token }),
+  saveEvent: (token: string, payload: Partial<EventItem>, id?: string) =>
+    request<{ event: EventItem }>(id ? `/admin/events/${id}` : "/admin/events", {
+      token,
+      method: id ? "PUT" : "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteEvent: (token: string, id: string) =>
+    request<void>(`/admin/events/${id}`, {
+      token,
+      method: "DELETE",
+    }),
+  listOrders: (token: string) => request<{ orders: Order[] }>("/admin/orders", { token }),
+  scanTicket: (token: string, ticketCode: string) =>
+    request<{
+      message: string;
+      orderReference: string;
+      event: Order["event"];
+      ticket: Order["tickets"][number];
+    }>("/admin/tickets/scan", {
+      token,
+      method: "POST",
+      body: JSON.stringify({ ticketCode }),
+    }),
+};
