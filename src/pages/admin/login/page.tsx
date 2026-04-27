@@ -8,8 +8,8 @@ export default function AdminLoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [credentials, setCredentials] = useState({
-    email: "admin@ticketpaynowservices.com",
-    password: "ChangeMe123!",
+    email: "",
+    password: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
