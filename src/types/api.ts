@@ -1,4 +1,4 @@
-export type PaymentMethod = "mobile-money" | "card" | "bank-transfer";
+export type PaymentMethod = "mobile-money" | "card" | "bank-transfer" | "cash" | "comp";
 export type MobileMoneyNetwork = "mtn" | "vodafone" | "airteltigo";
 
 export interface TicketTier {
@@ -135,6 +135,38 @@ export interface DashboardSummary {
     city: string;
     status: string;
     sold: number;
+    revenue: number;
+  }>;
+}
+
+export interface EventDashboard {
+  event: EventItem;
+  stats: {
+    capacity: number;
+    totalSold: number;
+    available: number;
+    ticketsSold: number;
+    checkedIn: number;
+    grossRevenue: number;
+    paidOrders: number;
+    totalOrders: number;
+    pendingOrders: number;
+    sellThrough: number;
+  };
+  tierStats: Array<{
+    id: string;
+    name: string;
+    price: number;
+    quantity: number;
+    sold: number;
+    available: number;
+    revenue: number;
+    itemsSold: number;
+  }>;
+  recentOrders: Order[];
+  salesByDay: Array<{
+    date: string;
+    count: number;
     revenue: number;
   }>;
 }

@@ -2,6 +2,7 @@ import type {
   AdminAccount,
   CustomerAccount,
   DashboardSummary,
+  EventDashboard,
   EventItem,
   MobileMoneyNetwork,
   Order,
@@ -126,6 +127,8 @@ export const adminApi = {
   me: (token: string) => request<{ admin: AdminAccount }>("/auth/me", { token }),
   dashboard: (token: string) => request<DashboardSummary>("/admin/dashboard", { token }),
   listEvents: (token: string) => request<{ events: EventItem[] }>("/admin/events", { token }),
+  eventDashboard: (token: string, id: string) =>
+    request<EventDashboard>(`/admin/events/${id}/dashboard`, { token }),
   saveEvent: (token: string, payload: Partial<EventItem>, id?: string) =>
     request<{ event: EventItem }>(id ? `/admin/events/${id}` : "/admin/events", {
       token,
@@ -138,6 +141,23 @@ export const adminApi = {
       method: "DELETE",
     }),
   listOrders: (token: string) => request<{ orders: Order[] }>("/admin/orders", { token }),
+  getOrder: (token: string, reference: string) =>
+    request<{ order: Order }>(`/admin/orders/${reference}`, { token }),
+  issueTickets: (
+    token: string,
+    eventId: string,
+    payload: {
+      items: Array<{ ticketTierId: string; quantity: number; attendees?: string[] }>;
+      customer?: { name?: string; email?: string; phone?: string };
+      paymentMethod: "cash" | "card" | "comp" | "mobile-money" | "bank-transfer";
+      notes?: string;
+    }
+  ) =>
+    request<{ order: Order }>(`/admin/events/${eventId}/issue-tickets`, {
+      token,
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
   scanTicket: (token: string, ticketCode: string) =>
     request<{
       message: string;

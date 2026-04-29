@@ -2,7 +2,58 @@ import { ImagePlus, Loader2, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { adminApi } from "../../api/client";
 import { useAdminAuth } from "../../context/AdminAuthContext";
+import { useToast } from "../../context/ToastContext";
 import type { EventItem } from "../../types/api";
+
+type FormErrors = Record<string, string>;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validateEventForm(form: EventFormState): FormErrors {
+  const errors: FormErrors = {};
+
+  if (!form.title.trim()) errors.title = "Title is required";
+  if (!form.category.trim()) errors.category = "Category is required";
+  if (!form.city.trim()) errors.city = "City is required";
+  if (!form.venue.trim()) errors.venue = "Venue is required";
+  if (!form.address.trim()) errors.address = "Address is required";
+  if (!form.date) errors.date = "Date is required";
+  if (!form.time) errors.time = "Start time is required";
+  if (!form.image.trim()) errors.image = "A cover image is required";
+  if (!form.description.trim()) errors.description = "Description is required";
+  if (!form.organizerName.trim()) errors.organizerName = "Organizer name is required";
+
+  if (!form.organizerEmail.trim()) {
+    errors.organizerEmail = "Organizer email is required";
+  } else if (!EMAIL_PATTERN.test(form.organizerEmail.trim())) {
+    errors.organizerEmail = "Enter a valid email address";
+  }
+
+  const capacity = Number(form.capacity);
+  if (!form.capacity || !Number.isFinite(capacity) || capacity < 1) {
+    errors.capacity = "Capacity must be at least 1";
+  }
+
+  if (form.ticketTiers.length === 0) {
+    errors.ticketTiers = "Add at least one ticket tier";
+  }
+
+  form.ticketTiers.forEach((tier, index) => {
+    if (!tier.name.trim()) errors[`ticketTiers.${index}.name`] = "Tier name is required";
+
+    const price = Number(tier.price);
+    if (tier.price === "" || !Number.isFinite(price) || price < 0) {
+      errors[`ticketTiers.${index}.price`] = "Price must be 0 or more";
+    }
+
+    const quantity = Number(tier.quantity);
+    if (!tier.quantity || !Number.isFinite(quantity) || quantity < 1) {
+      errors[`ticketTiers.${index}.quantity`] = "Quantity must be at least 1";
+    }
+  });
+
+  return errors;
+}
 
 type TierDraft = {
   id?: string;
@@ -120,11 +171,42 @@ export default function EventEditor({
   onClose: () => void;
   onSubmit: (payload: Partial<EventItem>) => Promise<void>;
 }) {
+  const { showToast } = useToast();
   const [form, setForm] = useState<EventFormState>(defaultState);
+  const [errors, setErrors] = useState<FormErrors>({});
 
   useEffect(() => {
     setForm(toFormState(event));
+    setErrors({});
   }, [event, isOpen]);
+
+  const updateField = (key: keyof EventFormState, value: string) => {
+    setForm((current) => ({ ...current, [key]: value }));
+    if (errors[key]) {
+      setErrors((current) => {
+        const next = { ...current };
+        delete next[key];
+        return next;
+      });
+    }
+  };
+
+  const updateTier = (index: number, key: keyof TierDraft, value: string) => {
+    setForm((current) => ({
+      ...current,
+      ticketTiers: current.ticketTiers.map((entry, tierIndex) =>
+        tierIndex === index ? { ...entry, [key]: value } : entry
+      ),
+    }));
+    const errorKey = `ticketTiers.${index}.${key}`;
+    if (errors[errorKey]) {
+      setErrors((current) => {
+        const next = { ...current };
+        delete next[errorKey];
+        return next;
+      });
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -153,6 +235,15 @@ export default function EventEditor({
           className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:grid lg:grid-cols-[1fr_360px] lg:overflow-hidden"
           onSubmit={async (eventSubmit) => {
             eventSubmit.preventDefault();
+
+            const validationErrors = validateEventForm(form);
+            if (Object.keys(validationErrors).length > 0) {
+              setErrors(validationErrors);
+              showToast("Please fix the highlighted fields and try again", "error");
+              return;
+            }
+
+            setErrors({});
             await onSubmit({
               title: form.title,
               category: form.category,
@@ -186,55 +277,78 @@ export default function EventEditor({
         >
           <div className="space-y-6 px-6 py-6 lg:min-h-0 lg:overflow-y-auto">
             <section>
-              <h3 className="ego-eyebrow">Cover image</h3>
+              <h3 className="ego-eyebrow">
+                Cover image <RequiredMark />
+              </h3>
               <ImageUploadField
                 value={form.image}
-                onChange={(url) => setForm((current) => ({ ...current, image: url }))}
+                error={errors.image}
+                onChange={(url) => updateField("image", url)}
               />
             </section>
 
             <section>
               <h3 className="ego-eyebrow">Basics</h3>
               <div className="mt-3 grid gap-4 md:grid-cols-2">
-                {[
-                  { label: "Title", key: "title" },
-                  { label: "Category", key: "category" },
-                  { label: "City", key: "city" },
-                  { label: "Venue", key: "venue" },
-                  { label: "Date", key: "date", type: "date" },
-                  { label: "Start time", key: "time", type: "time" },
-                  { label: "Doors open", key: "doorsOpen", type: "time" },
-                  { label: "Capacity", key: "capacity", type: "number" },
-                  { label: "Organizer name", key: "organizerName" },
-                  { label: "Organizer email", key: "organizerEmail", type: "email" },
-                  { label: "Sponsor", key: "sponsor" },
-                ].map((field) => (
-                  <label key={field.key} className="block">
-                    <span className="mb-1.5 block text-sm font-semibold text-[#0b1220]">{field.label}</span>
-                    <input
-                      type={field.type ?? "text"}
-                      value={form[field.key as keyof EventFormState] as string}
-                      onChange={(inputEvent) =>
-                        setForm((current) => ({
-                          ...current,
-                          [field.key]: inputEvent.target.value,
-                        }))
-                      }
-                      className="ego-input"
-                    />
-                  </label>
-                ))}
+                {(
+                  [
+                    { label: "Title", key: "title", required: true },
+                    { label: "Category", key: "category", required: true },
+                    { label: "City", key: "city", required: true },
+                    { label: "Venue", key: "venue", required: true },
+                    { label: "Date", key: "date", type: "date", required: true },
+                    { label: "Start time", key: "time", type: "time", required: true },
+                    { label: "Doors open", key: "doorsOpen", type: "time" },
+                    { label: "Capacity", key: "capacity", type: "number", required: true },
+                    { label: "Organizer name", key: "organizerName", required: true },
+                    { label: "Organizer email", key: "organizerEmail", type: "email", required: true },
+                    { label: "Sponsor", key: "sponsor" },
+                  ] satisfies ReadonlyArray<{
+                    label: string;
+                    key: keyof EventFormState;
+                    type?: string;
+                    required?: boolean;
+                  }>
+                ).map((field) => {
+                  const errorMessage = errors[field.key];
+                  return (
+                    <label key={field.key} className="block">
+                      <span className="mb-1.5 block text-sm font-semibold text-[#0b1220]">
+                        {field.label}
+                        {field.required && <RequiredMark />}
+                      </span>
+                      <input
+                        type={field.type ?? "text"}
+                        value={form[field.key] as string}
+                        onChange={(inputEvent) => updateField(field.key, inputEvent.target.value)}
+                        aria-invalid={Boolean(errorMessage)}
+                        className={`ego-input ${
+                          errorMessage
+                            ? "border-[#dc2626] focus:border-[#dc2626] focus:ring-[rgba(220,38,38,0.12)]"
+                            : ""
+                        }`}
+                      />
+                      {errorMessage && <FieldError message={errorMessage} />}
+                    </label>
+                  );
+                })}
               </div>
 
               <label className="mt-4 block">
-                <span className="mb-1.5 block text-sm font-semibold text-[#0b1220]">Address</span>
+                <span className="mb-1.5 block text-sm font-semibold text-[#0b1220]">
+                  Address <RequiredMark />
+                </span>
                 <input
                   value={form.address}
-                  onChange={(inputEvent) =>
-                    setForm((current) => ({ ...current, address: inputEvent.target.value }))
-                  }
-                  className="ego-input"
+                  onChange={(inputEvent) => updateField("address", inputEvent.target.value)}
+                  aria-invalid={Boolean(errors.address)}
+                  className={`ego-input ${
+                    errors.address
+                      ? "border-[#dc2626] focus:border-[#dc2626] focus:ring-[rgba(220,38,38,0.12)]"
+                      : ""
+                  }`}
                 />
+                {errors.address && <FieldError message={errors.address} />}
               </label>
 
               <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -275,15 +389,21 @@ export default function EventEditor({
               <h3 className="ego-eyebrow">Story</h3>
               <div className="mt-3 grid gap-4">
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-[#0b1220]">Description</span>
+                  <span className="mb-1.5 block text-sm font-semibold text-[#0b1220]">
+                    Description <RequiredMark />
+                  </span>
                   <textarea
                     value={form.description}
-                    onChange={(inputEvent) =>
-                      setForm((current) => ({ ...current, description: inputEvent.target.value }))
-                    }
+                    onChange={(inputEvent) => updateField("description", inputEvent.target.value)}
                     rows={5}
-                    className="ego-input resize-none"
+                    aria-invalid={Boolean(errors.description)}
+                    className={`ego-input resize-none ${
+                      errors.description
+                        ? "border-[#dc2626] focus:border-[#dc2626] focus:ring-[rgba(220,38,38,0.12)]"
+                        : ""
+                    }`}
                   />
+                  {errors.description && <FieldError message={errors.description} />}
                 </label>
 
                 <label className="block">
@@ -342,6 +462,11 @@ export default function EventEditor({
             </div>
 
             <div className="space-y-3 p-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+              {errors.ticketTiers && (
+                <div className="rounded-lg border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] px-3 py-2 text-xs font-semibold text-[#b91c1c]">
+                  {errors.ticketTiers}
+                </div>
+              )}
               {form.ticketTiers.map((tier, index) => (
                 <div
                   key={`${tier.id ?? "new"}-${index}`}
@@ -369,32 +494,43 @@ export default function EventEditor({
                   </div>
 
                   <div className="space-y-3">
-                    {[
-                      { label: "Name", key: "name" },
-                      { label: "Description", key: "description" },
-                      { label: "Price", key: "price", type: "number" },
-                      { label: "Quantity", key: "quantity", type: "number" },
-                      { label: "Already sold", key: "sold", type: "number" },
-                    ].map((field) => (
-                      <label key={field.key} className="block">
-                        <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">
-                          {field.label}
-                        </span>
-                        <input
-                          type={field.type ?? "text"}
-                          value={tier[field.key as keyof TierDraft] as string}
-                          onChange={(inputEvent) =>
-                            setForm((current) => ({
-                              ...current,
-                              ticketTiers: current.ticketTiers.map((entry, tierIndex) =>
-                                tierIndex === index ? { ...entry, [field.key]: inputEvent.target.value } : entry
-                              ),
-                            }))
-                          }
-                          className="ego-input !py-2"
-                        />
-                      </label>
-                    ))}
+                    {(
+                      [
+                        { label: "Name", key: "name", required: true },
+                        { label: "Description", key: "description" },
+                        { label: "Price", key: "price", type: "number", required: true },
+                        { label: "Quantity", key: "quantity", type: "number", required: true },
+                        { label: "Already sold", key: "sold", type: "number" },
+                      ] satisfies ReadonlyArray<{
+                        label: string;
+                        key: keyof TierDraft;
+                        type?: string;
+                        required?: boolean;
+                      }>
+                    ).map((field) => {
+                      const errorKey = `ticketTiers.${index}.${field.key}`;
+                      const errorMessage = errors[errorKey];
+                      return (
+                        <label key={field.key} className="block">
+                          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">
+                            {field.label}
+                            {field.required && <RequiredMark />}
+                          </span>
+                          <input
+                            type={field.type ?? "text"}
+                            value={tier[field.key] as string}
+                            onChange={(inputEvent) => updateTier(index, field.key, inputEvent.target.value)}
+                            aria-invalid={Boolean(errorMessage)}
+                            className={`ego-input !py-2 ${
+                              errorMessage
+                                ? "border-[#dc2626] focus:border-[#dc2626] focus:ring-[rgba(220,38,38,0.12)]"
+                                : ""
+                            }`}
+                          />
+                          {errorMessage && <FieldError message={errorMessage} />}
+                        </label>
+                      );
+                    })}
 
                     <label className="block">
                       <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">
@@ -569,9 +705,11 @@ function GalleryUploadField({
 function ImageUploadField({
   value,
   onChange,
+  error: externalError,
 }: {
   value: string;
   onChange: (url: string) => void;
+  error?: string;
 }) {
   const { token } = useAdminAuth();
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -650,7 +788,9 @@ function ImageUploadField({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[rgba(11,18,32,0.15)] bg-[#fafafa] px-6 py-10 text-center transition hover:border-[var(--pp-gold)] hover:bg-[#fff7f3] disabled:cursor-not-allowed disabled:opacity-60"
+          className={`flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-[#fafafa] px-6 py-10 text-center transition hover:border-[var(--pp-gold)] hover:bg-[#fff7f3] disabled:cursor-not-allowed disabled:opacity-60 ${
+            externalError ? "border-[#dc2626]" : "border-[rgba(11,18,32,0.15)]"
+          }`}
         >
           {uploading ? (
             <>
@@ -669,11 +809,27 @@ function ImageUploadField({
         </button>
       )}
 
-      {error && (
+      {(error || externalError) && (
         <div className="rounded-lg border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] px-3 py-2 text-xs font-semibold text-[#b91c1c]">
-          {error}
+          {error ?? externalError}
         </div>
       )}
     </div>
+  );
+}
+
+function RequiredMark() {
+  return (
+    <span className="ml-0.5 text-[#dc2626]" aria-hidden>
+      *
+    </span>
+  );
+}
+
+function FieldError({ message }: { message: string }) {
+  return (
+    <p role="alert" className="mt-1 text-xs font-semibold text-[#dc2626]">
+      {message}
+    </p>
   );
 }

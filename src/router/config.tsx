@@ -4,7 +4,9 @@ import RequireAdmin from "../components/admin/RequireAdmin";
 import RequireCustomer from "../components/auth/RequireCustomer";
 import NotFound from "../pages/NotFound";
 import AdminDashboard from "../pages/admin/dashboard/page";
+import AdminEventDetail from "../pages/admin/event-detail/page";
 import AdminEvents from "../pages/admin/events/page";
+import AdminPrintOrder from "../pages/admin/print-order/page";
 import AdminLogin from "../pages/admin/login/page";
 import AdminOrders from "../pages/admin/orders/page";
 import AdminScanner from "../pages/admin/scanner/page";
@@ -62,6 +64,14 @@ const routes: RouteObject[] = [
     element: <AdminLogin />,
   },
   {
+    path: "/admin/orders/:reference/print",
+    element: (
+      <RequireAdmin>
+        <AdminPrintOrder />
+      </RequireAdmin>
+    ),
+  },
+  {
     path: "/admin",
     element: (
       <RequireAdmin>
@@ -76,6 +86,10 @@ const routes: RouteObject[] = [
       {
         path: "events",
         element: <AdminEvents />,
+      },
+      {
+        path: "events/:id",
+        element: <AdminEventDetail />,
       },
       {
         path: "orders",

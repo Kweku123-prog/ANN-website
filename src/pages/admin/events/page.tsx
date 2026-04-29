@@ -1,9 +1,11 @@
 import { CalendarDays, MapPin, PenSquare, Plus, Search, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { adminApi } from "../../../api/client";
 import EventEditor from "../../../components/admin/EventEditor";
 import LoadingState from "../../../components/common/LoadingState";
 import { useAdminAuth } from "../../../context/AdminAuthContext";
+import { useToast } from "../../../context/ToastContext";
 import type { EventItem } from "../../../types/api";
 import { formatCompactDate, formatCurrency } from "../../../utils/format";
 
@@ -21,6 +23,8 @@ function badgeFor(status?: string) {
 
 export default function AdminEventsPage() {
   const { token } = useAdminAuth();
+  const { showToast } = useToast();
+  const navigate = useNavigate();
   const [events, setEvents] = useState<EventItem[]>([]);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
@@ -39,7 +43,9 @@ export default function AdminEventsPage() {
       const response = await adminApi.listEvents(token);
       setEvents(response.events);
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Could not load events");
+      const message = requestError instanceof Error ? requestError.message : "Could not load events";
+      setError(message);
+      showToast(message, "error");
     } finally {
       setIsLoading(false);
     }
@@ -128,7 +134,19 @@ export default function AdminEventsPage() {
             const total = event.stats.totalSold + event.stats.available;
             const sellThrough = total > 0 ? Math.round((event.stats.totalSold / total) * 100) : 0;
             return (
-              <article key={event.id} className="ego-surface group overflow-hidden">
+              <article
+                key={event.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => navigate(`/admin/events/${event.id}`)}
+                onKeyDown={(keyEvent) => {
+                  if (keyEvent.key === "Enter" || keyEvent.key === " ") {
+                    keyEvent.preventDefault();
+                    navigate(`/admin/events/${event.id}`);
+                  }
+                }}
+                className="ego-surface group cursor-pointer overflow-hidden transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-20px_rgba(11,18,32,0.25)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pp-gold)]"
+              >
                 <div className="relative h-44 overflow-hidden">
                   <img
                     src={event.image}
@@ -187,7 +205,8 @@ export default function AdminEventsPage() {
                   <div className="flex gap-2 pt-1">
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={(buttonEvent) => {
+                        buttonEvent.stopPropagation();
                         setEditingEvent(event);
                         setIsEditorOpen(true);
                       }}
@@ -197,15 +216,20 @@ export default function AdminEventsPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={async () => {
+                      onClick={async (buttonEvent) => {
+                        buttonEvent.stopPropagation();
                         if (!token) return;
                         const confirmed = window.confirm(`Delete "${event.title}"?`);
                         if (!confirmed) return;
                         try {
                           await adminApi.deleteEvent(token, event.id);
+                          showToast(`Deleted "${event.title}"`, "success");
                           await loadEvents();
                         } catch (requestError) {
-                          setError(requestError instanceof Error ? requestError.message : "Could not delete event");
+                          const message =
+                            requestError instanceof Error ? requestError.message : "Could not delete event";
+                          setError(message);
+                          showToast(message, "error");
                         }
                       }}
                       className="ego-btn-danger"
@@ -230,13 +254,18 @@ export default function AdminEventsPage() {
           if (!token) return;
           setIsSaving(true);
           setError(null);
+          const isUpdate = Boolean(editingEvent?.id);
           try {
             await adminApi.saveEvent(token, payload, editingEvent?.id);
             setIsEditorOpen(false);
             setEditingEvent(null);
+            showToast(isUpdate ? "Event updated" : "Event created", "success");
             await loadEvents();
           } catch (requestError) {
-            setError(requestError instanceof Error ? requestError.message : "Could not save event");
+            const message =
+              requestError instanceof Error ? requestError.message : "Could not save event";
+            setError(message);
+            showToast(message, "error");
           } finally {
             setIsSaving(false);
           }

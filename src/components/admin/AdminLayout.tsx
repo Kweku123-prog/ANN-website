@@ -39,6 +39,17 @@ const pageTitles: Record<string, { title: string; subtitle: string }> = {
   },
 };
 
+function resolvePageTitle(pathname: string) {
+  if (pageTitles[pathname]) return pageTitles[pathname];
+  if (pathname.startsWith("/admin/events/")) {
+    return {
+      title: "Event details",
+      subtitle: "Sales, inventory, and attendee activity for this event.",
+    };
+  }
+  return pageTitles["/admin"];
+}
+
 function initials(name?: string) {
   if (!name) return "AD";
   return name
@@ -53,7 +64,7 @@ function initials(name?: string) {
 export default function AdminLayout() {
   const { admin, signOut } = useAdminAuth();
   const location = useLocation();
-  const header = pageTitles[location.pathname] ?? pageTitles["/admin"];
+  const header = resolvePageTitle(location.pathname);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const sidebar = (
