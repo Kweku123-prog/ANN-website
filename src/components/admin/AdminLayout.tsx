@@ -7,17 +7,27 @@ import {
   QrCode,
   ReceiptText,
   Search,
+  ShieldCheck,
+  Users,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAdminAuth } from "../../context/AdminAuthContext";
+import type { AdminPermission } from "../../types/api";
 
-const navItems = [
+const navItems: Array<{
+  to: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  permission?: AdminPermission;
+}> = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/admin/events", label: "Events", icon: CalendarDays },
-  { to: "/admin/orders", label: "Orders", icon: ReceiptText },
-  { to: "/admin/scanner", label: "Check-in", icon: QrCode },
+  { to: "/admin/events", label: "Events", icon: CalendarDays, permission: "events:manage" },
+  { to: "/admin/orders", label: "Orders", icon: ReceiptText, permission: "orders:view" },
+  { to: "/admin/scanner", label: "Check-in", icon: QrCode, permission: "tickets:scan" },
+  { to: "/admin/users", label: "Users", icon: Users, permission: "users:view" },
+  { to: "/admin/team", label: "Team", icon: ShieldCheck, permission: "team:manage" },
 ];
 
 const pageTitles: Record<string, { title: string; subtitle: string }> = {
@@ -36,6 +46,14 @@ const pageTitles: Record<string, { title: string; subtitle: string }> = {
   "/admin/scanner": {
     title: "Check-in",
     subtitle: "Validate QR tickets at the gate from camera or manual entry.",
+  },
+  "/admin/users": {
+    title: "Users",
+    subtitle: "Customers who've signed up and their order activity.",
+  },
+  "/admin/team": {
+    title: "Team",
+    subtitle: "Invite admins and control what each team member can do.",
   },
 };
 
@@ -67,6 +85,16 @@ export default function AdminLayout() {
   const header = resolvePageTitle(location.pathname);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const visibleNavItems = useMemo(() => {
+    const effective = new Set<string>(admin?.effectivePermissions ?? []);
+    const isSuperAdmin = admin?.role === "super-admin";
+    return navItems.filter((item) => {
+      if (!item.permission) return true;
+      if (isSuperAdmin) return true;
+      return effective.has(item.permission);
+    });
+  }, [admin?.effectivePermissions, admin?.role]);
+
   const sidebar = (
     <aside className="flex h-full w-[248px] shrink-0 flex-col border-r border-[rgba(11,18,32,0.06)] bg-white">
       <div className="px-6 py-6">
@@ -77,7 +105,7 @@ export default function AdminLayout() {
       </div>
 
       <nav className="flex-1 space-y-1 px-3">
-        {navItems.map((item) => {
+        {visibleNavItems.map((item) => {
           const Icon = item.icon;
           return (
             <NavLink

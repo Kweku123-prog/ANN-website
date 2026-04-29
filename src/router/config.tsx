@@ -6,7 +6,10 @@ import NotFound from "../pages/NotFound";
 import AdminDashboard from "../pages/admin/dashboard/page";
 import AdminEventDetail from "../pages/admin/event-detail/page";
 import AdminEvents from "../pages/admin/events/page";
+import AdminInviteAccept from "../pages/admin/invite/page";
 import AdminPrintOrder from "../pages/admin/print-order/page";
+import AdminTeam from "../pages/admin/team/page";
+import AdminUsers from "../pages/admin/users/page";
 import AdminLogin from "../pages/admin/login/page";
 import AdminOrders from "../pages/admin/orders/page";
 import AdminScanner from "../pages/admin/scanner/page";
@@ -64,6 +67,10 @@ const routes: RouteObject[] = [
     element: <AdminLogin />,
   },
   {
+    path: "/admin/invite/:token",
+    element: <AdminInviteAccept />,
+  },
+  {
     path: "/admin/orders/:reference/print",
     element: (
       <RequireAdmin>
@@ -98,6 +105,14 @@ const routes: RouteObject[] = [
       {
         path: "scanner",
         element: <AdminScanner />,
+      },
+      {
+        path: "users",
+        element: <AdminUsers />,
+      },
+      {
+        path: "team",
+        element: <AdminTeam />,
       },
     ],
   },

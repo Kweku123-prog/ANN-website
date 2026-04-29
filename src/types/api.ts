@@ -105,11 +105,71 @@ export interface Order {
   updatedAt: string;
 }
 
+export type AdminRole = "super-admin" | "manager" | "scanner";
+
+export type AdminPermission =
+  | "events:manage"
+  | "orders:view"
+  | "tickets:scan"
+  | "tickets:issue"
+  | "users:view"
+  | "team:manage";
+
 export interface AdminAccount {
   id: string;
   name: string;
   email: string;
-  role: string;
+  role: AdminRole;
+  permissions?: AdminPermission[];
+  effectivePermissions?: AdminPermission[];
+}
+
+export interface AdminTeamMember extends AdminAccount {
+  permissions: AdminPermission[];
+  effectivePermissions: AdminPermission[];
+  invitedBy: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface AdminInvite {
+  id: string;
+  email: string;
+  role: AdminRole;
+  permissions: AdminPermission[];
+  invitedBy: string;
+  invitedByEmail: string;
+  expiresAt: string;
+  acceptedAt: string | null;
+  revokedAt: string | null;
+  status: "pending" | "accepted" | "revoked" | "expired";
+}
+
+export type SignupRange = "today" | "week" | "month" | "year";
+
+export interface UsersDashboard {
+  stats: {
+    totalUsers: number;
+    newToday: number;
+    newLast7: number;
+    newLast30: number;
+    newLastYear: number;
+    activeLast30: number;
+  };
+  signups: {
+    range: SignupRange;
+    buckets: Array<{ key: string; label: string; count: number }>;
+  };
+  users: Array<{
+    id: string;
+    name: string;
+    email: string;
+    phone: string;
+    createdAt: string | null;
+    lastActiveAt: string | null;
+    ordersCount: number;
+    lastOrderAt: string | null;
+  }>;
 }
 
 export interface CustomerAccount {

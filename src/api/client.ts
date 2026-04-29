@@ -1,5 +1,9 @@
 import type {
   AdminAccount,
+  AdminInvite,
+  AdminPermission,
+  AdminRole,
+  AdminTeamMember,
   CustomerAccount,
   DashboardSummary,
   EventDashboard,
@@ -7,6 +11,8 @@ import type {
   MobileMoneyNetwork,
   Order,
   PaymentMethod,
+  SignupRange,
+  UsersDashboard,
 } from "../types/api";
 
 const API_URL = (
@@ -189,4 +195,48 @@ export const adminApi = {
 
     return (await response.json()) as { url: string; publicId: string };
   },
+  listUsers: (token: string, range?: SignupRange) =>
+    request<UsersDashboard>(`/admin/users${queryString({ range })}`, { token }),
+  listTeam: (token: string) =>
+    request<{ admins: AdminTeamMember[] }>("/admin/team", { token }),
+  listInvites: (token: string) =>
+    request<{ invites: AdminInvite[] }>("/admin/invites", { token }),
+  createInvite: (
+    token: string,
+    payload: { email: string; role: AdminRole; permissions?: AdminPermission[] }
+  ) =>
+    request<{ invite: AdminInvite; token: string }>("/admin/invites", {
+      token,
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  revokeInvite: (token: string, inviteId: string) =>
+    request<{ invite: AdminInvite }>(`/admin/invites/${inviteId}`, {
+      token,
+      method: "DELETE",
+    }),
+  updateTeamMember: (
+    token: string,
+    adminId: string,
+    payload: { role?: AdminRole; permissions?: AdminPermission[] }
+  ) =>
+    request<{ admin: AdminTeamMember }>(`/admin/team/${adminId}`, {
+      token,
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  removeTeamMember: (token: string, adminId: string) =>
+    request<void>(`/admin/team/${adminId}`, {
+      token,
+      method: "DELETE",
+    }),
+};
+
+export const inviteApi = {
+  get: (token: string) => request<{ invite: AdminInvite }>(`/auth/invites/${token}`),
+  accept: (token: string, payload: { name: string; password: string }) =>
+    request<{ admin: AdminTeamMember }>(`/auth/invites/${token}/accept`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 };
