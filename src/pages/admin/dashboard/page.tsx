@@ -1,4 +1,12 @@
-import { CalendarDays, MapPinned, QrCode, ReceiptText, Wallet } from "lucide-react";
+import {
+  ArrowUpRight,
+  CalendarDays,
+  CircleCheck,
+  MapPin,
+  Ticket as TicketIcon,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { adminApi } from "../../../api/client";
 import LoadingState from "../../../components/common/LoadingState";
@@ -6,7 +14,18 @@ import { useAdminAuth } from "../../../context/AdminAuthContext";
 import type { DashboardSummary } from "../../../types/api";
 import { formatCompactDate, formatCurrency } from "../../../utils/format";
 
-const iconMap = [Wallet, ReceiptText, QrCode, CalendarDays, MapPinned];
+const statusBadge: Record<string, string> = {
+  paid: "ego-badge ego-badge-success",
+  successful: "ego-badge ego-badge-success",
+  pending: "ego-badge ego-badge-warning",
+  failed: "ego-badge ego-badge-danger",
+  refunded: "ego-badge ego-badge-neutral",
+};
+
+function badgeFor(status?: string) {
+  if (!status) return "ego-badge ego-badge-neutral";
+  return statusBadge[status.toLowerCase()] ?? "ego-badge ego-badge-neutral";
+}
 
 export default function AdminDashboardPage() {
   const { token } = useAdminAuth();
@@ -14,12 +33,9 @@ export default function AdminDashboardPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!token) {
-      return;
-    }
+    if (!token) return;
 
     let active = true;
-
     const loadSummary = async () => {
       try {
         const response = await adminApi.dashboard(token);
@@ -44,136 +60,220 @@ export default function AdminDashboardPage() {
   }, [token]);
 
   if (!summary && !error) {
-    return <LoadingState label="Loading organizer overview..." />;
+    return <LoadingState label="Loading dashboard..." />;
   }
 
   if (error) {
     return (
-      <div className="admin-card px-6 py-12 text-center text-sm font-semibold text-red-500">
-        {error}
-      </div>
+      <div className="ego-surface px-6 py-12 text-center text-sm font-semibold text-red-600">{error}</div>
     );
   }
 
   const stats = [
-    { label: "Gross revenue", value: formatCurrency(summary?.stats.grossRevenue ?? 0), tone: "bg-[#fff1d6] text-[#c26c10]" },
-    { label: "Tickets sold", value: String(summary?.stats.ticketsSold ?? 0), tone: "bg-[#fff4ea] text-[#d26a3a]" },
-    { label: "Checked in", value: String(summary?.stats.checkedIn ?? 0), tone: "bg-[#edf8f4] text-[#0f8b63]" },
-    { label: "Published events", value: String(summary?.stats.publishedEvents ?? 0), tone: "bg-[#f3f4fb] text-[#4656b8]" },
-    { label: "Cities", value: String(summary?.stats.activeCities ?? 0), tone: "bg-[#f9f0ff] text-[#8b44c4]" },
+    {
+      label: "Gross revenue",
+      value: formatCurrency(summary?.stats.grossRevenue ?? 0),
+      icon: Wallet,
+      tint: "bg-[#fff1ea] text-[#c2410c]",
+    },
+    {
+      label: "Tickets sold",
+      value: String(summary?.stats.ticketsSold ?? 0),
+      icon: TicketIcon,
+      tint: "bg-[#eff6ff] text-[#1d4ed8]",
+    },
+    {
+      label: "Checked in",
+      value: String(summary?.stats.checkedIn ?? 0),
+      icon: CircleCheck,
+      tint: "bg-[#ecfdf5] text-[#047857]",
+    },
+    {
+      label: "Live events",
+      value: String(summary?.stats.publishedEvents ?? 0),
+      icon: CalendarDays,
+      tint: "bg-[#f5f3ff] text-[#6d28d9]",
+    },
+    {
+      label: "Cities",
+      value: String(summary?.stats.activeCities ?? 0),
+      icon: MapPin,
+      tint: "bg-[#fff7ed] text-[#9a3412]",
+    },
   ];
+
+  const headlineEvent = summary?.topEvents[0];
 
   return (
     <div className="space-y-6">
-      <div className="admin-card overflow-hidden">
-        <div className="grid gap-6 px-6 py-6 lg:grid-cols-[1.2fr_0.8fr] lg:px-8">
-          <div>
-            <div className="admin-chip bg-[#fff1d6] text-[#c26c10]">Live performance</div>
-            <h2 className="mt-4 text-4xl font-bold text-slate-900">A retail-style snapshot of today’s ticket business.</h2>
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-500">
-              This view is designed to feel closer to eGotickets: brighter surfaces, easier scanning of information, and
-              warmer accents around the key commercial metrics.
-            </p>
-          </div>
-
-          <div className="admin-soft p-5">
-            <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Now showing</div>
-            <div className="mt-3 text-3xl font-bold text-slate-900">{summary?.topEvents[0]?.title || "No live event yet"}</div>
-            <div className="mt-2 text-sm text-slate-500">
-              {summary?.topEvents[0]?.city || "Add an event"} • {summary?.topEvents[0]?.status || "draft"}
-            </div>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-[22px] bg-white px-4 py-4">
-                <div className="text-xs uppercase tracking-[0.2em] text-slate-500">Sold</div>
-                <div className="mt-2 text-2xl font-bold text-slate-900">{summary?.topEvents[0]?.sold ?? 0}</div>
-              </div>
-              <div className="rounded-[22px] bg-white px-4 py-4">
-                <div className="text-xs uppercase tracking-[0.2em] text-slate-500">Revenue</div>
-                <div className="mt-2 text-2xl font-bold text-slate-900">
-                  {formatCurrency(summary?.topEvents[0]?.revenue ?? 0)}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-5">
-        {stats.map((stat, index) => {
-          const Icon = iconMap[index];
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
           return (
-            <div key={stat.label} className="admin-card p-5">
-              <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${stat.tone}`}>
-                <Icon size={18} />
+            <div key={stat.label} className="ego-surface p-5">
+              <div className="flex items-start justify-between">
+                <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${stat.tint}`}>
+                  <Icon size={18} />
+                </div>
+                <span className="ego-badge ego-badge-neutral">Live</span>
               </div>
-              <div className="mt-5 text-3xl font-bold text-slate-900">{stat.value}</div>
-              <div className="mt-2 text-sm text-slate-500">{stat.label}</div>
+              <div className="mt-5 text-2xl font-bold tracking-tight text-[#0b1220]">{stat.value}</div>
+              <div className="mt-1 text-sm text-[#6b7280]">{stat.label}</div>
             </div>
           );
         })}
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-        <div className="admin-card p-6">
-          <div className="mb-5 flex items-center justify-between">
+      {headlineEvent && (
+        <div className="ego-surface overflow-hidden">
+          <div className="grid gap-6 p-6 lg:grid-cols-[1.4fr_1fr] lg:p-8">
             <div>
-              <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Top events</div>
-              <h2 className="mt-2 text-3xl font-bold text-slate-900">Sales leaders</h2>
-            </div>
-          </div>
+              <span className="ego-badge ego-badge-brand">
+                <TrendingUp size={12} /> Top performing
+              </span>
+              <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#0b1220]">
+                {headlineEvent.title}
+              </h2>
+              <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-[#6b7280]">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin size={14} /> {headlineEvent.city || "—"}
+                </span>
+                <span className={badgeFor(headlineEvent.status)}>{headlineEvent.status}</span>
+              </div>
 
-          <div className="space-y-4">
-            {(summary?.topEvents ?? []).map((event, index) => (
-              <div key={event.id} className="admin-soft px-5 py-5">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#f08932] shadow-sm">
-                      <span className="text-sm font-bold">0{index + 1}</span>
-                    </div>
-                    <div>
-                      <div className="text-xl font-bold text-slate-900">{event.title}</div>
-                      <div className="mt-1 text-sm text-slate-500">
-                        {event.city} • {event.status}
-                      </div>
-                    </div>
+              <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                <div className="ego-surface-muted p-4">
+                  <div className="ego-eyebrow">Sold</div>
+                  <div className="mt-2 text-xl font-bold text-[#0b1220]">{headlineEvent.sold}</div>
+                </div>
+                <div className="ego-surface-muted p-4">
+                  <div className="ego-eyebrow">Revenue</div>
+                  <div className="mt-2 text-xl font-bold text-[#0b1220]">
+                    {formatCurrency(headlineEvent.revenue)}
                   </div>
-                  <div className="text-right">
-                    <div className="text-lg font-bold text-slate-900">{formatCurrency(event.revenue)}</div>
-                    <div className="text-sm text-slate-500">{event.sold} sold</div>
+                </div>
+                <div className="ego-surface-muted p-4">
+                  <div className="ego-eyebrow">Status</div>
+                  <div className="mt-2 text-sm font-semibold capitalize text-[#0b1220]">
+                    {headlineEvent.status}
                   </div>
                 </div>
               </div>
+            </div>
+
+            <div className="ego-surface-muted relative overflow-hidden p-6">
+              <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[rgba(245,179,3,0.12)] blur-2xl" />
+              <div className="absolute -bottom-12 -left-6 h-32 w-32 rounded-full bg-[#ffb084]/20 blur-2xl" />
+              <div className="relative">
+                <div className="ego-eyebrow">Quick action</div>
+                <h3 className="mt-3 text-xl font-bold text-[#0b1220]">
+                  Promote this event to drive more sales today.
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-[#5b6478]">
+                  Boost reach, share the listing link, or duplicate to a sister city.
+                </p>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <button type="button" className="ego-btn-primary">
+                    Share listing <ArrowUpRight size={15} />
+                  </button>
+                  <button type="button" className="ego-btn-secondary">
+                    Duplicate
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]">
+        <div className="ego-surface overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[rgba(11,18,32,0.06)] px-6 py-5">
+            <div>
+              <h2 className="text-lg font-bold text-[#0b1220]">Top events</h2>
+              <p className="text-sm text-[#6b7280]">Sales leaders across your published catalogue</p>
+            </div>
+            <button type="button" className="ego-btn-ghost text-sm text-[var(--pp-gold)]">
+              View all <ArrowUpRight size={14} />
+            </button>
+          </div>
+
+          <div className="ego-divide">
+            {(summary?.topEvents ?? []).map((event, index) => (
+              <div
+                key={event.id}
+                className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 transition hover:bg-[#fafafa]"
+              >
+                <div className="flex min-w-0 items-center gap-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fff1ea] text-sm font-bold text-[#c2410c]">
+                    {String(index + 1).padStart(2, "0")}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-semibold text-[#0b1220]">{event.title}</div>
+                    <div className="mt-0.5 flex items-center gap-2 text-xs text-[#6b7280]">
+                      <MapPin size={12} /> {event.city || "—"}
+                      <span className={badgeFor(event.status)}>{event.status}</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm font-bold text-[#0b1220]">{formatCurrency(event.revenue)}</div>
+                  <div className="text-xs text-[#6b7280]">{event.sold} sold</div>
+                </div>
+              </div>
             ))}
+            {(!summary || summary.topEvents.length === 0) && (
+              <div className="px-6 py-10 text-center text-sm text-[#6b7280]">
+                No event sales yet.
+              </div>
+            )}
           </div>
         </div>
 
-        <div className="admin-card p-6">
-          <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Recent orders</div>
-          <h2 className="mt-2 text-3xl font-bold text-slate-900">Latest activity</h2>
-
-          <div className="mt-6 space-y-4">
-            {(summary?.recentOrders ?? []).map((order) => (
-              <div key={order.reference} className="admin-soft px-5 py-5">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <div className="text-sm font-semibold text-slate-900">{order.customer?.name || "Legacy customer"}</div>
-                    <div className="mt-1 text-sm text-slate-500">{order.event?.title || "Legacy order"}</div>
-                    <div className="mt-3 inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">
-                      {(order.tickets ?? []).filter((ticket) => ticket.status === "checked-in").length}/
-                      {(order.tickets ?? []).length} checked in
+        <div className="ego-surface overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[rgba(11,18,32,0.06)] px-6 py-5">
+            <div>
+              <h2 className="text-lg font-bold text-[#0b1220]">Recent orders</h2>
+              <p className="text-sm text-[#6b7280]">Latest buyer activity</p>
+            </div>
+          </div>
+          <div className="ego-divide">
+            {(summary?.recentOrders ?? []).slice(0, 6).map((order) => {
+              const checkedIn = (order.tickets ?? []).filter((ticket) => ticket.status === "checked-in").length;
+              const total = (order.tickets ?? []).length;
+              return (
+                <div key={order.reference} className="px-6 py-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-semibold text-[#0b1220]">
+                        {order.customer?.name || "Legacy customer"}
+                      </div>
+                      <div className="mt-0.5 truncate text-xs text-[#6b7280]">
+                        {order.event?.title || "Legacy order"}
+                      </div>
                     </div>
-                    <div className="mt-2 inline-flex rounded-full bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
-                      {order.paymentStatus}
+                    <div className="text-right">
+                      <div className="text-sm font-bold text-[#0b1220]">{formatCurrency(order.total)}</div>
+                      <div className="mt-0.5 text-[11px] uppercase tracking-wide text-[#9aa3b2]">
+                        {order.reference}
+                      </div>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="text-sm font-semibold text-[#c26c10]">{formatCurrency(order.total)}</div>
-                    <div className="mt-1 text-xs uppercase tracking-[0.2em] text-slate-500">{order.reference}</div>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className={badgeFor(order.paymentStatus)}>{order.paymentStatus}</span>
+                    <span className="ego-badge ego-badge-neutral">
+                      {checkedIn}/{total} checked in
+                    </span>
+                    <span className="ml-auto text-[11px] text-[#9aa3b2]">
+                      {formatCompactDate(order.createdAt)}
+                    </span>
                   </div>
                 </div>
-                <div className="mt-3 text-xs text-slate-500">{formatCompactDate(order.createdAt)}</div>
-              </div>
-            ))}
+              );
+            })}
+            {(!summary || summary.recentOrders.length === 0) && (
+              <div className="px-6 py-10 text-center text-sm text-[#6b7280]">No orders yet.</div>
+            )}
           </div>
         </div>
       </div>

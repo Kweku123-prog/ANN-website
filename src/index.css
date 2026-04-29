@@ -77,6 +77,7 @@
     box-shadow: 0 20px 50px rgba(245, 179, 3, 0.22);
   }
 
+  /* Legacy admin classes — kept so any unmigrated screens still render. */
   .admin-page {
     background:
       radial-gradient(circle at top right, rgba(245, 179, 3, 0.18), transparent 26%),
@@ -94,6 +95,85 @@
 
   .admin-chip {
     @apply inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em];
+  }
+
+  /* eGotickets-inspired admin design system */
+  .ego-shell {
+    background: #f6f7f9;
+    color: #0b1220;
+  }
+
+  .ego-surface {
+    @apply rounded-2xl border border-[rgba(11,18,32,0.06)] bg-white;
+    box-shadow:
+      0 1px 0 rgba(11, 18, 32, 0.02),
+      0 8px 24px -16px rgba(11, 18, 32, 0.16);
+  }
+
+  .ego-surface-muted {
+    @apply rounded-2xl border border-[rgba(11,18,32,0.05)] bg-[#f3f4f6];
+  }
+
+  .ego-eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6b7280];
+  }
+
+  .ego-input {
+    @apply w-full rounded-xl border border-[rgba(11,18,32,0.1)] bg-white px-4 py-3 text-sm text-[#0b1220] outline-none transition placeholder:text-[#9aa3b2] focus:border-[var(--pp-gold)] focus:ring-4 focus:ring-[rgba(245,179,3,0.18)];
+  }
+
+  .ego-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .ego-btn-primary {
+    @apply ego-btn bg-[var(--pp-gold)] text-white hover:bg-[#e8480f] active:bg-[#d23e08];
+    box-shadow: 0 8px 24px -10px rgba(255, 90, 31, 0.55);
+  }
+
+  .ego-btn-secondary {
+    @apply ego-btn border border-[rgba(11,18,32,0.1)] bg-white text-[#0b1220] hover:bg-[#f3f4f6];
+  }
+
+  .ego-btn-ghost {
+    @apply ego-btn text-[#0b1220] hover:bg-[#f3f4f6];
+  }
+
+  .ego-btn-danger {
+    @apply ego-btn bg-[#fef2f2] text-[#dc2626] hover:bg-[#fee2e2];
+  }
+
+  .ego-badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide;
+  }
+
+  .ego-badge-success {
+    background: #ecfdf5;
+    color: #047857;
+  }
+  .ego-badge-warning {
+    background: #fffbeb;
+    color: #b45309;
+  }
+  .ego-badge-danger {
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+  .ego-badge-info {
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+  .ego-badge-neutral {
+    background: #f3f4f6;
+    color: #374151;
+  }
+  .ego-badge-brand {
+    background: #fff1ea;
+    color: #c2410c;
+  }
+
+  .ego-divide > * + * {
+    border-top: 1px solid rgba(11, 18, 32, 0.06);
   }
 
   .scrollbar-hide::-webkit-scrollbar {

@@ -1,155 +1,178 @@
 import {
-  BarChart3,
+  Bell,
   CalendarDays,
-  ChevronRight,
+  LayoutDashboard,
   LogOut,
+  Menu,
   QrCode,
   ReceiptText,
-  Shield,
-  Ticket,
+  Search,
+  X,
 } from "lucide-react";
+import { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAdminAuth } from "../../context/AdminAuthContext";
 
 const navItems = [
-  { to: "/admin", label: "Overview", icon: BarChart3, note: "Sales pulse" },
-  { to: "/admin/events", label: "Events", icon: CalendarDays, note: "Inventory" },
-  { to: "/admin/orders", label: "Orders", icon: ReceiptText, note: "Payments" },
-  { to: "/admin/scanner", label: "Scanner", icon: QrCode, note: "Gate control" },
+  { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/admin/events", label: "Events", icon: CalendarDays },
+  { to: "/admin/orders", label: "Orders", icon: ReceiptText },
+  { to: "/admin/scanner", label: "Check-in", icon: QrCode },
 ];
 
 const pageTitles: Record<string, { title: string; subtitle: string }> = {
   "/admin": {
-    title: "Organizer Overview",
-    subtitle: "Revenue, live events, and recent customer activity in one place.",
+    title: "Dashboard",
+    subtitle: "Live revenue, sales velocity, and recent activity.",
   },
   "/admin/events": {
-    title: "Event Inventory",
-    subtitle: "Create launches, tune ticket tiers, and keep every listing on-brand.",
+    title: "Events",
+    subtitle: "Create launches, tune ticket tiers, and manage inventory.",
   },
   "/admin/orders": {
-    title: "Order Activity",
-    subtitle: "Track paid orders, buyer details, and check-in progress across events.",
+    title: "Orders",
+    subtitle: "Track payments, attendees, and check-in progress.",
   },
   "/admin/scanner": {
-    title: "Gate Scanner",
-    subtitle: "Validate QR tickets quickly from camera scan or manual code entry.",
+    title: "Check-in",
+    subtitle: "Validate QR tickets at the gate from camera or manual entry.",
   },
 };
+
+function initials(name?: string) {
+  if (!name) return "AD";
+  return name
+    .split(" ")
+    .map((part) => part[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}
 
 export default function AdminLayout() {
   const { admin, signOut } = useAdminAuth();
   const location = useLocation();
   const header = pageTitles[location.pathname] ?? pageTitles["/admin"];
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const sidebar = (
+    <aside className="flex h-full w-[248px] shrink-0 flex-col border-r border-[rgba(11,18,32,0.06)] bg-white">
+      <div className="px-6 py-6">
+        <div className="text-[15px] font-bold text-[#0b1220]">PayNow</div>
+        <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#6b7280]">
+          Organizer Suite
+        </div>
+      </div>
+
+      <nav className="flex-1 space-y-1 px-3">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.to}
+              end={item.to === "/admin"}
+              to={item.to}
+              onClick={() => setMobileOpen(false)}
+              className={({ isActive }) =>
+                `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+                  isActive
+                    ? "bg-[#fff1ea] text-[#c2410c]"
+                    : "text-[#5b6478] hover:bg-[#f3f4f6] hover:text-[#0b1220]"
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <Icon size={18} strokeWidth={isActive ? 2.4 : 2} />
+                  <span>{item.label}</span>
+                  {isActive && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[var(--pp-gold)]" />}
+                </>
+              )}
+            </NavLink>
+          );
+        })}
+      </nav>
+
+      <div className="border-t border-[rgba(11,18,32,0.06)] p-3">
+        <div className="flex items-center gap-3 rounded-xl px-3 py-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0b1220] text-xs font-bold text-white">
+            {initials(admin?.name)}
+          </div>
+          <div className="min-w-0 flex-1 leading-tight">
+            <div className="truncate text-sm font-semibold text-[#0b1220]">{admin?.name ?? "Admin"}</div>
+            <div className="truncate text-xs text-[#6b7280]">{admin?.email}</div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={signOut}
+          className="mt-1 flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#5b6478] transition hover:bg-[#f3f4f6] hover:text-[#0b1220]"
+        >
+          <LogOut size={16} />
+          Sign out
+        </button>
+      </div>
+    </aside>
+  );
 
   return (
-    <div className="admin-page min-h-screen text-slate-900">
-      <div className="h-4 w-full bg-gradient-to-r from-[#f4a43b] via-[#ffbe55] to-[#f08932]" />
+    <div className="ego-shell flex min-h-screen">
+      <div className="hidden lg:block">{sidebar}</div>
 
-      <div className="mx-auto grid min-h-[calc(100vh-1rem)] max-w-[1600px] gap-6 px-4 py-4 lg:grid-cols-[310px_minmax(0,1fr)] lg:px-6 lg:py-6">
-        <aside className="admin-card flex flex-col overflow-hidden">
-          <div className="bg-[var(--pp-charcoal)] px-6 py-6 text-white">
-            <div className="admin-chip bg-white/10 text-[var(--pp-gold-soft)]">
-              <Ticket size={14} />
-              Ticket PayNow Services
-            </div>
-            <h2 className="mt-4 text-3xl font-bold">Organizer Studio</h2>
-            <p className="mt-3 text-sm leading-7 text-slate-300">
-              A warmer, retail-style operations workspace inspired by eGotickets rather than a generic dark admin.
-            </p>
-          </div>
+      {mobileOpen && (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <div
+            className="absolute inset-0 bg-black/30 backdrop-blur-sm"
+            onClick={() => setMobileOpen(false)}
+          />
+          <div className="absolute inset-y-0 left-0">{sidebar}</div>
+        </div>
+      )}
 
-          <div className="flex-1 px-4 py-5">
-            <div className="admin-soft mb-5 px-4 py-4">
-              <div className="admin-chip bg-[var(--pp-gold)] text-[var(--pp-charcoal)]">
-                <Shield size={14} />
-                Live access
-              </div>
-              <div className="mt-4 text-sm font-semibold text-slate-500">Signed in as</div>
-              <div className="mt-1 text-xl font-bold text-slate-900">{admin?.name}</div>
-              <div className="text-sm text-slate-500">{admin?.email}</div>
-            </div>
-
-            <nav className="space-y-2">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <NavLink
-                    key={item.to}
-                    end={item.to === "/admin"}
-                    to={item.to}
-                    className={({ isActive }) =>
-                      `group flex items-center justify-between rounded-[24px] px-4 py-4 transition ${
-                        isActive
-                          ? "bg-[var(--pp-charcoal)] text-white shadow-[0_16px_40px_rgba(15,18,23,0.18)]"
-                          : "hover:bg-[#fff7e7]"
-                      }`
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <div className="flex items-center gap-3">
-                          <div
-                            className={`flex h-11 w-11 items-center justify-center rounded-2xl ${
-                              isActive ? "bg-white/10 text-[var(--pp-gold-soft)]" : "bg-[#fff1d6] text-[#f08932]"
-                            }`}
-                          >
-                            <Icon size={18} />
-                          </div>
-                          <div>
-                            <div className={`text-sm font-bold ${isActive ? "text-white" : "text-slate-900"}`}>
-                              {item.label}
-                            </div>
-                            <div className={`text-xs ${isActive ? "text-slate-300" : "text-slate-500"}`}>{item.note}</div>
-                          </div>
-                        </div>
-                        <ChevronRight size={16} className={isActive ? "text-white/70" : "text-slate-400"} />
-                      </>
-                    )}
-                  </NavLink>
-                );
-              })}
-            </nav>
-          </div>
-
-          <div className="border-t border-black/5 px-4 py-4">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 border-b border-[rgba(11,18,32,0.06)] bg-white/85 backdrop-blur">
+          <div className="flex items-center gap-4 px-4 py-4 sm:px-6 lg:px-8">
             <button
               type="button"
-              onClick={signOut}
-              className="flex w-full items-center justify-center gap-2 rounded-[24px] bg-[#fff1d6] px-4 py-4 text-sm font-semibold text-slate-900 transition hover:bg-[#ffe7b9]"
+              onClick={() => setMobileOpen((value) => !value)}
+              className="ego-btn-ghost lg:hidden"
+              aria-label="Toggle navigation"
             >
-              <LogOut size={16} />
-              Sign out
+              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
-          </div>
-        </aside>
 
-        <main className="min-w-0 space-y-6">
-          <div className="admin-card overflow-hidden">
-            <div className="h-3 bg-gradient-to-r from-[#f4a43b] via-[#ffbe55] to-[#f08932]" />
-            <div className="grid gap-5 px-6 py-6 lg:grid-cols-[1fr_auto] lg:items-end">
-              <div>
-                <div className="admin-chip bg-[#fff1d6] text-[#c26c10]">Admin panel</div>
-                <h1 className="mt-4 text-5xl font-bold text-slate-900">{header.title}</h1>
-                <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-500">{header.subtitle}</p>
-              </div>
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-xl font-bold text-[#0b1220] sm:text-2xl">{header.title}</h1>
+              <p className="truncate text-sm text-[#6b7280]">{header.subtitle}</p>
+            </div>
 
-              <div className="grid gap-3 sm:grid-cols-3">
-                {[
-                  { label: "Style", value: "Warm, rounded" },
-                  { label: "Flow", value: "Fast operator tasks" },
-                  { label: "Mode", value: "Live" },
-                ].map((item) => (
-                  <div key={item.label} className="admin-soft px-4 py-4 text-center">
-                    <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">{item.label}</div>
-                    <div className="mt-2 text-sm font-bold text-slate-900">{item.value}</div>
-                  </div>
-                ))}
-              </div>
+            <div className="hidden items-center gap-2 rounded-xl border border-[rgba(11,18,32,0.08)] bg-white px-3 py-2 text-sm text-[#6b7280] md:flex">
+              <Search size={15} />
+              <span className="hidden lg:inline">Search</span>
+              <kbd className="ml-2 rounded-md border border-[rgba(11,18,32,0.08)] bg-[#f3f4f6] px-1.5 py-0.5 text-[10px] font-semibold text-[#6b7280]">
+                ⌘K
+              </kbd>
+            </div>
+
+            <button
+              type="button"
+              className="ego-btn-secondary !rounded-full !p-2.5"
+              aria-label="Notifications"
+            >
+              <Bell size={16} />
+            </button>
+
+            <div className="hidden h-9 w-9 items-center justify-center rounded-full bg-[#0b1220] text-xs font-bold text-white sm:flex">
+              {initials(admin?.name)}
             </div>
           </div>
+        </header>
 
-          <Outlet />
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-[1440px]">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

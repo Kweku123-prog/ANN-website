@@ -1,4 +1,4 @@
-import { Keyboard, QrCode } from "lucide-react";
+import { CheckCircle2, Keyboard, ShieldAlert, Ticket as TicketIcon } from "lucide-react";
 import { useCallback, useState } from "react";
 import { adminApi } from "../../../api/client";
 import TicketScanner from "../../../components/admin/TicketScanner";
@@ -13,30 +13,32 @@ function parseTicketCode(raw: string) {
   }
 }
 
+type ScanResult = {
+  type: "success" | "error";
+  message: string;
+  orderReference?: string;
+  eventTitle?: string;
+  attendeeName?: string;
+  status?: string;
+  checkedInAt?: string;
+};
+
 export default function AdminScannerPage() {
   const { token } = useAdminAuth();
   const [manualCode, setManualCode] = useState("");
-  const [result, setResult] = useState<{
-    type: "success" | "error";
-    message: string;
-    orderReference?: string;
-    eventTitle?: string;
-    attendeeName?: string;
-    status?: string;
-    checkedInAt?: string;
-  } | null>(null);
+  const [history, setHistory] = useState<ScanResult[]>([]);
+  const [result, setResult] = useState<ScanResult | null>(null);
 
   const handleScan = useCallback(
     async (payload: string) => {
-      if (!token) {
-        return;
-      }
+      if (!token) return;
 
       const code = parseTicketCode(payload);
+      let next: ScanResult;
 
       try {
         const response = await adminApi.scanTicket(token, code);
-        setResult({
+        next = {
           type: "success",
           message: response.message,
           orderReference: response.orderReference,
@@ -44,79 +46,154 @@ export default function AdminScannerPage() {
           attendeeName: response.ticket.attendeeName,
           status: response.ticket.status,
           checkedInAt: response.ticket.checkedInAt,
-        });
+        };
       } catch (requestError) {
-        setResult({
+        next = {
           type: "error",
           message: requestError instanceof Error ? requestError.message : "Ticket scan failed",
-        });
+        };
       }
+
+      setResult(next);
+      setHistory((current) => [next, ...current].slice(0, 6));
     },
     [token]
   );
 
   return (
-    <div className="space-y-6">
-      <div className="admin-card px-6 py-6">
-        <div className="admin-chip bg-[#fff1d6] text-[#c26c10]">Gate operations</div>
-        <h2 className="mt-4 text-4xl font-bold text-slate-900">Scan and validate tickets with a cleaner front-of-house feel.</h2>
-        <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-500">
-          The scanner is laid out like a warm operations counter instead of a hard technical terminal, while keeping the
-          same validation behavior.
-        </p>
-      </div>
+    <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
+      <TicketScanner onDecode={handleScan} />
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
-        <TicketScanner onDecode={handleScan} />
-
-        <div className="space-y-6">
-          <div className="admin-card p-6">
-            <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
-              <Keyboard size={14} />
-              Manual lookup
+      <div className="space-y-6">
+        <div className="ego-surface overflow-hidden">
+          <div className="border-b border-[rgba(11,18,32,0.06)] px-5 py-4">
+            <div className="flex items-center gap-2">
+              <Keyboard size={15} className="text-[#6b7280]" />
+              <div className="ego-eyebrow">Manual lookup</div>
             </div>
-            <div className="space-y-3">
-              <input
-                value={manualCode}
-                onChange={(event) => setManualCode(event.target.value)}
-                placeholder="Paste ticket code or order reference"
-                className="w-full rounded-[24px] border border-black/5 bg-[#fff8eb] px-4 py-4 text-sm text-slate-900 outline-none focus:border-[#f4a43b]"
-              />
-              <button
-                type="button"
-                onClick={() => void handleScan(manualCode)}
-                className="w-full rounded-full bg-[var(--pp-charcoal)] px-5 py-4 text-sm font-semibold text-white"
-              >
-                Validate ticket
-              </button>
-            </div>
+            <h3 className="mt-1 text-lg font-bold text-[#0b1220]">Enter a ticket code</h3>
           </div>
-
-          <div className="admin-card p-6">
-            <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
-              <QrCode size={14} />
-              Last result
-            </div>
-            {result ? (
-              <div
-                className={`rounded-[26px] p-5 ${
-                  result.type === "success" ? "bg-[#edf8f4] text-[#0f8b63]" : "bg-red-50 text-red-600"
-                }`}
-              >
-                <div className="text-lg font-bold">{result.message}</div>
-                {result.orderReference && <div className="mt-3 text-sm">Order: {result.orderReference}</div>}
-                {result.eventTitle && <div className="mt-1 text-sm">Event: {result.eventTitle}</div>}
-                {result.attendeeName && <div className="mt-1 text-sm">Attendee: {result.attendeeName}</div>}
-                {result.status && <div className="mt-1 text-sm uppercase tracking-[0.2em]">Status: {result.status}</div>}
-                {result.checkedInAt && <div className="mt-1 text-sm">Verified: {new Date(result.checkedInAt).toLocaleString()}</div>}
-              </div>
-            ) : (
-              <p className="text-sm leading-7 text-slate-500">
-                Scan a generated ticket to see validation feedback here.
-              </p>
-            )}
+          <div className="space-y-3 p-5">
+            <input
+              value={manualCode}
+              onChange={(event) => setManualCode(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") void handleScan(manualCode);
+              }}
+              placeholder="e.g. PP-A1B2C3D4"
+              className="ego-input font-mono uppercase tracking-[0.18em]"
+            />
+            <button
+              type="button"
+              onClick={() => void handleScan(manualCode)}
+              className="ego-btn-primary w-full"
+            >
+              Validate ticket
+            </button>
           </div>
         </div>
+
+        <div className="ego-surface overflow-hidden">
+          <div className="border-b border-[rgba(11,18,32,0.06)] px-5 py-4">
+            <div className="ego-eyebrow">Last result</div>
+          </div>
+          {result ? (
+            <div className="p-5">
+              <div
+                className={`flex items-center gap-3 rounded-xl px-4 py-3 ${
+                  result.type === "success"
+                    ? "bg-[#ecfdf5] text-[#047857]"
+                    : "bg-[#fef2f2] text-[#b91c1c]"
+                }`}
+              >
+                {result.type === "success" ? (
+                  <CheckCircle2 size={22} strokeWidth={2.4} />
+                ) : (
+                  <ShieldAlert size={22} strokeWidth={2.4} />
+                )}
+                <div className="text-sm font-bold">{result.message}</div>
+              </div>
+
+              {result.type === "success" && (
+                <dl className="mt-4 grid gap-2 text-sm">
+                  {result.eventTitle && (
+                    <div className="flex justify-between gap-3 border-b border-[rgba(11,18,32,0.05)] pb-2">
+                      <dt className="text-[#6b7280]">Event</dt>
+                      <dd className="text-right font-semibold text-[#0b1220]">{result.eventTitle}</dd>
+                    </div>
+                  )}
+                  {result.attendeeName && (
+                    <div className="flex justify-between gap-3 border-b border-[rgba(11,18,32,0.05)] pb-2">
+                      <dt className="text-[#6b7280]">Attendee</dt>
+                      <dd className="text-right font-semibold text-[#0b1220]">{result.attendeeName}</dd>
+                    </div>
+                  )}
+                  {result.orderReference && (
+                    <div className="flex justify-between gap-3 border-b border-[rgba(11,18,32,0.05)] pb-2">
+                      <dt className="text-[#6b7280]">Order</dt>
+                      <dd className="text-right font-mono text-xs font-semibold text-[#0b1220]">
+                        {result.orderReference}
+                      </dd>
+                    </div>
+                  )}
+                  {result.status && (
+                    <div className="flex justify-between gap-3 border-b border-[rgba(11,18,32,0.05)] pb-2">
+                      <dt className="text-[#6b7280]">Status</dt>
+                      <dd className="text-right">
+                        <span className="ego-badge ego-badge-success uppercase">{result.status}</span>
+                      </dd>
+                    </div>
+                  )}
+                  {result.checkedInAt && (
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-[#6b7280]">Verified</dt>
+                      <dd className="text-right text-[#0b1220]">
+                        {new Date(result.checkedInAt).toLocaleString()}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              )}
+            </div>
+          ) : (
+            <div className="px-5 py-8 text-center">
+              <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#f3f4f6] text-[#6b7280]">
+                <TicketIcon size={18} />
+              </div>
+              <p className="text-sm text-[#6b7280]">Scan a ticket to see validation feedback here.</p>
+            </div>
+          )}
+        </div>
+
+        {history.length > 1 && (
+          <div className="ego-surface overflow-hidden">
+            <div className="border-b border-[rgba(11,18,32,0.06)] px-5 py-4">
+              <div className="ego-eyebrow">Recent scans</div>
+            </div>
+            <div className="ego-divide">
+              {history.slice(1).map((item, index) => (
+                <div key={index} className="flex items-center gap-3 px-5 py-3 text-sm">
+                  <span
+                    className={`flex h-7 w-7 items-center justify-center rounded-full ${
+                      item.type === "success" ? "bg-[#ecfdf5] text-[#047857]" : "bg-[#fef2f2] text-[#b91c1c]"
+                    }`}
+                  >
+                    {item.type === "success" ? <CheckCircle2 size={14} /> : <ShieldAlert size={14} />}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-semibold text-[#0b1220]">{item.attendeeName ?? item.message}</div>
+                    {item.eventTitle && (
+                      <div className="truncate text-xs text-[#6b7280]">{item.eventTitle}</div>
+                    )}
+                  </div>
+                  {item.orderReference && (
+                    <span className="ego-badge ego-badge-neutral font-mono">{item.orderReference}</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

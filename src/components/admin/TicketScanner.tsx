@@ -13,9 +13,7 @@ export default function TicketScanner({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isActive) {
-      return;
-    }
+    if (!isActive) return;
 
     const scanner = new Html5Qrcode(scannerId);
     scannerRef.current = scanner;
@@ -23,9 +21,7 @@ export default function TicketScanner({
 
     Html5Qrcode.getCameras()
       .then((cameras) => {
-        if (!mounted) {
-          return;
-        }
+        if (!mounted) return;
 
         if (!cameras.length) {
           setError("No camera was found on this device.");
@@ -34,10 +30,7 @@ export default function TicketScanner({
 
         return scanner.start(
           { facingMode: "environment" },
-          {
-            fps: 10,
-            qrbox: { width: 260, height: 260 },
-          },
+          { fps: 10, qrbox: { width: 260, height: 260 } },
           async (decodedText) => {
             await onDecode(decodedText);
             await scanner.stop().catch(() => undefined);
@@ -59,11 +52,11 @@ export default function TicketScanner({
   }, [isActive, onDecode]);
 
   return (
-    <div className="admin-card p-5">
-      <div className="mb-4 flex items-center justify-between">
+    <div className="ego-surface overflow-hidden">
+      <div className="flex items-center justify-between border-b border-[rgba(11,18,32,0.06)] px-5 py-4">
         <div>
-          <div className="admin-chip bg-[#fff1d6] text-[#c26c10]">Live camera</div>
-          <h3 className="mt-4 text-3xl font-bold text-slate-900">QR scanner</h3>
+          <div className="ego-eyebrow">QR scanner</div>
+          <h3 className="mt-1 text-lg font-bold text-[#0b1220]">Live camera</h3>
         </div>
         <button
           type="button"
@@ -71,22 +64,38 @@ export default function TicketScanner({
             setError(null);
             setIsActive((value) => !value);
           }}
-          className="pill-button rounded-full bg-[var(--pp-charcoal)] px-5 py-3 text-white"
+          className={isActive ? "ego-btn-secondary" : "ego-btn-primary"}
         >
-          {isActive ? <RefreshCcw size={16} /> : <Camera size={16} />}
-          {isActive ? "Restart" : "Start camera"}
+          {isActive ? <RefreshCcw size={15} /> : <Camera size={15} />}
+          {isActive ? "Stop" : "Start camera"}
         </button>
       </div>
 
-      <div id={scannerId} className="min-h-[360px] overflow-hidden rounded-[28px] border border-black/5 bg-[#fff8eb]" />
+      <div className="relative">
+        <div
+          id={scannerId}
+          className="min-h-[400px] overflow-hidden bg-[#0b1220]"
+        />
+        {!isActive && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#0b1220] text-center">
+            <div className="px-6">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-white/5 text-white/80 ring-1 ring-white/10">
+                <Camera size={22} />
+              </div>
+              <div className="text-sm font-semibold text-white">Camera not active</div>
+              <p className="mx-auto mt-1 max-w-xs text-xs text-white/60">
+                Tap "Start camera" to begin scanning ticket QR codes.
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
 
-      {!isActive && (
-        <p className="mt-4 text-sm leading-7 text-slate-500">
-          Start the camera to scan ticket QR payloads directly from a customer device.
-        </p>
+      {error && (
+        <div className="border-t border-[rgba(11,18,32,0.06)] bg-[#fef2f2] px-5 py-3 text-sm font-semibold text-[#b91c1c]">
+          {error}
+        </div>
       )}
-
-      {error && <p className="mt-4 text-sm font-semibold text-red-500">{error}</p>}
     </div>
   );
 }

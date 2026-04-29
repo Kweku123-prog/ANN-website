@@ -149,4 +149,24 @@ export const adminApi = {
       method: "POST",
       body: JSON.stringify({ ticketCode }),
     }),
+  uploadImage: async (token: string, file: File): Promise<{ url: string; publicId: string }> => {
+    const form = new FormData();
+    form.append("file", file);
+
+    const response = await fetch(`${API_URL}/admin/uploads/image`, {
+      method: "POST",
+      cache: "no-store",
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+    });
+
+    if (!response.ok) {
+      const body = (await response.json().catch(() => ({ message: "Upload failed" }))) as {
+        message?: string;
+      };
+      throw new ApiError(response.status, body.message ?? "Upload failed");
+    }
+
+    return (await response.json()) as { url: string; publicId: string };
+  },
 };
