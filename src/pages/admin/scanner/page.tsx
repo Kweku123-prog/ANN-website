@@ -1,8 +1,10 @@
 import { CheckCircle2, Keyboard, ShieldAlert, Ticket as TicketIcon } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { adminApi } from "../../../api/client";
 import TicketScanner from "../../../components/admin/TicketScanner";
 import { useAdminAuth } from "../../../context/AdminAuthContext";
+
+const RECENT_SCAN_DEDUP_MS = 3000;
 
 function parseTicketCode(raw: string) {
   try {
@@ -28,12 +30,29 @@ export default function AdminScannerPage() {
   const [manualCode, setManualCode] = useState("");
   const [history, setHistory] = useState<ScanResult[]>([]);
   const [result, setResult] = useState<ScanResult | null>(null);
+  const [isScanning, setIsScanning] = useState(false);
+  const inFlightRef = useRef(false);
+  const lastScanRef = useRef<{ code: string; at: number } | null>(null);
 
   const handleScan = useCallback(
     async (payload: string) => {
       if (!token) return;
 
       const code = parseTicketCode(payload);
+      if (!code) return;
+
+      // Drop concurrent calls — the previous request hasn't returned yet.
+      if (inFlightRef.current) return;
+
+      // Drop the same code if it was just scanned a moment ago (camera bursts,
+      // double-taps on "Validate ticket", etc.) — backend would otherwise mark
+      // it checked-in then reject the next call as already checked-in.
+      const now = Date.now();
+      const last = lastScanRef.current;
+      if (last && last.code === code && now - last.at < RECENT_SCAN_DEDUP_MS) return;
+
+      inFlightRef.current = true;
+      setIsScanning(true);
       let next: ScanResult;
 
       try {
@@ -52,6 +71,10 @@ export default function AdminScannerPage() {
           type: "error",
           message: requestError instanceof Error ? requestError.message : "Ticket scan failed",
         };
+      } finally {
+        inFlightRef.current = false;
+        setIsScanning(false);
+        lastScanRef.current = { code, at: Date.now() };
       }
 
       setResult(next);
@@ -86,9 +109,10 @@ export default function AdminScannerPage() {
             <button
               type="button"
               onClick={() => void handleScan(manualCode)}
+              disabled={isScanning || !manualCode.trim()}
               className="ego-btn-primary w-full"
             >
-              Validate ticket
+              {isScanning ? "Validating..." : "Validate ticket"}
             </button>
           </div>
         </div>

@@ -9,6 +9,7 @@ export default function TicketScanner({
 }) {
   const scannerId = "pulsepass-scanner";
   const scannerRef = useRef<Html5Qrcode | null>(null);
+  const hasDecodedRef = useRef(false);
   const [isActive, setIsActive] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -17,6 +18,7 @@ export default function TicketScanner({
 
     const scanner = new Html5Qrcode(scannerId);
     scannerRef.current = scanner;
+    hasDecodedRef.current = false;
     let mounted = true;
 
     Html5Qrcode.getCameras()
@@ -32,9 +34,24 @@ export default function TicketScanner({
           { facingMode: "environment" },
           { fps: 10, qrbox: { width: 260, height: 260 } },
           async (decodedText) => {
-            await onDecode(decodedText);
-            await scanner.stop().catch(() => undefined);
-            setIsActive(false);
+            // html5-qrcode keeps firing this callback for every frame that
+            // decodes the same QR (10 fps). Short-circuit duplicates and
+            // stop the scanner BEFORE the network call so subsequent frames
+            // can't trigger another /scan request.
+            if (hasDecodedRef.current) return;
+            hasDecodedRef.current = true;
+
+            try {
+              await scanner.stop();
+            } catch {
+              // Ignore — scanner may already be stopping.
+            }
+
+            try {
+              await onDecode(decodedText);
+            } finally {
+              if (mounted) setIsActive(false);
+            }
           },
           () => undefined
         );
