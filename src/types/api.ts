@@ -105,7 +105,18 @@ export interface Order {
   updatedAt: string;
 }
 
-export type AdminRole = "super-admin" | "manager" | "scanner";
+export type AdminRole = string;
+
+export interface AdminRoleDefinition {
+  id: string;
+  name: string;
+  label: string;
+  description: string;
+  permissions: AdminPermission[];
+  isSystem: boolean;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
 
 export type AdminPermission =
   | "events:manage"

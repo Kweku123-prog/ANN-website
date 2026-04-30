@@ -4,13 +4,14 @@ import { useNavigate, useParams } from "react-router-dom";
 import { inviteApi } from "../../../api/client";
 import LoadingState from "../../../components/common/LoadingState";
 import { useToast } from "../../../context/ToastContext";
-import type { AdminInvite, AdminRole } from "../../../types/api";
+import type { AdminInvite } from "../../../types/api";
 
-const ROLE_LABELS: Record<AdminRole, string> = {
-  "super-admin": "Super admin",
-  manager: "Manager",
-  scanner: "Scanner",
-};
+function humanizeRole(name: string) {
+  return name
+    .split(/[-_]/)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
 
 export default function AdminInviteAcceptPage() {
   const { token } = useParams<{ token: string }>();
@@ -97,7 +98,7 @@ export default function AdminInviteAcceptPage() {
               Welcome to the team
             </h1>
             <p className="mt-2 text-sm text-[#6b7280]">
-              You've been invited as <strong>{ROLE_LABELS[invite.role]}</strong> ·{" "}
+              You've been invited as <strong>{humanizeRole(invite.role)}</strong> ·{" "}
               {invite.email}
             </p>
 

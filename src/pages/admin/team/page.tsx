@@ -1,5 +1,16 @@
-import { Check, Copy, Mail, ShieldCheck, Trash2, UserPlus, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  Check,
+  ChevronDown,
+  Copy,
+  Edit3,
+  Mail,
+  Plus,
+  ShieldCheck,
+  Trash2,
+  UserPlus,
+  X,
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { adminApi } from "../../../api/client";
 import LoadingState from "../../../components/common/LoadingState";
 import { useAdminAuth } from "../../../context/AdminAuthContext";
@@ -8,6 +19,7 @@ import type {
   AdminInvite,
   AdminPermission,
   AdminRole,
+  AdminRoleDefinition,
   AdminTeamMember,
 } from "../../../types/api";
 import { formatDateTime } from "../../../utils/format";
@@ -18,7 +30,7 @@ const PERMISSION_LABELS: Record<AdminPermission, string> = {
   "tickets:scan": "Scan tickets",
   "tickets:issue": "Issue tickets in person",
   "users:view": "View users",
-  "team:manage": "Manage team",
+  "team:manage": "Manage team & roles",
 };
 
 const ALL_PERMISSIONS: AdminPermission[] = [
@@ -29,12 +41,6 @@ const ALL_PERMISSIONS: AdminPermission[] = [
   "users:view",
   "team:manage",
 ];
-
-const ROLE_LABELS: Record<AdminRole, string> = {
-  "super-admin": "Super admin",
-  manager: "Manager",
-  scanner: "Scanner",
-};
 
 const STATUS_BADGE: Record<AdminInvite["status"], string> = {
   pending: "ego-badge ego-badge-warning",
@@ -65,24 +71,38 @@ export default function AdminTeamPage() {
   const { showToast } = useToast();
   const [members, setMembers] = useState<AdminTeamMember[]>([]);
   const [invites, setInvites] = useState<AdminInvite[]>([]);
+  const [roles, setRoles] = useState<AdminRoleDefinition[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
+  const [isRoleEditorOpen, setIsRoleEditorOpen] = useState(false);
+  const [editingRole, setEditingRole] = useState<AdminRoleDefinition | null>(null);
   const [lastInviteUrl, setLastInviteUrl] = useState<string | null>(null);
   const [copiedInviteId, setCopiedInviteId] = useState<string | null>(null);
+
+  const roleLabel = useMemo(() => {
+    const map: Record<string, string> = {};
+    roles.forEach((role) => {
+      map[role.name] = role.label;
+    });
+    return map;
+  }, [roles]);
 
   const load = async () => {
     if (!token) return;
     try {
-      const [teamResponse, invitesResponse] = await Promise.all([
+      const [teamResponse, invitesResponse, rolesResponse] = await Promise.all([
         adminApi.listTeam(token),
         adminApi.listInvites(token),
+        adminApi.listRoles(token),
       ]);
       setMembers(teamResponse.admins);
       setInvites(invitesResponse.invites);
+      setRoles(rolesResponse.roles);
     } catch (requestError) {
-      const message =
-        requestError instanceof Error ? requestError.message : "Could not load team";
-      showToast(message, "error");
+      showToast(
+        requestError instanceof Error ? requestError.message : "Could not load team",
+        "error"
+      );
     } finally {
       setIsLoading(false);
     }
@@ -93,9 +113,15 @@ export default function AdminTeamPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  const copyInviteLink = async (token: string, inviteId: string) => {
+  const refreshRoles = async () => {
+    if (!token) return;
+    const { roles: next } = await adminApi.listRoles(token);
+    setRoles(next);
+  };
+
+  const copyInviteLink = async (linkToken: string, inviteId: string) => {
     try {
-      await navigator.clipboard.writeText(buildInviteUrl(token));
+      await navigator.clipboard.writeText(buildInviteUrl(linkToken));
       setCopiedInviteId(inviteId);
       window.setTimeout(() => setCopiedInviteId(null), 1500);
       showToast("Invite link copied", "success");
@@ -182,20 +208,54 @@ export default function AdminTeamPage() {
         <div>
           <h2 className="text-lg font-bold text-[#0b1220]">Team & permissions</h2>
           <p className="text-sm text-[#6b7280]">
-            Invite collaborators and control what each admin can access.
+            Define roles, invite collaborators, and control what each admin can access.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setLastInviteUrl(null);
-            setIsInviteOpen(true);
-          }}
-          className="ego-btn-primary"
-        >
-          <UserPlus size={15} /> Invite admin
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setEditingRole(null);
+              setIsRoleEditorOpen(true);
+            }}
+            className="ego-btn-secondary"
+          >
+            <Plus size={15} /> New role
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setLastInviteUrl(null);
+              setIsInviteOpen(true);
+            }}
+            className="ego-btn-primary"
+          >
+            <UserPlus size={15} /> Invite admin
+          </button>
+        </div>
       </div>
+
+      <RolesSection
+        roles={roles}
+        onEdit={(role) => {
+          setEditingRole(role);
+          setIsRoleEditorOpen(true);
+        }}
+        onDelete={async (role) => {
+          if (!token) return;
+          if (!window.confirm(`Delete the "${role.label}" role?`)) return;
+          try {
+            await adminApi.deleteRole(token, role.id);
+            await refreshRoles();
+            showToast(`Deleted ${role.label}`, "success");
+          } catch (requestError) {
+            showToast(
+              requestError instanceof Error ? requestError.message : "Could not delete role",
+              "error"
+            );
+          }
+        }}
+      />
 
       {invites.filter((invite) => invite.status === "pending").length > 0 && (
         <div className="ego-surface overflow-hidden">
@@ -219,7 +279,7 @@ export default function AdminTeamPage() {
                   <span className={STATUS_BADGE[invite.status]}>{invite.status}</span>
                 </div>
                 <div className="text-xs text-[#6b7280]">
-                  {ROLE_LABELS[invite.role]}
+                  {roleLabel[invite.role] ?? invite.role}
                   {invite.permissions.length > 0 && (
                     <span> · {invite.permissions.length} extra perms</span>
                   )}
@@ -277,15 +337,15 @@ export default function AdminTeamPage() {
 
                   <select
                     value={member.role}
-                    onChange={(event) =>
-                      handleRoleChange(member.id, event.target.value as AdminRole)
-                    }
+                    onChange={(event) => handleRoleChange(member.id, event.target.value)}
                     className="ego-input !w-auto !py-1.5 text-xs"
                     disabled={isSelf}
                   >
-                    <option value="super-admin">{ROLE_LABELS["super-admin"]}</option>
-                    <option value="manager">{ROLE_LABELS.manager}</option>
-                    <option value="scanner">{ROLE_LABELS.scanner}</option>
+                    {roles.map((role) => (
+                      <option key={role.id} value={role.name}>
+                        {role.label}
+                      </option>
+                    ))}
                   </select>
 
                   {!isSelf && (
@@ -347,6 +407,7 @@ export default function AdminTeamPage() {
 
       {isInviteOpen && (
         <InviteAdminDialog
+          roles={roles}
           existingInviteUrl={lastInviteUrl}
           onClose={() => setIsInviteOpen(false)}
           onCreated={(invite, inviteToken) => {
@@ -355,15 +416,280 @@ export default function AdminTeamPage() {
           }}
         />
       )}
+
+      {isRoleEditorOpen && (
+        <RoleEditorDialog
+          role={editingRole}
+          onClose={() => setIsRoleEditorOpen(false)}
+          onSaved={async () => {
+            await refreshRoles();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function RolesSection({
+  roles,
+  onEdit,
+  onDelete,
+}: {
+  roles: AdminRoleDefinition[];
+  onEdit: (role: AdminRoleDefinition) => void;
+  onDelete: (role: AdminRoleDefinition) => void;
+}) {
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  return (
+    <div className="ego-surface overflow-hidden">
+      <div className="border-b border-[rgba(11,18,32,0.06)] px-6 py-4">
+        <h3 className="text-sm font-bold text-[#0b1220]">Roles</h3>
+        <p className="text-xs text-[#6b7280]">{roles.length} configured · click to expand</p>
+      </div>
+      <div className="ego-divide">
+        {roles.map((role) => {
+          const isExpanded = expandedId === role.id;
+          return (
+            <div key={role.id} className="px-6 py-4">
+              <button
+                type="button"
+                onClick={() => setExpandedId(isExpanded ? null : role.id)}
+                className="flex w-full items-center justify-between gap-3 text-left"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="text-sm font-semibold text-[#0b1220]">{role.label}</div>
+                    {role.isSystem && (
+                      <span className="ego-badge ego-badge-neutral">System</span>
+                    )}
+                    <span className="text-xs text-[#9aa3b2]">
+                      {role.permissions.length} permission
+                      {role.permissions.length === 1 ? "" : "s"}
+                    </span>
+                  </div>
+                  {role.description && (
+                    <div className="mt-0.5 truncate text-xs text-[#6b7280]">{role.description}</div>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={(buttonEvent) => {
+                      buttonEvent.stopPropagation();
+                      onEdit(role);
+                    }}
+                    className="ego-btn-secondary !py-1.5 !px-2.5"
+                    aria-label="Edit role"
+                  >
+                    <Edit3 size={13} />
+                  </button>
+                  {!role.isSystem && (
+                    <button
+                      type="button"
+                      onClick={(buttonEvent) => {
+                        buttonEvent.stopPropagation();
+                        onDelete(role);
+                      }}
+                      className="ego-btn-danger !py-1.5 !px-2.5"
+                      aria-label="Delete role"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  )}
+                  <ChevronDown
+                    size={16}
+                    className={`text-[#9aa3b2] transition ${isExpanded ? "rotate-180" : ""}`}
+                  />
+                </div>
+              </button>
+
+              {isExpanded && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {ALL_PERMISSIONS.map((permission) => {
+                    const isOn = role.permissions.includes(permission);
+                    return (
+                      <span
+                        key={permission}
+                        className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                          isOn
+                            ? "border-[var(--pp-gold)] bg-[#fff1ea] text-[#c2410c]"
+                            : "border-[rgba(11,18,32,0.08)] bg-[#fafafa] text-[#9aa3b2]"
+                        }`}
+                      >
+                        {PERMISSION_LABELS[permission]}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function RoleEditorDialog({
+  role,
+  onClose,
+  onSaved,
+}: {
+  role: AdminRoleDefinition | null;
+  onClose: () => void;
+  onSaved: () => Promise<void>;
+}) {
+  const { token } = useAdminAuth();
+  const { showToast } = useToast();
+  const [label, setLabel] = useState(role?.label ?? "");
+  const [description, setDescription] = useState(role?.description ?? "");
+  const [permissions, setPermissions] = useState<AdminPermission[]>(role?.permissions ?? []);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const togglePermission = (permission: AdminPermission) => {
+    setPermissions((current) =>
+      current.includes(permission)
+        ? current.filter((entry) => entry !== permission)
+        : [...current, permission]
+    );
+  };
+
+  const handleSave = async () => {
+    if (!token) return;
+    if (!label.trim()) {
+      showToast("Role name is required", "error");
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      if (role) {
+        await adminApi.updateRole(token, role.id, {
+          label: label.trim(),
+          description: description.trim(),
+          permissions,
+        });
+        showToast(`${label.trim()} updated`, "success");
+      } else {
+        await adminApi.createRole(token, {
+          label: label.trim(),
+          description: description.trim(),
+          permissions,
+        });
+        showToast(`${label.trim()} created`, "success");
+      }
+      await onSaved();
+      onClose();
+    } catch (requestError) {
+      showToast(
+        requestError instanceof Error ? requestError.message : "Could not save role",
+        "error"
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-stretch bg-[rgba(11,18,32,0.5)] p-3 backdrop-blur-sm sm:p-6">
+      <div className="mx-auto flex w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+        <div className="flex items-start justify-between border-b border-[rgba(11,18,32,0.06)] px-6 py-5">
+          <div>
+            <span className="ego-badge ego-badge-brand">Role</span>
+            <h2 className="mt-2 text-xl font-bold tracking-tight text-[#0b1220]">
+              {role ? "Edit role" : "New role"}
+            </h2>
+            <p className="text-sm text-[#6b7280]">
+              {role?.isSystem
+                ? "System role · the slug is locked but you can edit label, description, and permissions."
+                : "Pick the permissions you want this role to grant."}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#0b1220]"
+            aria-label="Close"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="flex-1 space-y-4 overflow-y-auto px-6 py-6">
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-[#6b7280]">Role name</span>
+            <input
+              type="text"
+              value={label}
+              onChange={(event) => setLabel(event.target.value)}
+              placeholder="e.g. Box Office Lead"
+              className="ego-input"
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-[#6b7280]">
+              Description <span className="font-normal">(optional)</span>
+            </span>
+            <input
+              type="text"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder="What this role can do"
+              className="ego-input"
+            />
+          </label>
+
+          <div>
+            <span className="mb-1 block text-xs font-semibold text-[#6b7280]">Permissions</span>
+            <div className="flex flex-wrap gap-1.5">
+              {ALL_PERMISSIONS.map((permission) => {
+                const isOn = permissions.includes(permission);
+                return (
+                  <button
+                    key={permission}
+                    type="button"
+                    onClick={() => togglePermission(permission)}
+                    className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
+                      isOn
+                        ? "border-[var(--pp-gold)] bg-[#fff1ea] text-[#c2410c]"
+                        : "border-[rgba(11,18,32,0.1)] bg-white text-[#5b6478] hover:bg-[#f3f4f6]"
+                    }`}
+                  >
+                    {PERMISSION_LABELS[permission]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-[rgba(11,18,32,0.06)] bg-[#fafafa] px-6 py-4">
+          <div className="flex gap-2">
+            <button type="button" onClick={onClose} className="ego-btn-secondary flex-1">
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={isSubmitting}
+              className="ego-btn-primary flex-1"
+            >
+              {isSubmitting ? "Saving..." : role ? "Save changes" : "Create role"}
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
 
 function InviteAdminDialog({
+  roles,
   existingInviteUrl,
   onClose,
   onCreated,
 }: {
+  roles: AdminRoleDefinition[];
   existingInviteUrl: string | null;
   onClose: () => void;
   onCreated: (invite: AdminInvite, inviteToken: string) => void;
@@ -371,7 +697,8 @@ function InviteAdminDialog({
   const { token } = useAdminAuth();
   const { showToast } = useToast();
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<AdminRole>("manager");
+  const defaultRole = roles.find((role) => role.name === "manager") ?? roles[0];
+  const [role, setRole] = useState<string>(defaultRole?.name ?? "manager");
   const [permissions, setPermissions] = useState<AdminPermission[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [issuedUrl, setIssuedUrl] = useState<string | null>(existingInviteUrl);
@@ -396,7 +723,7 @@ function InviteAdminDialog({
     try {
       const { invite, token: inviteToken } = await adminApi.createInvite(token, {
         email: email.trim(),
-        role,
+        role: role as AdminRole,
         permissions: role === "super-admin" ? [] : permissions,
       });
       const url = buildInviteUrl(inviteToken);
@@ -479,19 +806,24 @@ function InviteAdminDialog({
 
               <div>
                 <span className="mb-1 block text-xs font-semibold text-[#6b7280]">Role</span>
-                <div className="grid grid-cols-3 gap-2">
-                  {(Object.keys(ROLE_LABELS) as AdminRole[]).map((value) => (
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {roles.map((option) => (
                     <button
-                      key={value}
+                      key={option.id}
                       type="button"
-                      onClick={() => setRole(value)}
-                      className={`rounded-xl border px-3 py-2 text-sm font-semibold transition ${
-                        role === value
+                      onClick={() => setRole(option.name)}
+                      className={`rounded-xl border px-3 py-2 text-left text-sm font-semibold transition ${
+                        role === option.name
                           ? "border-[var(--pp-gold)] bg-[#fff1ea] text-[#c2410c]"
                           : "border-[rgba(11,18,32,0.1)] bg-white text-[#5b6478] hover:bg-[#f3f4f6]"
                       }`}
                     >
-                      {ROLE_LABELS[value]}
+                      <div>{option.label}</div>
+                      {option.description && (
+                        <div className="mt-0.5 text-[10px] font-normal text-[#9aa3b2]">
+                          {option.description}
+                        </div>
+                      )}
                     </button>
                   ))}
                 </div>
@@ -500,7 +832,7 @@ function InviteAdminDialog({
               {role !== "super-admin" && (
                 <div>
                   <span className="mb-1 block text-xs font-semibold text-[#6b7280]">
-                    Extra permissions <span className="font-normal">(optional)</span>
+                    Extra permissions <span className="font-normal">(on top of role)</span>
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {ALL_PERMISSIONS.map((permission) => {

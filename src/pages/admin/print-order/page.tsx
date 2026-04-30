@@ -1,18 +1,45 @@
-import { ArrowLeft, Printer } from "lucide-react";
+import { ArrowLeft, Download, Printer } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { adminApi } from "../../../api/client";
 import LoadingState from "../../../components/common/LoadingState";
 import { useAdminAuth } from "../../../context/AdminAuthContext";
+import { useToast } from "../../../context/ToastContext";
 import type { Order } from "../../../types/api";
 import { formatCurrency, formatEventDate } from "../../../utils/format";
 
 export default function AdminPrintOrderPage() {
   const { reference } = useParams<{ reference: string }>();
   const { token } = useAdminAuth();
+  const { showToast } = useToast();
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const handleDownload = async () => {
+    if (!token || !reference) return;
+    setIsDownloading(true);
+    try {
+      const blob = await adminApi.downloadOrderTicketsPdf(token, reference);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `tickets-${reference}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast("Tickets downloaded", "success");
+    } catch (downloadError) {
+      showToast(
+        downloadError instanceof Error ? downloadError.message : "Could not download tickets",
+        "error"
+      );
+    } finally {
+      setIsDownloading(false);
+    }
+  };
 
   useEffect(() => {
     if (!token || !reference) return;
@@ -59,16 +86,26 @@ export default function AdminPrintOrderPage() {
       `}</style>
 
       <div className="print-toolbar sticky top-0 z-10 border-b border-[rgba(11,18,32,0.08)] bg-white">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
           <Link
             to="/admin/events"
             className="inline-flex items-center gap-1 text-sm font-semibold text-[#6b7280] hover:text-[#0b1220]"
           >
             <ArrowLeft size={14} /> Back to admin
           </Link>
-          <button type="button" onClick={() => window.print()} className="ego-btn-primary">
-            <Printer size={15} /> Print
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleDownload}
+              disabled={isDownloading}
+              className="ego-btn-secondary"
+            >
+              <Download size={15} /> {isDownloading ? "Preparing..." : "Download PDF"}
+            </button>
+            <button type="button" onClick={() => window.print()} className="ego-btn-primary">
+              <Printer size={15} /> Print
+            </button>
+          </div>
         </div>
       </div>
 

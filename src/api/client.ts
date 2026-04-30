@@ -3,6 +3,7 @@ import type {
   AdminInvite,
   AdminPermission,
   AdminRole,
+  AdminRoleDefinition,
   AdminTeamMember,
   CustomerAccount,
   DashboardSummary,
@@ -149,6 +150,19 @@ export const adminApi = {
   listOrders: (token: string) => request<{ orders: Order[] }>("/admin/orders", { token }),
   getOrder: (token: string, reference: string) =>
     request<{ order: Order }>(`/admin/orders/${reference}`, { token }),
+  downloadOrderTicketsPdf: async (token: string, reference: string): Promise<Blob> => {
+    const response = await fetch(`${API_URL}/admin/orders/${reference}/tickets.pdf`, {
+      cache: "no-store",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) {
+      const body = (await response.json().catch(() => ({ message: "Could not download tickets" }))) as {
+        message?: string;
+      };
+      throw new ApiError(response.status, body.message ?? "Could not download tickets");
+    }
+    return response.blob();
+  },
   issueTickets: (
     token: string,
     eventId: string,
@@ -227,6 +241,32 @@ export const adminApi = {
     }),
   removeTeamMember: (token: string, adminId: string) =>
     request<void>(`/admin/team/${adminId}`, {
+      token,
+      method: "DELETE",
+    }),
+  listRoles: (token: string) =>
+    request<{ roles: AdminRoleDefinition[] }>("/admin/roles", { token }),
+  createRole: (
+    token: string,
+    payload: { label: string; description?: string; permissions: AdminPermission[] }
+  ) =>
+    request<{ role: AdminRoleDefinition }>("/admin/roles", {
+      token,
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  updateRole: (
+    token: string,
+    roleId: string,
+    payload: { label?: string; description?: string; permissions?: AdminPermission[] }
+  ) =>
+    request<{ role: AdminRoleDefinition }>(`/admin/roles/${roleId}`, {
+      token,
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  deleteRole: (token: string, roleId: string) =>
+    request<void>(`/admin/roles/${roleId}`, {
       token,
       method: "DELETE",
     }),
