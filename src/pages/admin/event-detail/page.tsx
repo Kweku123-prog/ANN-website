@@ -11,8 +11,23 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ComposedChart,
+  Legend,
+  Line,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { adminApi } from "../../../api/client";
 import IssueTicketsDialog from "../../../components/admin/IssueTicketsDialog";
 import LoadingState from "../../../components/common/LoadingState";
@@ -34,9 +49,45 @@ const paymentBadge: Record<string, string> = {
   refunded: "ego-badge ego-badge-neutral",
 };
 
-function badgeFor(status?: string) {
+const eventStatusBadge: Record<string, string> = {
+  draft: "ego-badge ego-badge-neutral",
+  published: "ego-badge ego-badge-success",
+  "sold-out": "ego-badge ego-badge-warning",
+  completed: "ego-badge ego-badge-info",
+};
+
+const chartColors = {
+  gold: "#f5b303",
+  charcoal: "#0b1220",
+  blue: "#2563eb",
+  green: "#16a34a",
+  red: "#dc2626",
+  slate: "#64748b",
+  amber: "#d97706",
+  purple: "#7c3aed",
+};
+
+const orderStatusColors: Record<string, string> = {
+  paid: chartColors.green,
+  pending: chartColors.amber,
+  failed: chartColors.red,
+  refunded: chartColors.slate,
+};
+
+const ticketStatusColors: Record<string, string> = {
+  valid: chartColors.gold,
+  "checked-in": chartColors.green,
+  cancelled: chartColors.red,
+};
+
+function paymentBadgeFor(status?: string) {
   if (!status) return "ego-badge ego-badge-neutral";
   return paymentBadge[status.toLowerCase()] ?? "ego-badge ego-badge-neutral";
+}
+
+function eventBadgeFor(status?: string) {
+  if (!status) return "ego-badge ego-badge-neutral";
+  return eventStatusBadge[status.toLowerCase()] ?? "ego-badge ego-badge-neutral";
 }
 
 export default function AdminEventDetailPage() {
@@ -87,12 +138,25 @@ export default function AdminEventDetailPage() {
     );
   }
 
-  const { event, stats, tierStats, recentOrders, salesByDay } = data;
+  const {
+    event,
+    stats,
+    tierStats,
+    recentOrders,
+    salesByDay,
+    orderStatusBreakdown,
+    ticketStatusBreakdown,
+  } = data;
   const peakDay = salesByDay.reduce(
     (best, day) => (day.revenue > best.revenue ? day : best),
     { date: "", count: 0, revenue: 0 }
   );
-  const maxBarRevenue = salesByDay.reduce((max, day) => Math.max(max, day.revenue), 0);
+  const tierChartData = tierStats.map((tier) => ({
+    ...tier,
+    sellThrough: tier.quantity > 0 ? Math.round((tier.sold / tier.quantity) * 100) : 0,
+  }));
+  const orderStatusTotal = orderStatusBreakdown.reduce((sum, item) => sum + item.count, 0);
+  const ticketStatusTotal = ticketStatusBreakdown.reduce((sum, item) => sum + item.count, 0);
 
   const kpis = [
     {
@@ -153,7 +217,7 @@ export default function AdminEventDetailPage() {
           <div className="p-6 lg:p-7">
             <div className="flex flex-wrap items-center gap-2">
               <span className="ego-badge ego-badge-brand">{event.category}</span>
-              <span className={badgeFor(event.status)}>{event.status}</span>
+              <span className={eventBadgeFor(event.status)}>{event.status}</span>
             </div>
             <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#0b1220] sm:text-3xl">
               {event.title}
@@ -202,6 +266,118 @@ export default function AdminEventDetailPage() {
             </div>
           );
         })}
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-[1.35fr_0.65fr]">
+        <ChartCard
+          title="Sales trend"
+          subtitle="Paid revenue and tickets sold by purchase day"
+          isEmpty={salesByDay.length === 0}
+        >
+          <ResponsiveContainer width="100%" height={300}>
+            <ComposedChart data={salesByDay} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(100,116,139,0.18)" />
+              <XAxis dataKey="date" tickFormatter={formatShortDate} tick={{ fontSize: 12 }} />
+              <YAxis
+                yAxisId="revenue"
+                tickFormatter={(value) => compactNumber(Number(value))}
+                tick={{ fontSize: 12 }}
+                width={42}
+              />
+              <YAxis
+                yAxisId="tickets"
+                orientation="right"
+                tickFormatter={(value) => compactNumber(Number(value))}
+                tick={{ fontSize: 12 }}
+                width={32}
+              />
+              <Tooltip
+                formatter={eventChartTooltipFormatter}
+                labelFormatter={(label) => formatCompactDate(String(label))}
+              />
+              <Legend />
+              <Bar yAxisId="revenue" dataKey="revenue" name="Revenue" fill={chartColors.gold} radius={[6, 6, 0, 0]} />
+              <Line
+                yAxisId="tickets"
+                type="monotone"
+                dataKey="count"
+                name="Tickets sold"
+                stroke={chartColors.blue}
+                strokeWidth={2.4}
+                dot={{ r: 3 }}
+              />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </ChartCard>
+
+        <ChartCard
+          title="Order outcomes"
+          subtitle="Payment and ticket validation status"
+          isEmpty={orderStatusTotal === 0 && ticketStatusTotal === 0}
+        >
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+            <MiniPieChart title="Payments" data={orderStatusBreakdown} colors={orderStatusColors} />
+            <MiniPieChart title="Tickets" data={ticketStatusBreakdown} colors={ticketStatusColors} />
+          </div>
+        </ChartCard>
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-2">
+        <ChartCard
+          title="Tier revenue"
+          subtitle="Revenue and sold tickets by ticket tier"
+          isEmpty={tierChartData.length === 0}
+        >
+          <ResponsiveContainer width="100%" height={300}>
+            <ComposedChart data={tierChartData} margin={{ top: 10, right: 14, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(100,116,139,0.18)" />
+              <XAxis dataKey="name" tick={{ fontSize: 12 }} tickFormatter={(value) => String(value).slice(0, 14)} />
+              <YAxis
+                yAxisId="revenue"
+                tickFormatter={(value) => compactNumber(Number(value))}
+                tick={{ fontSize: 12 }}
+                width={42}
+              />
+              <YAxis
+                yAxisId="tickets"
+                orientation="right"
+                tickFormatter={(value) => compactNumber(Number(value))}
+                tick={{ fontSize: 12 }}
+                width={32}
+              />
+              <Tooltip formatter={eventChartTooltipFormatter} />
+              <Legend />
+              <Bar yAxisId="revenue" dataKey="revenue" name="Revenue" fill={chartColors.charcoal} radius={[6, 6, 0, 0]} />
+              <Line
+                yAxisId="tickets"
+                type="monotone"
+                dataKey="sold"
+                name="Tickets sold"
+                stroke={chartColors.purple}
+                strokeWidth={2.4}
+                dot={{ r: 3 }}
+              />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </ChartCard>
+
+        <ChartCard
+          title="Inventory by tier"
+          subtitle="Sold tickets compared with remaining allocation"
+          isEmpty={tierChartData.length === 0}
+        >
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={tierChartData} margin={{ top: 10, right: 14, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(100,116,139,0.18)" />
+              <XAxis dataKey="name" tick={{ fontSize: 12 }} tickFormatter={(value) => String(value).slice(0, 14)} />
+              <YAxis tickFormatter={(value) => compactNumber(Number(value))} tick={{ fontSize: 12 }} width={36} />
+              <Tooltip formatter={eventChartTooltipFormatter} />
+              <Legend />
+              <Bar dataKey="sold" name="Sold" stackId="inventory" fill={chartColors.green} radius={[5, 5, 0, 0]} />
+              <Bar dataKey="available" name="Available" stackId="inventory" fill={chartColors.gold} radius={[5, 5, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </ChartCard>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
@@ -262,33 +438,16 @@ export default function AdminEventDetailPage() {
             <Stat label="Pending" value={stats.pendingOrders} accent="text-[#b45309]" />
             <Stat label="Capacity" value={stats.capacity} />
           </div>
-          {salesByDay.length > 0 && (
-            <div className="border-t border-[rgba(11,18,32,0.06)] px-6 pb-6 pt-5">
-              <div className="mb-3 flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[#0b1220]">Sales by day</h3>
-                {peakDay.date && (
-                  <span className="text-xs text-[#6b7280]">
-                    Peak {formatCompactDate(peakDay.date)}
-                  </span>
-                )}
-              </div>
-              <div className="flex h-24 items-end gap-1.5">
-                {salesByDay.map((day) => {
-                  const heightPct = maxBarRevenue > 0 ? (day.revenue / maxBarRevenue) * 100 : 0;
-                  return (
-                    <div
-                      key={day.date}
-                      className="group relative flex-1"
-                      title={`${formatCompactDate(day.date)} · ${formatCurrency(day.revenue)}`}
-                    >
-                      <div
-                        className="ml-auto mr-auto w-full rounded-t-md bg-[var(--pp-gold)] opacity-80 transition group-hover:opacity-100"
-                        style={{ height: `${Math.max(heightPct, 4)}%` }}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
+          {peakDay.date && (
+            <div className="border-t border-[rgba(11,18,32,0.06)] px-6 py-4 text-sm text-[#5b6478]">
+              Peak sales day{" "}
+              <span className="font-semibold text-[#0b1220]">{formatCompactDate(peakDay.date)}</span>
+              {" · "}
+              <span className="font-semibold text-[#0b1220]">{formatCurrency(peakDay.revenue)}</span>
+              {" · "}
+              <span className="font-semibold text-[#0b1220]">
+                {peakDay.count} ticket{peakDay.count === 1 ? "" : "s"}
+              </span>
             </div>
           )}
         </div>
@@ -325,7 +484,7 @@ export default function AdminEventDetailPage() {
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
                       <span className="ego-badge ego-badge-brand">{order.reference}</span>
-                      <span className={badgeFor(order.paymentStatus)}>{order.paymentStatus}</span>
+                      <span className={paymentBadgeFor(order.paymentStatus)}>{order.paymentStatus}</span>
                     </div>
                   </div>
                   <div className="text-sm text-[#5b6478]">
@@ -367,4 +526,99 @@ function Stat({ label, value, accent }: { label: string; value: number; accent?:
       </div>
     </div>
   );
+}
+
+function ChartCard({
+  title,
+  subtitle,
+  isEmpty,
+  children,
+}: {
+  title: string;
+  subtitle: string;
+  isEmpty: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className="ego-surface overflow-hidden">
+      <div className="border-b border-[rgba(11,18,32,0.06)] px-6 py-5">
+        <h2 className="text-lg font-bold text-[#0b1220]">{title}</h2>
+        <p className="text-sm text-[#6b7280]">{subtitle}</p>
+      </div>
+      <div className="p-5">
+        {isEmpty ? (
+          <div className="flex h-[280px] items-center justify-center rounded-xl border border-dashed border-[rgba(11,18,32,0.16)] bg-[#fafafa] px-6 text-center text-sm font-semibold text-[#6b7280]">
+            No analytics data for this event yet.
+          </div>
+        ) : (
+          children
+        )}
+      </div>
+    </div>
+  );
+}
+
+function MiniPieChart({
+  title,
+  data,
+  colors,
+}: {
+  title: string;
+  data: Array<{ status: string; count: number }>;
+  colors: Record<string, string>;
+}) {
+  const total = data.reduce((sum, item) => sum + item.count, 0);
+
+  return (
+    <div className="min-w-0">
+      <div className="mb-2 text-sm font-bold text-[#0b1220]">{title}</div>
+      {total === 0 ? (
+        <div className="flex h-[150px] items-center justify-center rounded-xl border border-dashed border-[rgba(11,18,32,0.14)] bg-[#fafafa] text-sm font-semibold text-[#6b7280]">
+          No data yet
+        </div>
+      ) : (
+        <ResponsiveContainer width="100%" height={180}>
+          <PieChart>
+            <Pie
+              data={data}
+              dataKey="count"
+              nameKey="status"
+              innerRadius={42}
+              outerRadius={68}
+              paddingAngle={3}
+            >
+              {data.map((entry) => (
+                <Cell key={entry.status} fill={colors[entry.status] ?? chartColors.slate} />
+              ))}
+            </Pie>
+            <Tooltip formatter={eventChartTooltipFormatter} />
+            <Legend />
+          </PieChart>
+        </ResponsiveContainer>
+      )}
+    </div>
+  );
+}
+
+function compactNumber(value: number) {
+  return new Intl.NumberFormat("en-US", {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(value);
+}
+
+function formatShortDate(value: string) {
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+  }).format(new Date(value));
+}
+
+function eventChartTooltipFormatter(value: unknown, name: unknown) {
+  const label = String(name);
+  const numeric = Number(value);
+  if (label.toLowerCase().includes("revenue")) {
+    return [formatCurrency(Number.isFinite(numeric) ? numeric : 0), label];
+  }
+  return [Number.isFinite(numeric) ? compactNumber(numeric) : String(value), label];
 }

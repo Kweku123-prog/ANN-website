@@ -8,7 +8,7 @@ export default function CTA() {
           Ready to Experience Amazing Events?
         </h2>
         <p className="text-lg text-gray-600 mb-10 max-w-2xl mx-auto" style={{ fontFamily: 'Inter, sans-serif' }}>
-          Join thousands of event-goers who trust PayNow Africa for seamless ticket booking and unforgettable experiences
+          Join thousands of event-goers who trust Ghana Cinema Train for seamless ticket booking and unforgettable experiences
         </p>
         <Link
           to="/events"

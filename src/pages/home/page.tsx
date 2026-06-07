@@ -5,8 +5,10 @@ import {
   ReceiptText,
   ShieldCheck,
   Sparkles,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { publicApi } from "../../api/client";
 import LoadingState from "../../components/common/LoadingState";
@@ -18,18 +20,21 @@ import type { EventItem } from "../../types/api";
 const fallbackHeroSlides = [
   {
     image: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1800&q=80",
+    trailerVideo: "",
     title: "Afrobeats arena nights",
     meta: "Concert spotlight",
     detail: "Packed venues, headline acts, and live stage energy.",
   },
   {
     image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1800&q=80",
+    trailerVideo: "",
     title: "Festival weekends",
     meta: "Multi-stage experience",
     detail: "Outdoor culture events built for discovery, ticketing, and fast gate access.",
   },
   {
     image: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1800&q=80",
+    trailerVideo: "",
     title: "Nightlife launches",
     meta: "Club and lounge events",
     detail: "Premium release drops, guestlists, and real-time order visibility.",
@@ -64,6 +69,8 @@ export default function HomePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [isHeroMuted, setIsHeroMuted] = useState(true);
+  const heroVideoRefs = useRef<Array<HTMLVideoElement | null>>([]);
 
   useEffect(() => {
     void publicApi
@@ -79,6 +86,7 @@ export default function HomePage() {
     events.length > 0
       ? events.map((event) => ({
           image: event.image,
+          trailerVideo: event.trailerVideo,
           title: event.title,
           meta: `${event.city} • ${event.venue}`,
           detail: `${event.category} experiences with QR ticketing, live checkout, and gate validation.`,
@@ -97,6 +105,25 @@ export default function HomePage() {
     return () => window.clearInterval(sliderTimer);
   }, [heroSlides.length]);
 
+  useEffect(() => {
+    heroVideoRefs.current.forEach((video, slideIndex) => {
+      if (!video) return;
+
+      const isActive = slideIndex === activeSlideIndex;
+      video.muted = !isActive || isHeroMuted;
+      video.volume = isActive && !isHeroMuted ? 1 : 0;
+
+      if (isActive) {
+        void video.play().catch(() => undefined);
+      } else {
+        video.pause();
+        video.currentTime = 0;
+      }
+    });
+  }, [activeSlideIndex, heroSlides.length, isHeroMuted]);
+
+  const activeHeroSlide = heroSlides[activeSlideIndex] ?? heroSlides[0];
+
   return (
     <div className="min-h-screen">
       <Navbar />
@@ -104,18 +131,50 @@ export default function HomePage() {
       <section className="relative flex min-h-[640px] items-center overflow-hidden pb-24 pt-36">
         <div className="absolute inset-0">
           {heroSlides.map((slide, slideIndex) => (
-            <img
-              key={`${slide.title}-${slideIndex}`}
-              src={slide.image}
-              alt={slide.title}
-              className={`absolute inset-0 h-full w-full object-cover transition-all duration-1000 ${
-                slideIndex === activeSlideIndex ? "scale-100 opacity-100" : "scale-105 opacity-0"
-              }`}
-            />
+            slide.trailerVideo ? (
+              <video
+                key={`${slide.title}-${slideIndex}`}
+                ref={(element) => {
+                  heroVideoRefs.current[slideIndex] = element;
+                }}
+                src={slide.trailerVideo}
+                autoPlay
+                muted={slideIndex !== activeSlideIndex || isHeroMuted}
+                loop
+                playsInline
+                preload="auto"
+                poster={slide.image}
+                className={`absolute inset-0 h-full w-full object-cover transition-all duration-1000 ${
+                  slideIndex === activeSlideIndex ? "scale-100 opacity-100" : "scale-105 opacity-0"
+                }`}
+                aria-label={`${slide.title} trailer`}
+              />
+            ) : (
+              <img
+                key={`${slide.title}-${slideIndex}`}
+                src={slide.image}
+                alt={slide.title}
+                className={`absolute inset-0 h-full w-full object-cover transition-all duration-1000 ${
+                  slideIndex === activeSlideIndex ? "scale-100 opacity-100" : "scale-105 opacity-0"
+                }`}
+              />
+            )
           ))}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(233,169,61,0.24),transparent_34%),linear-gradient(90deg,rgba(14,10,6,0.82)_0%,rgba(14,10,6,0.68)_42%,rgba(14,10,6,0.38)_100%)]" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#090603]/85 via-transparent to-[#090603]/20" />
         </div>
+
+        {activeHeroSlide?.trailerVideo && (
+          <button
+            type="button"
+            onClick={() => setIsHeroMuted((current) => !current)}
+            className="absolute bottom-6 right-6 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-black/65 text-white shadow-xl backdrop-blur transition hover:bg-black focus:outline-none focus:ring-2 focus:ring-[var(--pp-gold)]"
+            aria-label={isHeroMuted ? "Unmute hero trailer" : "Mute hero trailer"}
+            title={isHeroMuted ? "Unmute trailer" : "Mute trailer"}
+          >
+            {isHeroMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+          </button>
+        )}
 
         <div className="section-frame relative">
           <div className="relative z-10">
@@ -127,7 +186,7 @@ export default function HomePage() {
               A full ticketing stack for live events, launch nights, and venue operations.
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-8 text-slate-200 sm:text-lg">
-              Ticket PayNow Services gives attendees a polished discovery and checkout flow, while organizers get an Egotickets-style
+              Ghana Cinema Train gives attendees a polished discovery and checkout flow, while exhibitors get an Egotickets-style
               control room for inventory, orders, payouts, and QR gate scanning.
             </p>
 
@@ -137,6 +196,13 @@ export default function HomePage() {
                 className="pill-button gold-glow bg-[var(--pp-gold)] px-6 py-4 text-base text-[var(--pp-charcoal)]"
               >
                 Explore events
+                <ArrowRight size={18} />
+              </Link>
+              <Link
+                to="/for-exhibitors"
+                className="pill-button bg-white/10 px-6 py-4 text-base text-white backdrop-blur hover:bg-white/20"
+              >
+                Sell tickets with us
                 <ArrowRight size={18} />
               </Link>
             </div>

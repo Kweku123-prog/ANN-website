@@ -137,7 +137,7 @@ export default function ContactPage() {
                   {submitStatus === 'success' && (
                     <div className="p-4 bg-green-900/30 border border-green-400/30 rounded-lg">
                       <p className="text-sm text-green-200" style={{ fontFamily: 'Inter, sans-serif' }}>
-                        ✓ Thank you for contacting us! Your message has been sent to info@paynowafrica.com. We'll get back to you soon.
+                        ✓ Thank you for contacting us! Your message has been sent to support@ghanacinematrain.gov.gh. We'll get back to you soon.
                       </p>
                     </div>
                   )}
@@ -145,7 +145,7 @@ export default function ContactPage() {
                   {submitStatus === 'error' && (
                     <div className="p-4 bg-red-900/30 border border-red-400/30 rounded-lg">
                       <p className="text-sm text-red-200" style={{ fontFamily: 'Inter, sans-serif' }}>
-                        ✗ Something went wrong. Please try again or email us directly at info@paynowafrica.com
+                        ✗ Something went wrong. Please try again or email us directly at support@ghanacinematrain.gov.gh
                       </p>
                     </div>
                   )}
@@ -173,8 +173,8 @@ export default function ContactPage() {
                 <p className="text-sm text-gray-200 mb-2" style={{ fontFamily: 'Inter, sans-serif' }}>
                   Our team is here to help
                 </p>
-                <a href="mailto:info@paynowafrica.com" className="text-sm text-white hover:underline cursor-pointer" style={{ fontFamily: 'Inter, sans-serif' }}>
-                  info@paynowafrica.com
+                <a href="mailto:support@ghanacinematrain.gov.gh" className="text-sm text-white hover:underline cursor-pointer" style={{ fontFamily: 'Inter, sans-serif' }}>
+                  support@ghanacinematrain.gov.gh
                 </a>
               </div>
 

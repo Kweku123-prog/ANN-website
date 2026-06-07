@@ -1,4 +1,4 @@
-import { ImagePlus, Loader2, Plus, Trash2, X } from "lucide-react";
+import { ImagePlus, Loader2, Plus, Trash2, Video, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { adminApi } from "../../api/client";
 import { useAdminAuth } from "../../context/AdminAuthContext";
@@ -20,11 +20,12 @@ function validateEventForm(form: EventFormState): FormErrors {
   if (!form.date) errors.date = "Date is required";
   if (!form.time) errors.time = "Start time is required";
   if (!form.image.trim()) errors.image = "A cover image is required";
+  if (!form.trailerVideo.trim()) errors.trailerVideo = "A trailer video is required";
   if (!form.description.trim()) errors.description = "Description is required";
-  if (!form.organizerName.trim()) errors.organizerName = "Organizer name is required";
+  if (!form.organizerName.trim()) errors.organizerName = "Exhibitor name is required";
 
   if (!form.organizerEmail.trim()) {
-    errors.organizerEmail = "Organizer email is required";
+    errors.organizerEmail = "Exhibitor email is required";
   } else if (!EMAIL_PATTERN.test(form.organizerEmail.trim())) {
     errors.organizerEmail = "Enter a valid email address";
   }
@@ -77,6 +78,7 @@ type EventFormState = {
   time: string;
   doorsOpen: string;
   image: string;
+  trailerVideo: string;
   gallery: string[];
   description: string;
   highlights: string;
@@ -99,6 +101,7 @@ const defaultState: EventFormState = {
   time: "",
   doorsOpen: "",
   image: "",
+  trailerVideo: "",
   gallery: [],
   description: "",
   highlights: "",
@@ -118,8 +121,29 @@ const defaultState: EventFormState = {
   ],
 };
 
-function toFormState(event?: EventItem | null): EventFormState {
-  if (!event) return defaultState;
+function defaultEventFormState(
+  organizer?: {
+    name?: string | null;
+    email?: string | null;
+  } | null
+): EventFormState {
+  return {
+    ...defaultState,
+    gallery: [...defaultState.gallery],
+    organizerName: organizer?.name ?? "",
+    organizerEmail: organizer?.email ?? "",
+    ticketTiers: defaultState.ticketTiers.map((tier) => ({ ...tier })),
+  };
+}
+
+function toFormState(
+  event?: EventItem | null,
+  organizer?: {
+    name?: string | null;
+    email?: string | null;
+  } | null
+): EventFormState {
+  if (!event) return defaultEventFormState(organizer);
   return {
     title: event.title,
     category: event.category,
@@ -132,6 +156,7 @@ function toFormState(event?: EventItem | null): EventFormState {
     time: event.time,
     doorsOpen: event.doorsOpen ?? "",
     image: event.image,
+    trailerVideo: event.trailerVideo ?? "",
     gallery: [...event.gallery],
     description: event.description,
     highlights: event.highlights.join("\n"),
@@ -172,13 +197,15 @@ export default function EventEditor({
   onSubmit: (payload: Partial<EventItem>) => Promise<void>;
 }) {
   const { showToast } = useToast();
+  const { admin } = useAdminAuth();
   const [form, setForm] = useState<EventFormState>(defaultState);
   const [errors, setErrors] = useState<FormErrors>({});
+  const isOrganizer = admin?.role === "organizer";
 
   useEffect(() => {
-    setForm(toFormState(event));
+    setForm(toFormState(event, admin));
     setErrors({});
-  }, [event, isOpen]);
+  }, [admin, event, isOpen]);
 
   const updateField = (key: keyof EventFormState, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -219,6 +246,11 @@ export default function EventEditor({
             <h2 className="mt-2 text-xl font-bold tracking-tight text-[#0b1220]">
               {event ? event.title : "Create a new event"}
             </h2>
+            {isOrganizer && (
+              <p className="mt-2 max-w-2xl text-sm text-[#6b7280]">
+                Choose Draft to keep this event private, or Published to make it live for customers.
+              </p>
+            )}
           </div>
           <button
             type="button"
@@ -256,6 +288,7 @@ export default function EventEditor({
               time: form.time,
               doorsOpen: form.doorsOpen,
               image: form.image,
+              trailerVideo: form.trailerVideo,
               gallery: form.gallery,
               description: form.description,
               highlights: splitMultiline(form.highlights),
@@ -288,6 +321,17 @@ export default function EventEditor({
             </section>
 
             <section>
+              <h3 className="ego-eyebrow">
+                Trailer video <RequiredMark />
+              </h3>
+              <VideoUploadField
+                value={form.trailerVideo}
+                error={errors.trailerVideo}
+                onChange={(url) => updateField("trailerVideo", url)}
+              />
+            </section>
+
+            <section>
               <h3 className="ego-eyebrow">Basics</h3>
               <div className="mt-3 grid gap-4 md:grid-cols-2">
                 {(
@@ -300,8 +344,8 @@ export default function EventEditor({
                     { label: "Start time", key: "time", type: "time", required: true },
                     { label: "Doors open", key: "doorsOpen", type: "time" },
                     { label: "Capacity", key: "capacity", type: "number", required: true },
-                    { label: "Organizer name", key: "organizerName", required: true },
-                    { label: "Organizer email", key: "organizerEmail", type: "email", required: true },
+                    { label: "Exhibitor name", key: "organizerName", required: true },
+                    { label: "Exhibitor email", key: "organizerEmail", type: "email", required: true },
                     { label: "Sponsor", key: "sponsor" },
                   ] satisfies ReadonlyArray<{
                     label: string;
@@ -321,6 +365,10 @@ export default function EventEditor({
                         type={field.type ?? "text"}
                         value={form[field.key] as string}
                         onChange={(inputEvent) => updateField(field.key, inputEvent.target.value)}
+                        disabled={
+                          isOrganizer &&
+                          (field.key === "organizerName" || field.key === "organizerEmail")
+                        }
                         aria-invalid={Boolean(errorMessage)}
                         className={`ego-input ${
                           errorMessage
@@ -696,6 +744,122 @@ function GalleryUploadField({
       {error && (
         <div className="rounded-lg border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] px-3 py-2 text-xs font-semibold text-[#b91c1c]">
           {error}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function VideoUploadField({
+  value,
+  onChange,
+  error: externalError,
+}: {
+  value: string;
+  onChange: (url: string) => void;
+  error?: string;
+}) {
+  const { token } = useAdminAuth();
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const pickFile = (file: File) => {
+    if (!token) {
+      setError("Your session has expired. Please sign in again.");
+      return;
+    }
+    if (!file.type.startsWith("video/")) {
+      setError("Please select a video file");
+      return;
+    }
+    if (file.size > 100 * 1024 * 1024) {
+      setError("Video must be smaller than 100 MB");
+      return;
+    }
+
+    setError(null);
+    setUploading(true);
+    adminApi
+      .uploadVideo(token, file)
+      .then(({ url }) => {
+        onChange(url);
+      })
+      .catch((uploadError: unknown) => {
+        setError(uploadError instanceof Error ? uploadError.message : "Upload failed");
+      })
+      .finally(() => {
+        setUploading(false);
+      });
+  };
+
+  return (
+    <div className="mt-3 space-y-3">
+      <input
+        ref={inputRef}
+        type="file"
+        accept="video/mp4,video/mpeg,video/quicktime,video/webm,video/x-m4v"
+        className="hidden"
+        onChange={(inputEvent) => {
+          const file = inputEvent.target.files?.[0];
+          if (file) pickFile(file);
+          inputEvent.target.value = "";
+        }}
+      />
+
+      {value ? (
+        <div className="relative overflow-hidden rounded-xl border border-[rgba(11,18,32,0.08)] bg-[#0b1220]">
+          <video src={value} controls preload="metadata" className="h-56 w-full bg-black object-contain" />
+          <div className="flex items-center justify-between gap-2 bg-[#0b1220] p-3">
+            <span className="truncate text-xs text-white/80">{value}</span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                disabled={uploading}
+                className="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur transition hover:bg-white/25 disabled:opacity-60"
+              >
+                {uploading ? "Uploading..." : "Replace"}
+              </button>
+              <button
+                type="button"
+                onClick={() => onChange("")}
+                className="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur transition hover:bg-red-500/80"
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={uploading}
+          className={`flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-[#fafafa] px-6 py-10 text-center transition hover:border-[var(--pp-gold)] hover:bg-[#fff7f3] disabled:cursor-not-allowed disabled:opacity-60 ${
+            externalError ? "border-[#dc2626]" : "border-[rgba(11,18,32,0.15)]"
+          }`}
+        >
+          {uploading ? (
+            <>
+              <Loader2 size={22} className="animate-spin text-[var(--pp-gold)]" />
+              <span className="text-sm font-semibold text-[#0b1220]">Uploading trailer...</span>
+            </>
+          ) : (
+            <>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#fff1ea] text-[#c2410c]">
+                <Video size={20} />
+              </div>
+              <span className="text-sm font-semibold text-[#0b1220]">Click to upload trailer video</span>
+              <span className="text-xs text-[#6b7280]">MP4, MOV, MPEG, M4V, or WebM · up to 100 MB</span>
+            </>
+          )}
+        </button>
+      )}
+
+      {(error || externalError) && (
+        <div className="rounded-lg border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] px-3 py-2 text-xs font-semibold text-[#b91c1c]">
+          {error ?? externalError}
         </div>
       )}
     </div>

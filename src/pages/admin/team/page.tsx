@@ -26,11 +26,13 @@ import { formatDateTime } from "../../../utils/format";
 
 const PERMISSION_LABELS: Record<AdminPermission, string> = {
   "events:manage": "Manage events",
+  "events:approve": "Legacy event approvals",
   "orders:view": "View orders",
   "tickets:scan": "Scan tickets",
   "tickets:issue": "Issue tickets in person",
   "users:view": "View users",
   "team:manage": "Manage team & roles",
+  "organizers:review": "Review exhibitor applications",
 };
 
 const ALL_PERMISSIONS: AdminPermission[] = [
@@ -40,6 +42,7 @@ const ALL_PERMISSIONS: AdminPermission[] = [
   "tickets:issue",
   "users:view",
   "team:manage",
+  "organizers:review",
 ];
 
 const STATUS_BADGE: Record<AdminInvite["status"], string> = {

@@ -39,7 +39,7 @@ export default function PrivacyPolicyPage() {
                 3. Information Sharing
               </h2>
               <p className="text-gray-600 leading-relaxed mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                We share your information with event organizers for the events you purchase tickets for. We also share information with payment processors to complete transactions. We do not sell your personal information to third parties.
+                We share your information with event exhibitors for the events you purchase tickets for. We also share information with payment processors to complete transactions. We do not sell your personal information to third parties.
               </p>
             </div>
 
@@ -57,7 +57,7 @@ export default function PrivacyPolicyPage() {
                 5. Your Rights
               </h2>
               <p className="text-gray-600 leading-relaxed mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                You have the right to access, update, or delete your personal information. You can also opt out of marketing communications at any time. Contact us at info@paynowafrica.com to exercise these rights.
+                You have the right to access, update, or delete your personal information. You can also opt out of marketing communications at any time. Contact us at support@ghanacinematrain.gov.gh to exercise these rights.
               </p>
             </div>
 
@@ -84,7 +84,7 @@ export default function PrivacyPolicyPage() {
                 8. Contact Us
               </h2>
               <p className="text-gray-600 leading-relaxed" style={{ fontFamily: 'Inter, sans-serif' }}>
-                If you have any questions about this privacy policy, please contact us at info@paynowafrica.com or call +233 0595555981.
+                If you have any questions about this privacy policy, please contact us at support@ghanacinematrain.gov.gh or call +233 0595555981.
               </p>
             </div>
           </div>

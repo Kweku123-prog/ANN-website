@@ -15,7 +15,7 @@ export default function HelpArticlePage() {
       title: 'How to Buy Tickets',
       category: 'Buying Tickets',
       content: [
-        { type: 'paragraph', text: 'Purchasing tickets on PayNow Tickets is quick and easy. Follow these simple steps to secure your spot at your favorite events:' },
+        { type: 'paragraph', text: 'Purchasing tickets on Ghana Cinema Train is quick and easy. Follow these simple steps to secure your spot at your favorite events:' },
         { type: 'heading', text: 'Step 1: Find Your Event' },
         { type: 'paragraph', text: 'Browse through our events page or use the search function to find the event you want to attend. You can filter by date, location, category, or price range.' },
         { type: 'heading', text: 'Step 2: Select Your Tickets' },
@@ -40,7 +40,7 @@ export default function HelpArticlePage() {
       title: 'Payment Methods',
       category: 'Buying Tickets',
       content: [
-        { type: 'paragraph', text: 'PayNow Tickets accepts multiple payment methods to make your ticket purchase convenient and secure.' },
+        { type: 'paragraph', text: 'Ghana Cinema Train accepts multiple payment methods to make your ticket purchase convenient and secure.' },
         { type: 'heading', text: 'Mobile Money' },
         { type: 'paragraph', text: 'Pay directly from your mobile money wallet. We support:' },
         { type: 'list', items: ['MTN Mobile Money', 'Vodafone Cash', 'AirtelTigo Money'] },
@@ -68,7 +68,7 @@ export default function HelpArticlePage() {
         { type: 'heading', text: 'SMS Delivery' },
         { type: 'paragraph', text: 'You\'ll also receive a text message with your ticket details and a link to view your tickets online.' },
         { type: 'heading', text: 'Account Dashboard' },
-        { type: 'paragraph', text: 'All your tickets are stored in your PayNow Tickets account. Log in anytime to view, download, or share your tickets.' },
+        { type: 'paragraph', text: 'All your tickets are stored in your Ghana Cinema Train account. Log in anytime to view, download, or share your tickets.' },
         { type: 'heading', text: 'Mobile App' },
         { type: 'paragraph', text: 'Download our mobile app to access your tickets offline. Perfect for events with limited internet connectivity.' },
         { type: 'heading', text: 'What to Bring' },
@@ -109,15 +109,15 @@ export default function HelpArticlePage() {
         { type: 'paragraph', text: 'We understand that plans change. Here\'s everything you need to know about our refund policy.' },
         { type: 'heading', text: 'Refund Eligibility' },
         { type: 'paragraph', text: 'Refunds are available under the following conditions:' },
-        { type: 'list', items: ['Event is cancelled by the organizer', 'Event is postponed and you cannot attend the new date', 'Duplicate purchase made by mistake', 'Request made within 24 hours of purchase (for events more than 7 days away)'] },
+        { type: 'list', items: ['Event is cancelled by the exhibitor', 'Event is postponed and you cannot attend the new date', 'Duplicate purchase made by mistake', 'Request made within 24 hours of purchase (for events more than 7 days away)'] },
         { type: 'heading', text: 'Non-Refundable Situations' },
         { type: 'list', items: ['Change of mind after 24 hours', 'Failure to attend the event', 'Events that have already taken place', 'Service fees (non-refundable in most cases)'] },
         { type: 'heading', text: 'How to Request a Refund' },
         { type: 'paragraph', text: 'To request a refund, log into your account, go to your order history, and click "Request Refund" on the eligible order. You can also contact our support team.' },
         { type: 'heading', text: 'Refund Processing Time' },
         { type: 'paragraph', text: 'Approved refunds are processed within 5-10 business days. The funds will be returned to your original payment method.' },
-        { type: 'heading', text: 'Event Organizer Policies' },
-        { type: 'paragraph', text: 'Some events may have specific refund policies set by the organizer. These will be clearly stated on the event page before purchase.' }
+        { type: 'heading', text: 'Event Exhibitor Policies' },
+        { type: 'paragraph', text: 'Some events may have specific refund policies set by the exhibitor. These will be clearly stated on the event page before purchase.' }
       ],
       relatedArticles: [
         { title: 'Cancel My Order', slug: 'cancel-order' },
@@ -133,7 +133,7 @@ export default function HelpArticlePage() {
         { type: 'heading', text: 'Cancellation Window' },
         { type: 'paragraph', text: 'You can cancel your order within 24 hours of purchase if the event is more than 7 days away. After this period, cancellations are subject to our refund policy.' },
         { type: 'heading', text: 'How to Cancel' },
-        { type: 'list', items: ['Log into your PayNow Tickets account', 'Go to "My Orders" or "Order History"', 'Find the order you want to cancel', 'Click "Cancel Order" and confirm', 'You\'ll receive a cancellation confirmation via email'] },
+        { type: 'list', items: ['Log into your Ghana Cinema Train account', 'Go to "My Orders" or "Order History"', 'Find the order you want to cancel', 'Click "Cancel Order" and confirm', 'You\'ll receive a cancellation confirmation via email'] },
         { type: 'heading', text: 'Partial Cancellations' },
         { type: 'paragraph', text: 'If you purchased multiple tickets and only want to cancel some of them, contact our support team for assistance.' },
         { type: 'heading', text: 'Refund After Cancellation' },
@@ -157,11 +157,11 @@ export default function HelpArticlePage() {
         { type: 'heading', text: 'Automatic Refunds' },
         { type: 'paragraph', text: 'For cancelled events, refunds are processed automatically within 5-10 business days. You don\'t need to request a refund.' },
         { type: 'heading', text: 'Full Refund' },
-        { type: 'paragraph', text: 'You\'ll receive a full refund including the ticket price and service fees when an event is cancelled by the organizer.' },
+        { type: 'paragraph', text: 'You\'ll receive a full refund including the ticket price and service fees when an event is cancelled by the exhibitor.' },
         { type: 'heading', text: 'Rescheduled Events' },
         { type: 'paragraph', text: 'If an event is rescheduled rather than cancelled, your tickets remain valid for the new date. If you cannot attend, you can request a refund.' },
-        { type: 'heading', text: 'Contact the Organizer' },
-        { type: 'paragraph', text: 'For questions about why an event was cancelled or alternative arrangements, contact the event organizer directly through the event page.' }
+        { type: 'heading', text: 'Contact the Exhibitor' },
+        { type: 'paragraph', text: 'For questions about why an event was cancelled or alternative arrangements, contact the event exhibitor directly through the event page.' }
       ],
       relatedArticles: [
         { title: 'Refund Policy', slug: 'refund-policy' },

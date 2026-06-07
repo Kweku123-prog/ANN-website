@@ -32,13 +32,27 @@ export default function AdminLoginPage() {
     <div className="ego-shell min-h-screen">
       <div className="grid min-h-screen w-full lg:grid-cols-[1fr_minmax(420px,560px)]">
         <div className="relative hidden overflow-hidden bg-[#0b1220] p-10 text-white lg:flex lg:flex-col lg:p-14">
+          {/* Background photo — drop a file at ticketing_fE/public/admin-bg.jpg
+              and Vite will serve it at /admin-bg.jpg. Hidden gracefully if missing. */}
+          <img
+            src="/admin-bg.jpg"
+            alt=""
+            aria-hidden="true"
+            onError={(event) => {
+              event.currentTarget.style.display = "none";
+            }}
+            className="absolute inset-0 h-full w-full select-none object-cover opacity-30"
+          />
+          {/* Dark overlay so the headline + cards stay legible no matter how
+              bright the photo is. */}
+          <div className="absolute inset-0 bg-gradient-to-br from-[#0b1220]/95 via-[#0b1220]/75 to-[#0b1220]/55" />
           <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[rgba(245,179,3,0.3)] blur-3xl" />
           <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-[#1d4ed8]/20 blur-3xl" />
 
           <div className="relative">
-            <div className="text-base font-bold">PayNow</div>
+            <div className="text-base font-bold">Ghana Cinema Train</div>
             <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-white/60">
-              Organizer Suite
+              Exhibitor Suite
             </div>
           </div>
 
@@ -96,7 +110,7 @@ export default function AdminLoginPage() {
             <span className="ego-badge ego-badge-brand">Sign in</span>
             <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#0b1220]">Welcome back</h2>
             <p className="mt-2 text-sm text-[#6b7280]">
-              Use the seeded credentials to enter your organizer workspace.
+              Use the seeded credentials to enter your exhibitor workspace.
             </p>
 
             <div className="mt-7 space-y-4">

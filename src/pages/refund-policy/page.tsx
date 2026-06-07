@@ -21,7 +21,7 @@ export default function RefundPolicyPage() {
                 1. General Refund Policy
               </h2>
               <p className="text-gray-600 leading-relaxed mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                Refund eligibility is determined by the event organizer's specific refund policy. Each event may have different refund terms, which are clearly displayed on the event page before purchase.
+                Refund eligibility is determined by the event exhibitor's specific refund policy. Each event may have different refund terms, which are clearly displayed on the event page before purchase.
               </p>
             </div>
 
@@ -39,7 +39,7 @@ export default function RefundPolicyPage() {
                 3. Event Cancellation
               </h2>
               <p className="text-gray-600 leading-relaxed mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                If an event is cancelled by the organizer, all ticket holders will receive a full refund automatically. Refunds will be processed to the original payment method within 5-7 business days.
+                If an event is cancelled by the exhibitor, all ticket holders will receive a full refund automatically. Refunds will be processed to the original payment method within 5-7 business days.
               </p>
             </div>
 
@@ -48,7 +48,7 @@ export default function RefundPolicyPage() {
                 4. Event Postponement
               </h2>
               <p className="text-gray-600 leading-relaxed mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                If an event is postponed, your ticket will automatically be valid for the new date. If you cannot attend the rescheduled event, you may request a refund according to the event organizer's policy.
+                If an event is postponed, your ticket will automatically be valid for the new date. If you cannot attend the rescheduled event, you may request a refund according to the event exhibitor's policy.
               </p>
             </div>
 
@@ -57,7 +57,7 @@ export default function RefundPolicyPage() {
                 5. Non-Refundable Items
               </h2>
               <p className="text-gray-600 leading-relaxed mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                Service fees and processing charges are generally non-refundable unless the event is cancelled by the organizer. Special promotional tickets may have different refund terms.
+                Service fees and processing charges are generally non-refundable unless the event is cancelled by the exhibitor. Special promotional tickets may have different refund terms.
               </p>
             </div>
 
@@ -66,7 +66,7 @@ export default function RefundPolicyPage() {
                 6. How to Request a Refund
               </h2>
               <p className="text-gray-600 leading-relaxed mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                To request a refund, contact our support team at info@paynowafrica.com with your ticket reference number and order details. Include the reason for your refund request.
+                To request a refund, contact our support team at support@ghanacinematrain.gov.gh with your ticket reference number and order details. Include the reason for your refund request.
               </p>
             </div>
 
@@ -84,7 +84,7 @@ export default function RefundPolicyPage() {
                 8. Partial Refunds
               </h2>
               <p className="text-gray-600 leading-relaxed mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                In some cases, partial refunds may be offered depending on the timing of your request and the event organizer's policy. Service fees may be deducted from partial refunds.
+                In some cases, partial refunds may be offered depending on the timing of your request and the event exhibitor's policy. Service fees may be deducted from partial refunds.
               </p>
             </div>
 
@@ -93,7 +93,7 @@ export default function RefundPolicyPage() {
                 9. Contact Us
               </h2>
               <p className="text-gray-600 leading-relaxed" style={{ fontFamily: 'Inter, sans-serif' }}>
-                For questions about refunds or to request a refund, contact us at info@paynowafrica.com or call +233 0595555981. Our support team is available Monday to Friday, 8am to 6pm.
+                For questions about refunds or to request a refund, contact us at support@ghanacinematrain.gov.gh or call +233 0595555981. Our support team is available Monday to Friday, 8am to 6pm.
               </p>
             </div>
           </div>

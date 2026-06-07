@@ -3,10 +3,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { adminApi } from "../../api/client";
 import { useAdminAuth } from "../../context/AdminAuthContext";
 import { useToast } from "../../context/ToastContext";
-import type { EventItem, Order, PaymentMethod } from "../../types/api";
+import type { EventItem, Order } from "../../types/api";
 import { formatCurrency } from "../../utils/format";
 
-const ISSUE_PAYMENT_METHODS: Array<{ value: PaymentMethod; label: string }> = [
+type IssuePaymentMethod = "cash" | "card" | "mobile-money" | "bank-transfer" | "comp";
+
+const ISSUE_PAYMENT_METHODS: Array<{ value: IssuePaymentMethod; label: string }> = [
   { value: "cash", label: "Cash" },
   { value: "card", label: "Card (offline)" },
   { value: "mobile-money", label: "Mobile money" },
@@ -34,7 +36,7 @@ export default function IssueTicketsDialog({
   const { showToast } = useToast();
   const [items, setItems] = useState<DraftItem[]>([]);
   const [customer, setCustomer] = useState({ name: "", email: "", phone: "" });
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
+  const [paymentMethod, setPaymentMethod] = useState<IssuePaymentMethod>("cash");
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const wasOpen = useRef(false);

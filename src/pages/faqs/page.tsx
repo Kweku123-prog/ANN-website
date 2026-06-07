@@ -17,7 +17,7 @@ export default function FAQsPage() {
     },
     {
       question: 'Can I get a refund for my ticket?',
-      answer: 'Refund eligibility depends on the event organizer\'s policy. Please check the specific event\'s refund policy before purchasing. Generally, refunds are available up to 48 hours before the event.'
+      answer: 'Refund eligibility depends on the event exhibitor\'s policy. Please check the specific event\'s refund policy before purchasing. Generally, refunds are available up to 48 hours before the event.'
     },
     {
       question: 'How will I receive my tickets?',
@@ -33,7 +33,7 @@ export default function FAQsPage() {
     },
     {
       question: 'What happens if an event is cancelled?',
-      answer: 'If an event is cancelled by the organizer, you will receive a full refund automatically within 5-7 business days. You will be notified via email and SMS.'
+      answer: 'If an event is cancelled by the exhibitor, you will receive a full refund automatically within 5-7 business days. You will be notified via email and SMS.'
     },
     {
       question: 'Is my payment information secure?',
@@ -60,7 +60,7 @@ export default function FAQsPage() {
               Frequently Asked Questions
             </h1>
             <p className="text-lg text-gray-600" style={{ fontFamily: 'Inter, sans-serif' }}>
-              Find answers to common questions about PayNow Tickets
+              Find answers to common questions about Ghana Cinema Train
             </p>
           </div>
 

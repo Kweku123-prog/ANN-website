@@ -29,7 +29,7 @@ export default function HelpCenterPage() {
     {
       icon: 'ri-account-circle-line',
       title: 'Account Management',
-      description: 'Manage your PayNow Tickets account',
+      description: 'Manage your Ghana Cinema Train account',
       articles: [
         { title: 'Create account', slug: 'create-account' },
         { title: 'Reset password', slug: 'reset-password' },

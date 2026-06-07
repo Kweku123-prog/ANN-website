@@ -24,7 +24,7 @@ export default function PricingPage() {
                 For Event Attendees
               </h2>
               <p className="text-gray-600" style={{ fontFamily: 'Inter, sans-serif' }}>
-                Buying tickets is free! You only pay the ticket price set by event organizers.
+                Buying tickets is free! You only pay the ticket price set by event exhibitors.
               </p>
             </div>
 
@@ -37,7 +37,7 @@ export default function PricingPage() {
                   Ticket Price
                 </h3>
                 <p className="text-sm text-gray-600" style={{ fontFamily: 'Inter, sans-serif' }}>
-                  Set by event organizer
+                  Set by event exhibitor
                 </p>
               </div>
 
@@ -64,6 +64,33 @@ export default function PricingPage() {
                   Clearly displayed before checkout
                 </p>
               </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow-lg p-12">
+            <div className="text-center mb-8">
+              <h2 className="text-3xl font-bold text-gray-900 mb-3" style={{ fontFamily: 'Inter, sans-serif' }}>
+                For Event Exhibitors
+              </h2>
+              <p className="text-gray-600 max-w-xl mx-auto" style={{ fontFamily: 'Inter, sans-serif' }}>
+                Sign up for an exhibitor account — once approved, you can list events, sell across
+                channels, validate tickets at the gate, and track payouts from one dashboard.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Link
+                to="/exhibitor/signup"
+                className="inline-block px-8 py-3 bg-gradient-to-r from-[#14B8A6] to-[#0D9488] text-white rounded-full font-medium hover:from-[#0D9488] hover:to-[#0F766E] hover:shadow-lg hover:scale-105 transition-all whitespace-nowrap cursor-pointer text-center"
+              >
+                Get started
+              </Link>
+              <Link
+                to="/for-exhibitors"
+                className="inline-block px-8 py-3 border border-gray-300 text-gray-700 rounded-full font-medium hover:bg-gray-50 transition-all whitespace-nowrap cursor-pointer text-center"
+              >
+                Learn more
+              </Link>
             </div>
           </div>
 

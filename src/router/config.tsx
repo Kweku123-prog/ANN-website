@@ -1,4 +1,5 @@
 import type { RouteObject } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import AdminLayout from "../components/admin/AdminLayout";
 import RequireAdmin from "../components/admin/RequireAdmin";
 import RequireCustomer from "../components/auth/RequireCustomer";
@@ -7,6 +8,7 @@ import AdminDashboard from "../pages/admin/dashboard/page";
 import AdminEventDetail from "../pages/admin/event-detail/page";
 import AdminEvents from "../pages/admin/events/page";
 import AdminInviteAccept from "../pages/admin/invite/page";
+import AdminExhibitorApplications from "../pages/admin/exhibitor-applications/page";
 import AdminPrintOrder from "../pages/admin/print-order/page";
 import AdminTeam from "../pages/admin/team/page";
 import AdminUsers from "../pages/admin/users/page";
@@ -16,10 +18,18 @@ import AdminScanner from "../pages/admin/scanner/page";
 import Checkout from "../pages/checkout/page";
 import EventDetail from "../pages/event-detail/page";
 import Events from "../pages/events/page";
+import ForOrganizers from "../pages/for-organizers/page";
 import Home from "../pages/home/page";
 import CustomerLogin from "../pages/login/page";
 import OrderConfirmation from "../pages/order-confirmation/page";
+import OrganizerSignup from "../pages/organizer-signup/page";
+import OrganizerStatus from "../pages/organizer-status/page";
 import TicketLookup from "../pages/ticket-lookup/page";
+
+function LegacyRedirect({ to }: { to: string }) {
+  const location = useLocation();
+  return <Navigate to={`${to}${location.search}`} replace />;
+}
 
 const routes: RouteObject[] = [
   {
@@ -37,6 +47,30 @@ const routes: RouteObject[] = [
   {
     path: "/login",
     element: <CustomerLogin />,
+  },
+  {
+    path: "/for-exhibitors",
+    element: <ForOrganizers />,
+  },
+  {
+    path: "/for-organizers",
+    element: <LegacyRedirect to="/for-exhibitors" />,
+  },
+  {
+    path: "/exhibitor/signup",
+    element: <OrganizerSignup />,
+  },
+  {
+    path: "/organizer/signup",
+    element: <LegacyRedirect to="/exhibitor/signup" />,
+  },
+  {
+    path: "/exhibitor/status",
+    element: <OrganizerStatus />,
+  },
+  {
+    path: "/organizer/status",
+    element: <LegacyRedirect to="/exhibitor/status" />,
   },
   {
     path: "/checkout/:id",
@@ -95,6 +129,10 @@ const routes: RouteObject[] = [
         element: <AdminEvents />,
       },
       {
+        path: "event-approvals",
+        element: <LegacyRedirect to="/admin/events" />,
+      },
+      {
         path: "events/:id",
         element: <AdminEventDetail />,
       },
@@ -113,6 +151,14 @@ const routes: RouteObject[] = [
       {
         path: "team",
         element: <AdminTeam />,
+      },
+      {
+        path: "exhibitor-applications",
+        element: <AdminExhibitorApplications />,
+      },
+      {
+        path: "organizer-applications",
+        element: <LegacyRedirect to="/admin/exhibitor-applications" />,
       },
     ],
   },

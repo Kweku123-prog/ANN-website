@@ -8,9 +8,13 @@ import type {
   CustomerAccount,
   DashboardSummary,
   EventDashboard,
+  EventApprovalStatus,
   EventItem,
   MobileMoneyNetwork,
   Order,
+  PaymentSession,
+  OrganizerApplication,
+  OrganizerApplicationStatus,
   PaymentMethod,
   SignupRange,
   UsersDashboard,
@@ -69,6 +73,13 @@ function queryString(params: Record<string, string | undefined>) {
   return output ? `?${output}` : "";
 }
 
+export type DashboardFilters = {
+  purchaseStart?: string;
+  purchaseEnd?: string;
+  eventStart?: string;
+  eventEnd?: string;
+};
+
 export const publicApi = {
   listEvents: (params?: { search?: string; category?: string; featured?: boolean }) =>
     request<{ events: EventItem[] }>(
@@ -88,6 +99,27 @@ export const publicApi = {
     ),
 };
 
+export const organizerApi = {
+  apply: (payload: {
+    name: string;
+    email: string;
+    phone: string;
+    businessName: string;
+    description?: string;
+    website?: string;
+    city?: string;
+    password: string;
+  }) =>
+    request<{ application: OrganizerApplication }>("/exhibitor/apply", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  status: (email: string) =>
+    request<{ application: OrganizerApplication | null }>(
+      `/exhibitor/applications/status${queryString({ email })}`
+    ),
+};
+
 export const customerApi = {
   register: (payload: { name: string; email: string; phone: string; password: string }) =>
     request<{ token: string; user: CustomerAccount; sessionExpiresInMinutes: number }>("/auth/customer/register", {
@@ -96,6 +128,11 @@ export const customerApi = {
     }),
   login: (payload: { email: string; password: string }) =>
     request<{ token: string; user: CustomerAccount; sessionExpiresInMinutes: number }>("/auth/customer/login", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  socialLogin: (payload: { provider: "google" | "apple"; idToken: string; name?: string }) =>
+    request<{ token: string; user: CustomerAccount; sessionExpiresInMinutes: number }>("/auth/customer/social", {
       method: "POST",
       body: JSON.stringify(payload),
     }),
@@ -111,10 +148,22 @@ export const customerApi = {
       mobileNetwork?: MobileMoneyNetwork;
     }
   ) =>
-    request<{ order: Order }>("/orders/checkout", {
+    request<{ order: Order; paymentSession: PaymentSession }>("/orders/checkout", {
       token,
       method: "POST",
       body: JSON.stringify(payload),
+    }),
+  verifyPayment: (token: string, reference: string, payload?: { reference?: string }) =>
+    request<{ order: Order }>(`/orders/${reference}/payment/verify`, {
+      token,
+      method: "POST",
+      body: JSON.stringify(payload ?? {}),
+    }),
+  resumePayment: (token: string, reference: string) =>
+    request<{ order: Order; paymentSession?: PaymentSession }>(`/orders/${reference}/payment/resume`, {
+      token,
+      method: "POST",
+      body: JSON.stringify({}),
     }),
   myOrders: (token: string, params?: { reference?: string }) =>
     request<{ orders: Order[] }>(
@@ -132,7 +181,8 @@ export const adminApi = {
       body: JSON.stringify(payload),
     }),
   me: (token: string) => request<{ admin: AdminAccount }>("/auth/me", { token }),
-  dashboard: (token: string) => request<DashboardSummary>("/admin/dashboard", { token }),
+  dashboard: (token: string, filters?: DashboardFilters) =>
+    request<DashboardSummary>(`/admin/dashboard${queryString(filters ?? {})}`, { token }),
   listEvents: (token: string) => request<{ events: EventItem[] }>("/admin/events", { token }),
   eventDashboard: (token: string, id: string) =>
     request<EventDashboard>(`/admin/events/${id}/dashboard`, { token }),
@@ -146,6 +196,23 @@ export const adminApi = {
     request<void>(`/admin/events/${id}`, {
       token,
       method: "DELETE",
+    }),
+  listEventApprovals: (token: string, status?: EventApprovalStatus) =>
+    request<{ events: EventItem[] }>(
+      `/admin/event-approvals${queryString({ status })}`,
+      { token }
+    ),
+  approveEventApproval: (token: string, id: string, notes?: string) =>
+    request<{ event: EventItem }>(`/admin/event-approvals/${id}/approve`, {
+      token,
+      method: "POST",
+      body: JSON.stringify({ notes: notes ?? "" }),
+    }),
+  rejectEventApproval: (token: string, id: string, notes?: string) =>
+    request<{ event: EventItem }>(`/admin/event-approvals/${id}/reject`, {
+      token,
+      method: "POST",
+      body: JSON.stringify({ notes: notes ?? "" }),
     }),
   listOrders: (token: string) => request<{ orders: Order[] }>("/admin/orders", { token }),
   getOrder: (token: string, reference: string) =>
@@ -178,7 +245,7 @@ export const adminApi = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
-  scanTicket: (token: string, ticketCode: string) =>
+  scanTicket: (token: string, ticketCode: string, eventId: string) =>
     request<{
       message: string;
       orderReference: string;
@@ -187,13 +254,33 @@ export const adminApi = {
     }>("/admin/tickets/scan", {
       token,
       method: "POST",
-      body: JSON.stringify({ ticketCode }),
+      body: JSON.stringify({ ticketCode, eventId }),
     }),
   uploadImage: async (token: string, file: File): Promise<{ url: string; publicId: string }> => {
     const form = new FormData();
     form.append("file", file);
 
     const response = await fetch(`${API_URL}/admin/uploads/image`, {
+      method: "POST",
+      cache: "no-store",
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+    });
+
+    if (!response.ok) {
+      const body = (await response.json().catch(() => ({ message: "Upload failed" }))) as {
+        message?: string;
+      };
+      throw new ApiError(response.status, body.message ?? "Upload failed");
+    }
+
+    return (await response.json()) as { url: string; publicId: string };
+  },
+  uploadVideo: async (token: string, file: File): Promise<{ url: string; publicId: string }> => {
+    const form = new FormData();
+    form.append("file", file);
+
+    const response = await fetch(`${API_URL}/admin/uploads/video`, {
       method: "POST",
       cache: "no-store",
       headers: { Authorization: `Bearer ${token}` },
@@ -270,6 +357,25 @@ export const adminApi = {
       token,
       method: "DELETE",
     }),
+  listOrganizerApplications: (token: string, status?: OrganizerApplicationStatus) =>
+    request<{ applications: OrganizerApplication[] }>(
+      `/admin/exhibitor-applications${queryString({ status })}`,
+      { token }
+    ),
+  approveOrganizerApplication: (token: string, id: string) =>
+    request<{ application: OrganizerApplication }>(
+      `/admin/exhibitor-applications/${id}/approve`,
+      { token, method: "POST" }
+    ),
+  rejectOrganizerApplication: (token: string, id: string, reason?: string) =>
+    request<{ application: OrganizerApplication }>(
+      `/admin/exhibitor-applications/${id}/reject`,
+      {
+        token,
+        method: "POST",
+        body: JSON.stringify({ reason: reason ?? "" }),
+      }
+    ),
 };
 
 export const inviteApi = {

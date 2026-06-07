@@ -1,5 +1,15 @@
-export type PaymentMethod = "mobile-money" | "card" | "bank-transfer" | "cash" | "comp";
+export type PaymentMethod = "paystack" | "mobile-money" | "card" | "bank-transfer" | "cash" | "comp";
 export type MobileMoneyNetwork = "mtn" | "vodafone" | "airteltigo";
+export type EventApprovalStatus = "pending" | "approved" | "rejected";
+
+export interface PaymentSession {
+  provider: "paystack";
+  reference: string;
+  accessCode: string;
+  authorizationUrl: string;
+  publicKey: string;
+  status: string;
+}
 
 export interface TicketTier {
   id: string;
@@ -19,6 +29,11 @@ export interface EventItem {
   slug: string;
   category: string;
   status: "draft" | "published" | "sold-out" | "completed";
+  approvalStatus: EventApprovalStatus;
+  approvalNotes: string;
+  approvalReviewedBy: string | null;
+  approvalReviewedByEmail: string;
+  approvalReviewedAt: string | null;
   featured: boolean;
   city: string;
   venue: string;
@@ -27,6 +42,7 @@ export interface EventItem {
   time: string;
   doorsOpen?: string;
   image: string;
+  trailerVideo: string;
   gallery: string[];
   description: string;
   highlights: string[];
@@ -120,11 +136,34 @@ export interface AdminRoleDefinition {
 
 export type AdminPermission =
   | "events:manage"
+  | "events:approve"
   | "orders:view"
   | "tickets:scan"
   | "tickets:issue"
   | "users:view"
-  | "team:manage";
+  | "team:manage"
+  | "organizers:review";
+
+export type OrganizerApplicationStatus = "pending" | "approved" | "rejected";
+
+export interface OrganizerApplication {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  businessName: string;
+  description: string;
+  website: string;
+  city: string;
+  status: OrganizerApplicationStatus;
+  reviewedBy: string | null;
+  reviewedByEmail: string;
+  reviewedAt: string | null;
+  rejectionReason: string;
+  adminId: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
 
 export interface AdminAccount {
   id: string;
@@ -199,6 +238,12 @@ export interface DashboardSummary {
     checkedIn: number;
     activeCities: number;
   };
+  filters: {
+    purchaseStart: string;
+    purchaseEnd: string;
+    eventStart: string;
+    eventEnd: string;
+  };
   recentOrders: Order[];
   topEvents: Array<{
     id: string;
@@ -207,6 +252,34 @@ export interface DashboardSummary {
     status: string;
     sold: number;
     revenue: number;
+  }>;
+  salesByDay: Array<{
+    date: string;
+    revenue: number;
+    ticketsSold: number;
+    orders: number;
+    checkedIn: number;
+  }>;
+  eventPerformance: Array<{
+    id: string;
+    title: string;
+    date: string;
+    city: string;
+    status: string;
+    revenue: number;
+    ticketsSold: number;
+    checkedIn: number;
+    capacity: number;
+    available: number;
+    sellThrough: number;
+  }>;
+  orderStatusBreakdown: Array<{
+    status: "paid" | "pending" | "failed" | "refunded";
+    count: number;
+  }>;
+  ticketStatusBreakdown: Array<{
+    status: "valid" | "checked-in" | "cancelled";
+    count: number;
   }>;
 }
 
@@ -239,5 +312,13 @@ export interface EventDashboard {
     date: string;
     count: number;
     revenue: number;
+  }>;
+  orderStatusBreakdown: Array<{
+    status: "paid" | "pending" | "failed" | "refunded";
+    count: number;
+  }>;
+  ticketStatusBreakdown: Array<{
+    status: "valid" | "checked-in" | "cancelled";
+    count: number;
   }>;
 }

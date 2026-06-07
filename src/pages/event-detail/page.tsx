@@ -6,6 +6,8 @@ import {
   Plus,
   ShieldCheck,
   UserCircle2,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -32,6 +34,7 @@ export default function EventDetailPage() {
   const [event, setEvent] = useState<EventItem | null>(null);
   const [selectedTierId, setSelectedTierId] = useState<string>("");
   const [quantity, setQuantity] = useState(1);
+  const [isHeroMuted, setIsHeroMuted] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -90,8 +93,33 @@ export default function EventDetailPage() {
           <div className="surface-card overflow-hidden">
             <div className="grid gap-0 lg:grid-cols-[1.2fr_0.8fr]">
               <div className="relative min-h-[380px] overflow-hidden">
-                <img src={event.image} alt={event.title} className="h-full w-full object-cover" />
+                {event.trailerVideo ? (
+                  <video
+                    src={event.trailerVideo}
+                    autoPlay
+                    muted={isHeroMuted}
+                    loop
+                    playsInline
+                    preload="auto"
+                    poster={event.image}
+                    className="h-full w-full object-cover"
+                    aria-label={`${event.title} trailer`}
+                  />
+                ) : (
+                  <img src={event.image} alt={event.title} className="h-full w-full object-cover" />
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                {event.trailerVideo && (
+                  <button
+                    type="button"
+                    onClick={() => setIsHeroMuted((current) => !current)}
+                    className="absolute right-6 top-6 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-black/65 text-white shadow-xl backdrop-blur transition hover:bg-black focus:outline-none focus:ring-2 focus:ring-[var(--pp-gold)]"
+                    aria-label={isHeroMuted ? `Unmute ${event.title} trailer` : `Mute ${event.title} trailer`}
+                    title={isHeroMuted ? "Unmute trailer" : "Mute trailer"}
+                  >
+                    {isHeroMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+                  </button>
+                )}
                 <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
                   <div className="mb-3 inline-flex rounded-full bg-[var(--pp-gold)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-[var(--pp-charcoal)]">
                     {event.category}
@@ -206,6 +234,19 @@ export default function EventDetailPage() {
                   ))}
                 </div>
               </div>
+
+              {event.trailerVideo && (
+                <div className="surface-card p-6 sm:p-8">
+                  <h2 className="text-3xl font-bold text-slate-900">Trailer</h2>
+                  <video
+                    src={event.trailerVideo}
+                    controls
+                    preload="metadata"
+                    poster={event.image}
+                    className="mt-5 aspect-video w-full rounded-[24px] bg-black object-contain"
+                  />
+                </div>
+              )}
 
               {!!event.gallery.length && (
                 <div className="surface-card p-6 sm:p-8">

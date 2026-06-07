@@ -8,6 +8,7 @@ import {
   ReceiptText,
   Search,
   ShieldCheck,
+  UserCheck,
   Users,
   X,
 } from "lucide-react";
@@ -21,12 +22,25 @@ const navItems: Array<{
   label: string;
   icon: typeof LayoutDashboard;
   permission?: AdminPermission;
+  roles?: string[];
 }> = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { to: "/admin/events", label: "Events", icon: CalendarDays, permission: "events:manage" },
   { to: "/admin/orders", label: "Orders", icon: ReceiptText, permission: "orders:view" },
-  { to: "/admin/scanner", label: "Check-in", icon: QrCode, permission: "tickets:scan" },
+  {
+    to: "/admin/scanner",
+    label: "Check-in",
+    icon: QrCode,
+    permission: "tickets:scan",
+    roles: ["super-admin", "organizer"],
+  },
   { to: "/admin/users", label: "Users", icon: Users, permission: "users:view" },
+  {
+    to: "/admin/exhibitor-applications",
+    label: "Exhibitor applications",
+    icon: UserCheck,
+    permission: "organizers:review",
+  },
   { to: "/admin/team", label: "Team", icon: ShieldCheck, permission: "team:manage" },
 ];
 
@@ -54,6 +68,10 @@ const pageTitles: Record<string, { title: string; subtitle: string }> = {
   "/admin/team": {
     title: "Team",
     subtitle: "Invite admins and control what each team member can do.",
+  },
+  "/admin/exhibitor-applications": {
+    title: "Exhibitor applications",
+    subtitle: "Review, approve, or reject exhibitor sign-up requests.",
   },
 };
 
@@ -89,6 +107,7 @@ export default function AdminLayout() {
     const effective = new Set<string>(admin?.effectivePermissions ?? []);
     const isSuperAdmin = admin?.role === "super-admin";
     return navItems.filter((item) => {
+      if (item.roles && !item.roles.includes(admin?.role ?? "")) return false;
       if (!item.permission) return true;
       if (isSuperAdmin) return true;
       return effective.has(item.permission);
@@ -98,9 +117,9 @@ export default function AdminLayout() {
   const sidebar = (
     <aside className="flex h-full w-[248px] shrink-0 flex-col border-r border-[rgba(11,18,32,0.06)] bg-white">
       <div className="px-6 py-6">
-        <div className="text-[15px] font-bold text-[#0b1220]">PayNow</div>
+        <div className="text-[15px] font-bold text-[#0b1220]">Ghana Cinema Train</div>
         <div className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#6b7280]">
-          Organizer Suite
+          Exhibitor Suite
         </div>
       </div>
 

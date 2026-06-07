@@ -9,6 +9,7 @@ import Navbar from "../../components/feature/Navbar";
 import { useCustomerAuth } from "../../context/CustomerAuthContext";
 import type { Order } from "../../types/api";
 import { formatCurrency, formatDateTime, formatEventDate } from "../../utils/format";
+import { launchPaystackPopup } from "../../utils/paystack";
 
 function isPaymentPending(status: string) {
   return status === "initiated" || status === "pending";
@@ -36,7 +37,9 @@ export default function OrderConfirmationPage() {
   const { token } = useCustomerAuth();
   const [order, setOrder] = useState<Order | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isResumingPayment, setIsResumingPayment] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [paymentActionError, setPaymentActionError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!token) {
@@ -102,6 +105,33 @@ export default function OrderConfirmationPage() {
     };
   }, [reference, token]);
 
+  const handleResumePayment = async () => {
+    if (!token || !order) {
+      return;
+    }
+
+    setIsResumingPayment(true);
+    setPaymentActionError(null);
+
+    try {
+      const resumed = await customerApi.resumePayment(token, order.reference);
+      if (!resumed.paymentSession) {
+        setOrder(resumed.order);
+        return;
+      }
+
+      const popupResponse = await launchPaystackPopup(resumed.paymentSession);
+      const verified = await customerApi.verifyPayment(token, resumed.order.reference, {
+        reference: popupResponse.reference || resumed.paymentSession.reference,
+      });
+      setOrder(verified.order);
+    } catch (requestError) {
+      setPaymentActionError(requestError instanceof Error ? requestError.message : "Could not resume payment");
+    } finally {
+      setIsResumingPayment(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen pt-36">
@@ -151,8 +181,8 @@ export default function OrderConfirmationPage() {
                 </div>
                 <h1 className="text-4xl font-bold text-slate-900 sm:text-5xl">Please approve payment on your phone.</h1>
                 <p className="mx-auto mt-4 max-w-2xl text-sm leading-8 text-slate-500">
-                  Your payment request has been initiated. We are checking the payment status continuously for up to 15
-                  minutes and will generate your ticket immediately after confirmation.
+                  Your payment request has been initiated. Keep this page open while we confirm Paystack and generate your
+                  tickets immediately after verification.
                 </p>
               </div>
 
@@ -185,13 +215,29 @@ export default function OrderConfirmationPage() {
                 <div className="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Current status</div>
                 <div className="text-base font-semibold text-slate-900">{order.payment?.providerMessage || "Checking payment status..."}</div>
                 <p className="mt-3 text-sm leading-7 text-slate-500">
-                  This page refreshes automatically while the backend polls `GetHubTransStatus` for up to 15 minutes. If
-                  no success is returned in that window, the last provider status stays saved on this order.
+                  This page refreshes automatically and verifies Paystack before tickets are issued. If you closed the
+                  payment popup, continue the same payment session here.
                 </p>
               </div>
 
-              <div className="mt-8 flex justify-center">
+              {paymentActionError && (
+                <div className="mt-6 rounded-[24px] border border-red-200 bg-red-50 px-5 py-4 text-sm font-semibold text-red-600">
+                  {paymentActionError}
+                </div>
+              )}
+
+              <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
                 <div className="h-12 w-12 animate-spin rounded-full border-4 border-[var(--pp-gold)] border-t-transparent" />
+                {order.payment?.provider === "paystack" && (
+                  <button
+                    type="button"
+                    onClick={handleResumePayment}
+                    disabled={isResumingPayment}
+                    className="rounded-full bg-[var(--pp-charcoal)] px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isResumingPayment ? "Opening Paystack..." : "Continue payment"}
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -243,9 +289,9 @@ export default function OrderConfirmationPage() {
                     ? "Share or save the QR code below. This ticket is also saved under your account, so you can reopen it any time from My Tickets."
                     : isFailed
                       ? "The order is saved in your account with the failed status. You can return to checkout and try again."
-                      : isPollingExpired
-                        ? "The backend checked for up to 15 minutes and saved the last payment status returned by the provider. Review the latest state below before trying again."
-                        : "The order has been saved as initiated. The backend is polling the mobile money status for up to 15 minutes and this page refreshes automatically."}
+                    : isPollingExpired
+                        ? "The latest Paystack status is saved on this order. Continue payment or try checkout again if the payment was not completed."
+                        : "The order has been saved as initiated. This page refreshes automatically and tickets appear immediately after Paystack verification succeeds."}
                 </p>
 
                 <div className="mt-8 rounded-[28px] bg-[var(--pp-charcoal)] p-6 text-white">
@@ -291,9 +337,9 @@ export default function OrderConfirmationPage() {
                 ) : (
                   <div className="mt-8 rounded-[28px] border border-black/5 bg-slate-50 p-6 text-sm leading-7 text-slate-600">
                     {isPollingActive
-                      ? "No ticket has been issued yet. Keep this page open while we wait for the mobile money confirmation."
+                      ? "No ticket has been issued yet. Keep this page open while we verify Paystack."
                       : isPollingExpired
-                        ? "No QR ticket was issued because payment was not confirmed during the 15-minute polling window."
+                        ? "No QR ticket was issued because payment has not been verified."
                       : "No QR ticket was issued for this payment."}
                   </div>
                 )}

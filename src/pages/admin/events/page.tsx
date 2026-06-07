@@ -159,7 +159,9 @@ export default function AdminEventsPage() {
                     {event.featured && <span className="ego-badge ego-badge-brand">Featured</span>}
                   </div>
                   <div className="absolute right-4 top-4">
-                    <span className={badgeFor(event.status)}>{event.status}</span>
+                    <div className="flex flex-col items-end gap-2">
+                      <span className={badgeFor(event.status)}>{event.status}</span>
+                    </div>
                   </div>
                   <div className="absolute bottom-4 left-4 right-4 text-white">
                     <div className="text-base font-bold leading-tight">{event.title}</div>
@@ -259,7 +261,8 @@ export default function AdminEventsPage() {
             await adminApi.saveEvent(token, payload, editingEvent?.id);
             setIsEditorOpen(false);
             setEditingEvent(null);
-            showToast(isUpdate ? "Event updated" : "Event created", "success");
+            const message = isUpdate ? "Event updated" : "Event created";
+            showToast(message, "success");
             await loadEvents();
           } catch (requestError) {
             const message =

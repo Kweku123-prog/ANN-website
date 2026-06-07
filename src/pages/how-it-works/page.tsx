@@ -41,7 +41,7 @@ export default function HowItWorksPage() {
               How It Works
             </h1>
             <p className="text-lg text-gray-600" style={{ fontFamily: 'Inter, sans-serif' }}>
-              Getting tickets for your favorite events is simple and secure with PayNow Tickets
+              Getting tickets for your favorite events is simple and secure with Ghana Cinema Train
             </p>
           </div>
 
@@ -77,7 +77,7 @@ export default function HowItWorksPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div>
                 <h2 className="text-3xl font-bold text-gray-900 mb-6" style={{ fontFamily: 'Inter, sans-serif' }}>
-                  Why Choose PayNow Tickets?
+                  Why Choose Ghana Cinema Train?
                 </h2>
                 <div className="space-y-4">
                   <div className="flex items-start gap-4">

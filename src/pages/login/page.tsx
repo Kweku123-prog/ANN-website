@@ -10,12 +10,13 @@ import {
   Ticket,
   UserRound,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError } from "../../api/client";
 import Footer from "../../components/feature/Footer";
 import Navbar from "../../components/feature/Navbar";
 import { useCustomerAuth } from "../../context/CustomerAuthContext";
+import { loadGoogleIdentity, startAppleSignIn } from "../../utils/socialAuth";
 
 type AuthMode = "login" | "register";
 
@@ -40,7 +41,8 @@ const TRUST_POINTS = [
 export default function CustomerLoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { customer, signIn, signUp } = useCustomerAuth();
+  const { customer, signIn, signInWithSocial, signUp } = useCustomerAuth();
+  const googleButtonRef = useRef<HTMLDivElement | null>(null);
 
   const [mode, setMode] = useState<AuthMode>("login");
   const [form, setForm] = useState({
@@ -54,6 +56,8 @@ export default function CustomerLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   const redirectPath = searchParams.get("redirect") || "/tickets";
+  const googleClientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim();
+  const appleClientId = (import.meta.env.VITE_APPLE_CLIENT_ID as string | undefined)?.trim();
 
   useEffect(() => {
     if (customer) {
@@ -87,6 +91,77 @@ export default function CustomerLoginPage() {
       );
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleSocialLogin = useCallback(
+    async (provider: "google" | "apple", idToken: string, name?: string) => {
+      setError(null);
+      setIsSubmitting(true);
+
+      try {
+        await signInWithSocial({ provider, idToken, name });
+        navigate(redirectPath, { replace: true });
+      } catch (requestError) {
+        setError(requestError instanceof Error ? requestError.message : "Could not complete social sign in");
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [navigate, redirectPath, signInWithSocial]
+  );
+
+  useEffect(() => {
+    if (!googleClientId || !googleButtonRef.current) {
+      return;
+    }
+
+    const target = googleButtonRef.current;
+    let disposed = false;
+
+    void loadGoogleIdentity()
+      .then((googleId) => {
+        if (disposed) return;
+        target.innerHTML = "";
+        googleId.initialize({
+          client_id: googleClientId,
+          ux_mode: "popup",
+          callback: (response) => {
+            if (response.credential) {
+              void handleSocialLogin("google", response.credential);
+            } else {
+              setError("Google did not return a sign-in token");
+            }
+          },
+        });
+        googleId.renderButton(target, {
+          type: "standard",
+          theme: "outline",
+          size: "large",
+          text: mode === "login" ? "signin_with" : "signup_with",
+          shape: "rectangular",
+          width: 360,
+        });
+      })
+      .catch((requestError) => {
+        if (!disposed) {
+          setError(requestError instanceof Error ? requestError.message : "Could not load Google sign in");
+        }
+      });
+
+    return () => {
+      disposed = true;
+      target.innerHTML = "";
+    };
+  }, [googleClientId, handleSocialLogin, mode]);
+
+  const handleAppleLogin = async () => {
+    setError(null);
+    try {
+      const response = await startAppleSignIn();
+      await handleSocialLogin("apple", response.idToken, response.name);
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Could not complete Apple sign in");
     }
   };
 
@@ -163,6 +238,38 @@ export default function CustomerLoginPage() {
                 </div>
 
                 <form className="space-y-4 p-6 sm:p-7" onSubmit={handleSubmit}>
+                  <div className="space-y-3">
+                    {googleClientId ? (
+                      <div className="flex justify-center overflow-hidden" ref={googleButtonRef} />
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        className="flex w-full items-center justify-center rounded-xl border border-[rgba(11,18,32,0.1)] bg-white px-4 py-3 text-sm font-semibold text-[#9aa3b2]"
+                      >
+                        Google sign-in not configured
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      disabled={!appleClientId || isSubmitting}
+                      onClick={handleAppleLogin}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(11,18,32,0.1)] bg-[#0b1220] px-4 py-3 text-sm font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <span className="text-base leading-none"></span>
+                      {appleClientId ? "Continue with Apple" : "Apple sign-in not configured"}
+                    </button>
+
+                    <div className="flex items-center gap-3 py-1">
+                      <div className="h-px flex-1 bg-black/5" />
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9aa3b2]">
+                        or
+                      </span>
+                      <div className="h-px flex-1 bg-black/5" />
+                    </div>
+                  </div>
+
                   {mode === "register" && (
                     <>
                       <Field

@@ -15,7 +15,7 @@ export default function Footer() {
                 Launch events, move inventory fast, and control entry from one admin panel.
               </h2>
               <p className="max-w-2xl text-sm leading-7 text-slate-300">
-                Ticket PayNow Services combines public discovery, checkout, QR ticket delivery, sales reporting, and scanner-based gate
+                Ghana Cinema Train combines public discovery, checkout, QR ticket delivery, sales reporting, and scanner-based gate
                 control in one stack.
               </p>
             </div>
@@ -34,7 +34,7 @@ export default function Footer() {
 
         <div className="grid gap-8 border-t border-white/10 pt-8 md:grid-cols-3">
           <div>
-            <div className="mb-3 text-sm font-semibold uppercase tracking-[0.28em] text-[var(--pp-gold-soft)]">Ticket PayNow Services</div>
+            <div className="mb-3 text-sm font-semibold uppercase tracking-[0.28em] text-[var(--pp-gold-soft)]">Ghana Cinema Train</div>
             <p className="max-w-sm text-sm leading-7 text-slate-400">
               A full-stack ticketing app for promoters, venue operators, and communities that need a fast event sales
               workflow.
@@ -55,7 +55,7 @@ export default function Footer() {
             <div className="font-semibold text-white">Platform</div>
             <div>Checkout with mobile money, card, or bank transfer flows</div>
             <div>Ticket QR generation and scanner-ready payloads</div>
-            <div>Organizer analytics, order ops, and gate validation</div>
+            <div>Exhibitor analytics, order ops, and gate validation</div>
           </div>
         </div>
       </div>

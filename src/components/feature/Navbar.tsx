@@ -5,6 +5,7 @@ import { Link, NavLink } from "react-router-dom";
 const navLinks = [
   { to: "/", label: "Home" },
   { to: "/events", label: "Events" },
+  { to: "/for-exhibitors", label: "For Exhibitors" },
   { to: "/tickets", label: "My Tickets" },
 ];
 
@@ -36,7 +37,7 @@ export default function Navbar() {
             </div>
             <div className="min-w-0">
               <div className={`text-xs font-bold uppercase tracking-[0.2em] ${isScrolled ? "text-slate-500" : "text-[#9c6a1b]"}`}>
-                Ticket PayNow Services
+                Ghana Cinema Train
               </div>
               <div className={`truncate text-base font-bold ${isScrolled ? "text-slate-900" : "text-[var(--pp-charcoal)]"}`}>
                 Event Command Center

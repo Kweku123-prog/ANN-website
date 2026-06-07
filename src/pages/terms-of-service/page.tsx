@@ -21,7 +21,7 @@ export default function TermsOfServicePage() {
                 1. Acceptance of Terms
               </h2>
               <p className="text-gray-600 leading-relaxed mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                By accessing and using PayNow Tickets, you accept and agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our services.
+                By accessing and using Ghana Cinema Train, you accept and agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our services.
               </p>
             </div>
 
@@ -30,7 +30,7 @@ export default function TermsOfServicePage() {
                 2. Use of Service
               </h2>
               <p className="text-gray-600 leading-relaxed mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                PayNow Tickets provides a platform for purchasing event tickets. You agree to use our service only for lawful purposes and in accordance with these terms. You are responsible for maintaining the confidentiality of your account information.
+                Ghana Cinema Train provides a platform for purchasing event tickets. You agree to use our service only for lawful purposes and in accordance with these terms. You are responsible for maintaining the confidentiality of your account information.
               </p>
             </div>
 
@@ -39,7 +39,7 @@ export default function TermsOfServicePage() {
                 3. Ticket Purchases
               </h2>
               <p className="text-gray-600 leading-relaxed mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                All ticket sales are final unless otherwise stated by the event organizer. Ticket prices, availability, and event details are subject to change. You are responsible for reviewing event details before purchase.
+                All ticket sales are final unless otherwise stated by the event exhibitor. Ticket prices, availability, and event details are subject to change. You are responsible for reviewing event details before purchase.
               </p>
             </div>
 
@@ -66,7 +66,7 @@ export default function TermsOfServicePage() {
                 6. Event Changes and Cancellations
               </h2>
               <p className="text-gray-600 leading-relaxed mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                Event organizers reserve the right to change event details or cancel events. In case of cancellation, refunds will be processed according to the event organizer's refund policy. PayNow Tickets is not responsible for event changes or cancellations.
+                Event exhibitors reserve the right to change event details or cancel events. In case of cancellation, refunds will be processed according to the event exhibitor's refund policy. Ghana Cinema Train is not responsible for event changes or cancellations.
               </p>
             </div>
 
@@ -84,7 +84,7 @@ export default function TermsOfServicePage() {
                 8. Limitation of Liability
               </h2>
               <p className="text-gray-600 leading-relaxed mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                PayNow Tickets acts as a ticketing platform and is not responsible for the quality, safety, or legality of events. Our liability is limited to the amount paid for tickets.
+                Ghana Cinema Train acts as a ticketing platform and is not responsible for the quality, safety, or legality of events. Our liability is limited to the amount paid for tickets.
               </p>
             </div>
 
@@ -93,7 +93,7 @@ export default function TermsOfServicePage() {
                 9. Contact Information
               </h2>
               <p className="text-gray-600 leading-relaxed" style={{ fontFamily: 'Inter, sans-serif' }}>
-                For questions about these Terms of Service, contact us at support@paynowtickets.com or call +233 123 456 789.
+                For questions about these Terms of Service, contact us at support@ghanacinematrain.gov.gh or call +233 0595555981.
               </p>
             </div>
           </div>

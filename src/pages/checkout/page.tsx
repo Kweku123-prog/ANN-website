@@ -1,4 +1,4 @@
-import { AlertCircle, CreditCard, Landmark, Smartphone, Ticket } from "lucide-react";
+import { AlertCircle, CreditCard, Ticket } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { customerApi, publicApi } from "../../api/client";
@@ -6,40 +6,9 @@ import LoadingState from "../../components/common/LoadingState";
 import Footer from "../../components/feature/Footer";
 import Navbar from "../../components/feature/Navbar";
 import { useCustomerAuth } from "../../context/CustomerAuthContext";
-import type { EventItem, MobileMoneyNetwork, PaymentMethod } from "../../types/api";
+import type { EventItem } from "../../types/api";
 import { formatCurrency, formatEventDate } from "../../utils/format";
-
-const paymentOptions: Array<{
-  value: PaymentMethod;
-  label: string;
-  description: string;
-  icon: typeof Smartphone;
-}> = [
-  {
-    value: "mobile-money",
-    label: "Mobile money",
-    description: "Fastest for local checkout",
-    icon: Smartphone,
-  },
-  {
-    value: "card",
-    label: "Card",
-    description: "Visa, Mastercard, and debit",
-    icon: CreditCard,
-  },
-  {
-    value: "bank-transfer",
-    label: "Bank transfer",
-    description: "Manual bank confirmation",
-    icon: Landmark,
-  },
-];
-
-const mobileMoneyNetworks: Array<{ value: MobileMoneyNetwork; label: string }> = [
-  { value: "mtn", label: "MTN" },
-  { value: "vodafone", label: "Telecel / Vodafone" },
-  { value: "airteltigo", label: "AirtelTigo" },
-];
+import { launchPaystackPopup } from "../../utils/paystack";
 
 export default function CheckoutPage() {
   const { id = "" } = useParams();
@@ -49,8 +18,6 @@ export default function CheckoutPage() {
 
   const [event, setEvent] = useState<EventItem | null>(null);
   const [customer, setCustomer] = useState({ name: "", email: "", phone: "" });
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("mobile-money");
-  const [mobileNetwork, setMobileNetwork] = useState<MobileMoneyNetwork>("mtn");
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -145,11 +112,15 @@ export default function CheckoutPage() {
                     eventId: event.id,
                     customer,
                     items: [{ ticketTierId: selectedTier.id, quantity }],
-                    paymentMethod,
-                    mobileNetwork: paymentMethod === "mobile-money" ? mobileNetwork : undefined,
+                    paymentMethod: "paystack",
                   });
 
-                  navigate(`/orders/confirmation/${response.order.reference}`);
+                  const popupResponse = await launchPaystackPopup(response.paymentSession);
+                  const verified = await customerApi.verifyPayment(token, response.order.reference, {
+                    reference: popupResponse.reference || response.paymentSession.reference,
+                  });
+
+                  navigate(`/orders/confirmation/${verified.order.reference}`);
                 } catch (requestError) {
                   setError(requestError instanceof Error ? requestError.message : "Payment could not be completed");
                 } finally {
@@ -192,57 +163,16 @@ export default function CheckoutPage() {
 
               <div className="mt-8">
                 <div className="mb-3 text-sm font-semibold text-slate-700">Payment method</div>
-                <div className="grid gap-3 md:grid-cols-3">
-                  {paymentOptions.map((option) => {
-                    const Icon = option.icon;
-                    const active = paymentMethod === option.value;
-                    return (
-                      <button
-                        key={option.value}
-                        type="button"
-                        onClick={() => setPaymentMethod(option.value)}
-                        className={`rounded-[24px] border px-4 py-5 text-left transition ${
-                          active
-                            ? "border-[var(--pp-gold)] bg-[var(--pp-charcoal)] text-white"
-                            : "border-black/5 bg-slate-50 text-slate-700"
-                        }`}
-                      >
-                        <Icon size={18} className={active ? "text-[var(--pp-gold-soft)]" : "text-slate-400"} />
-                        <div className="mt-4 text-base font-bold">{option.label}</div>
-                        <div className={`mt-1 text-sm ${active ? "text-slate-300" : "text-slate-500"}`}>
-                          {option.description}
-                        </div>
-                      </button>
-                    );
-                  })}
+                <div className="rounded-[24px] border border-[var(--pp-gold)] bg-[var(--pp-charcoal)] px-4 py-5 text-white">
+                  <CreditCard size={18} className="text-[var(--pp-gold-soft)]" />
+                  <div className="mt-4 text-base font-bold">Paystack</div>
+                  <div className="mt-1 text-sm text-slate-300">Card or Mobile Money</div>
                 </div>
               </div>
 
-              {paymentMethod === "mobile-money" && (
-                <div className="mt-6">
-                  <div className="mb-3 text-sm font-semibold text-slate-700">Mobile money network</div>
-                  <div className="grid gap-3 md:grid-cols-3">
-                    {mobileMoneyNetworks.map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        onClick={() => setMobileNetwork(option.value)}
-                        className={`rounded-[24px] border px-4 py-4 text-sm font-semibold transition ${
-                          mobileNetwork === option.value
-                            ? "border-[var(--pp-gold)] bg-[var(--pp-charcoal)] text-white"
-                            : "border-black/5 bg-slate-50 text-slate-700"
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="mt-3 text-sm leading-7 text-slate-500">
-                    We will send a prompt to <span className="font-semibold text-slate-900">{customer.phone}</span> and
-                    save the order as initiated while the backend polls for the final payment status for up to 15 minutes.
-                  </p>
-                </div>
-              )}
+              <p className="mt-6 rounded-[24px] border border-black/5 bg-slate-50 px-5 py-4 text-sm leading-7 text-slate-500">
+                Choose Card or Mobile Money inside Paystack.
+              </p>
 
               {error && (
                 <div className="mt-6 flex items-start gap-3 rounded-[24px] border border-red-200 bg-red-50 px-4 py-4 text-sm text-red-600">
@@ -257,8 +187,7 @@ export default function CheckoutPage() {
                     <div>
                       <div className="font-semibold">Ticket delivery</div>
                       <p className="mt-1 text-sm leading-7 text-slate-300">
-                        After initiation, the backend saves the order, polls the mobile money status for up to 15 minutes,
-                        and generates your QR ticket as soon as payment succeeds.
+                        Your QR ticket is generated only after the backend verifies Paystack and confirms the exact amount.
                       </p>
                     </div>
                   </div>
@@ -270,12 +199,8 @@ export default function CheckoutPage() {
                 className="mt-6 w-full rounded-full bg-[var(--pp-gold)] px-5 py-4 text-base font-semibold text-[var(--pp-charcoal)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting
-                  ? paymentMethod === "mobile-money"
-                    ? "Initiating mobile payment..."
-                    : "Processing payment..."
-                  : paymentMethod === "mobile-money"
-                    ? `Initiate payment for ${formatCurrency(total)}`
-                    : `Pay ${formatCurrency(total)}`}
+                  ? "Opening Paystack..."
+                  : `Pay ${formatCurrency(total)}`}
               </button>
             </form>
 

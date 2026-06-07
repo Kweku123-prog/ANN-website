@@ -17,6 +17,7 @@ type CustomerAuthContextValue = {
   token: string | null;
   isBootstrapping: boolean;
   signIn: (email: string, password: string) => Promise<void>;
+  signInWithSocial: (payload: { provider: "google" | "apple"; idToken: string; name?: string }) => Promise<void>;
   signUp: (payload: { name: string; email: string; phone: string; password: string }) => Promise<void>;
   signOut: () => void;
 };
@@ -126,6 +127,15 @@ export function CustomerAuthProvider({ children }: PropsWithChildren) {
     persistActivity();
   };
 
+  const signInWithSocial = async (payload: { provider: "google" | "apple"; idToken: string; name?: string }) => {
+    const response = await customerApi.socialLogin(payload);
+    setToken(response.token);
+    setCustomer(response.user);
+    window.localStorage.setItem(TOKEN_KEY, response.token);
+    window.localStorage.setItem(PROFILE_KEY, JSON.stringify(response.user));
+    persistActivity();
+  };
+
   const signUp = async (payload: { name: string; email: string; phone: string; password: string }) => {
     const response = await customerApi.register(payload);
     setToken(response.token);
@@ -145,6 +155,7 @@ export function CustomerAuthProvider({ children }: PropsWithChildren) {
       token,
       isBootstrapping,
       signIn,
+      signInWithSocial,
       signUp,
       signOut,
     }),
