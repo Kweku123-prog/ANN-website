@@ -158,31 +158,31 @@ export default function AdminDashboardPage() {
       label: "Gross revenue",
       value: formatCurrency(summary?.stats.grossRevenue ?? 0),
       icon: Wallet,
-      tint: "bg-[#fff1ea] text-[#c2410c]",
+      tint: "bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]",
     },
     {
       label: "Tickets sold",
       value: String(summary?.stats.ticketsSold ?? 0),
       icon: TicketIcon,
-      tint: "bg-[#eff6ff] text-[#1d4ed8]",
+      tint: "bg-[#eff6ff] dark:bg-[rgba(59,130,246,0.14)] text-[#1d4ed8]",
     },
     {
       label: "Checked in",
       value: String(summary?.stats.checkedIn ?? 0),
       icon: CircleCheck,
-      tint: "bg-[#ecfdf5] text-[#047857]",
+      tint: "bg-[#ecfdf5] dark:bg-[rgba(16,185,129,0.14)] text-[#047857]",
     },
     {
-      label: "Live events",
+      label: "Live screenings",
       value: String(summary?.stats.publishedEvents ?? 0),
       icon: CalendarDays,
-      tint: "bg-[#f5f3ff] text-[#6d28d9]",
+      tint: "bg-[#f5f3ff] dark:bg-[rgba(139,92,246,0.14)] text-[#6d28d9]",
     },
     {
       label: "Cities",
       value: String(summary?.stats.activeCities ?? 0),
       icon: MapPin,
-      tint: "bg-[#fff7ed] text-[#9a3412]",
+      tint: "bg-[#fff7ed] dark:bg-[rgba(245,158,11,0.10)] text-[#9a3412]",
     },
   ];
 
@@ -212,11 +212,11 @@ export default function AdminDashboardPage() {
       >
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
           <div>
-            <div className="flex items-center gap-2 text-sm font-bold text-[#0b1220]">
+            <div className="flex items-center gap-2 text-sm font-bold text-foreground">
               <Filter size={16} /> Analytics filters
             </div>
-            <p className="mt-1 text-sm text-[#6b7280]">
-              Purchase dates filter orders; event dates filter scheduled events.
+            <p className="mt-1 text-sm text-muted-foreground">
+              Purchase dates filter orders; screening dates filter scheduled screenings.
             </p>
           </div>
 
@@ -232,12 +232,12 @@ export default function AdminDashboardPage() {
               onChange={(value) => setDraftFilters((current) => ({ ...current, purchaseEnd: value }))}
             />
             <DateField
-              label="Event start"
+              label="Screening start"
               value={draftFilters.eventStart ?? ""}
               onChange={(value) => setDraftFilters((current) => ({ ...current, eventStart: value }))}
             />
             <DateField
-              label="Event end"
+              label="Screening end"
               value={draftFilters.eventEnd ?? ""}
               onChange={(value) => setDraftFilters((current) => ({ ...current, eventEnd: value }))}
             />
@@ -276,8 +276,8 @@ export default function AdminDashboardPage() {
                 </div>
                 <span className="ego-badge ego-badge-neutral">Live</span>
               </div>
-              <div className="mt-5 text-2xl font-bold tracking-tight text-[#0b1220]">{stat.value}</div>
-              <div className="mt-1 text-sm text-[#6b7280]">{stat.label}</div>
+              <div className="mt-5 text-2xl font-bold tracking-tight text-foreground">{stat.value}</div>
+              <div className="mt-1 text-sm text-muted-foreground">{stat.label}</div>
             </div>
           );
         })}
@@ -290,10 +290,10 @@ export default function AdminDashboardPage() {
               <span className="ego-badge ego-badge-brand">
                 <TrendingUp size={12} /> Top performing
               </span>
-              <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#0b1220]">
+              <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground">
                 {headlineEvent.title}
               </h2>
-              <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-[#6b7280]">
+              <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
                   <MapPin size={14} /> {headlineEvent.city || "No city"}
                 </span>
@@ -310,13 +310,13 @@ export default function AdminDashboardPage() {
 
             <div className="ego-surface-muted p-6">
               <div className="ego-eyebrow">Reporting window</div>
-              <h3 className="mt-3 text-xl font-bold text-[#0b1220]">
+              <h3 className="mt-3 text-xl font-bold text-foreground">
                 {activeFilters.purchaseStart && activeFilters.purchaseEnd
                   ? `${formatCompactDate(activeFilters.purchaseStart)} - ${formatCompactDate(activeFilters.purchaseEnd)}`
                   : "All purchase dates"}
               </h3>
-              <p className="mt-2 text-sm leading-6 text-[#5b6478]">
-                Event filters{" "}
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Screening filters{" "}
                 {activeFilters.eventStart || activeFilters.eventEnd
                   ? `${activeFilters.eventStart || "start"} to ${activeFilters.eventEnd || "end"}`
                   : "are not applied"}
@@ -332,9 +332,9 @@ export default function AdminDashboardPage() {
 
       {!headlineEvent && hasLoaded && (
         <div className="ego-surface px-6 py-12 text-center">
-          <h2 className="text-lg font-bold text-[#0b1220]">No analytics for this filter set</h2>
-          <p className="mx-auto mt-1 max-w-md text-sm text-[#6b7280]">
-            Adjust the purchase or event date filters to include events with paid orders.
+          <h2 className="text-lg font-bold text-foreground">No analytics for this filter set</h2>
+          <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
+            Adjust the purchase or screening date filters to include screenings with paid orders.
           </p>
         </div>
       )}
@@ -415,7 +415,7 @@ export default function AdminDashboardPage() {
 
       <div className="grid gap-6 xl:grid-cols-2">
         <ChartCard
-          title="Top events by revenue"
+          title="Top screenings by revenue"
           subtitle="Paid revenue with ticket counts in the selected filters"
           isEmpty={topEventChartData.length === 0}
         >
@@ -461,10 +461,10 @@ export default function AdminDashboardPage() {
 
       <div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]">
         <div className="ego-surface overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[rgba(11,18,32,0.06)] px-6 py-5">
+          <div className="flex items-center justify-between border-b border-line px-6 py-5">
             <div>
-              <h2 className="text-lg font-bold text-[#0b1220]">Event performance</h2>
-              <p className="text-sm text-[#6b7280]">Revenue, sell-through, and attendance leaders</p>
+              <h2 className="text-lg font-bold text-foreground">Screening performance</h2>
+              <p className="text-sm text-muted-foreground">Revenue, sell-through, and attendance leaders</p>
             </div>
           </div>
 
@@ -472,42 +472,42 @@ export default function AdminDashboardPage() {
             {eventPerformance.slice(0, 8).map((event, index) => (
               <Link
                 key={event.id}
-                to={`/admin/events/${event.id}`}
-                className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 transition hover:bg-[#fafafa]"
+                to={`/admin/screenings/${event.id}`}
+                className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 transition hover:bg-surface-muted"
               >
                 <div className="flex min-w-0 items-center gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fff1ea] text-sm font-bold text-[#c2410c]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-sm font-bold text-[#c2410c]">
                     {String(index + 1).padStart(2, "0")}
                   </div>
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold text-[#0b1220]">{event.title}</div>
-                    <div className="mt-0.5 flex items-center gap-2 text-xs text-[#6b7280]">
+                    <div className="truncate text-sm font-semibold text-foreground">{event.title}</div>
+                    <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
                       <MapPin size={12} /> {event.city || "No city"}
                       <span className={badgeFor(event.status)}>{event.status}</span>
                     </div>
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-sm font-bold text-[#0b1220]">{formatCurrency(event.revenue)}</div>
-                  <div className="text-xs text-[#6b7280]">
+                  <div className="text-sm font-bold text-foreground">{formatCurrency(event.revenue)}</div>
+                  <div className="text-xs text-muted-foreground">
                     {event.ticketsSold} sold · {event.sellThrough}% sell-through
                   </div>
                 </div>
               </Link>
             ))}
             {eventPerformance.length === 0 && (
-              <div className="px-6 py-10 text-center text-sm text-[#6b7280]">
-                No event sales yet.
+              <div className="px-6 py-10 text-center text-sm text-muted-foreground">
+                No screening sales yet.
               </div>
             )}
           </div>
         </div>
 
         <div className="ego-surface overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[rgba(11,18,32,0.06)] px-6 py-5">
+          <div className="flex items-center justify-between border-b border-line px-6 py-5">
             <div>
-              <h2 className="text-lg font-bold text-[#0b1220]">Recent orders</h2>
-              <p className="text-sm text-[#6b7280]">Latest buyer activity in the selected window</p>
+              <h2 className="text-lg font-bold text-foreground">Recent orders</h2>
+              <p className="text-sm text-muted-foreground">Latest buyer activity in the selected window</p>
             </div>
             <Link to="/admin/orders" className="ego-btn-ghost text-sm text-[var(--pp-gold)]">
               View all <ArrowUpRight size={14} />
@@ -521,15 +521,15 @@ export default function AdminDashboardPage() {
                 <div key={order.reference} className="px-6 py-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-[#0b1220]">
+                      <div className="truncate text-sm font-semibold text-foreground">
                         {order.customer?.name || "Legacy customer"}
                       </div>
-                      <div className="mt-0.5 truncate text-xs text-[#6b7280]">
+                      <div className="mt-0.5 truncate text-xs text-muted-foreground">
                         {order.event?.title || "Legacy order"}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-sm font-bold text-[#0b1220]">{formatCurrency(order.total)}</div>
+                      <div className="text-sm font-bold text-foreground">{formatCurrency(order.total)}</div>
                       <div className="mt-0.5 text-[11px] uppercase tracking-wide text-[#9aa3b2]">
                         {order.reference}
                       </div>
@@ -548,7 +548,7 @@ export default function AdminDashboardPage() {
               );
             })}
             {(!summary || summary.recentOrders.length === 0) && (
-              <div className="px-6 py-10 text-center text-sm text-[#6b7280]">No orders yet.</div>
+              <div className="px-6 py-10 text-center text-sm text-muted-foreground">No orders yet.</div>
             )}
           </div>
         </div>
@@ -568,7 +568,7 @@ function DateField({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">
+      <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
         {label}
       </span>
       <input
@@ -585,7 +585,7 @@ function MetricBox({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="ego-surface-muted p-4">
       <div className="ego-eyebrow">{label}</div>
-      <div className="mt-2 text-xl font-bold text-[#0b1220]">{value}</div>
+      <div className="mt-2 text-xl font-bold text-foreground">{value}</div>
     </div>
   );
 }
@@ -603,13 +603,13 @@ function ChartCard({
 }) {
   return (
     <div className="ego-surface overflow-hidden">
-      <div className="border-b border-[rgba(11,18,32,0.06)] px-6 py-5">
-        <h2 className="text-lg font-bold text-[#0b1220]">{title}</h2>
-        <p className="text-sm text-[#6b7280]">{subtitle}</p>
+      <div className="border-b border-line px-6 py-5">
+        <h2 className="text-lg font-bold text-foreground">{title}</h2>
+        <p className="text-sm text-muted-foreground">{subtitle}</p>
       </div>
       <div className="p-5">
         {isEmpty ? (
-          <div className="flex h-[300px] items-center justify-center rounded-xl border border-dashed border-[rgba(11,18,32,0.16)] bg-[#fafafa] px-6 text-center text-sm font-semibold text-[#6b7280]">
+          <div className="flex h-[300px] items-center justify-center rounded-xl border border-dashed border-line bg-surface-muted px-6 text-center text-sm font-semibold text-muted-foreground">
             No analytics data for this filter set.
           </div>
         ) : (

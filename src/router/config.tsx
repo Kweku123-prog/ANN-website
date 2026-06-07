@@ -1,5 +1,5 @@
 import type { RouteObject } from "react-router-dom";
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation, useParams } from "react-router-dom";
 import AdminLayout from "../components/admin/AdminLayout";
 import RequireAdmin from "../components/admin/RequireAdmin";
 import RequireCustomer from "../components/auth/RequireCustomer";
@@ -31,18 +31,32 @@ function LegacyRedirect({ to }: { to: string }) {
   return <Navigate to={`${to}${location.search}`} replace />;
 }
 
+function LegacyParamRedirect({ to }: { to: (params: Record<string, string | undefined>) => string }) {
+  const location = useLocation();
+  const params = useParams();
+  return <Navigate to={`${to(params)}${location.search}`} replace />;
+}
+
 const routes: RouteObject[] = [
   {
     path: "/",
     element: <Home />,
   },
   {
-    path: "/events",
+    path: "/screenings",
     element: <Events />,
   },
   {
-    path: "/event/:id",
+    path: "/events",
+    element: <LegacyRedirect to="/screenings" />,
+  },
+  {
+    path: "/screening/:id",
     element: <EventDetail />,
+  },
+  {
+    path: "/event/:id",
+    element: <LegacyParamRedirect to={(params) => `/screening/${params.id ?? ""}`} />,
   },
   {
     path: "/login",
@@ -125,16 +139,24 @@ const routes: RouteObject[] = [
         element: <AdminDashboard />,
       },
       {
-        path: "events",
+        path: "screenings",
         element: <AdminEvents />,
       },
       {
+        path: "events",
+        element: <LegacyRedirect to="/admin/screenings" />,
+      },
+      {
         path: "event-approvals",
-        element: <LegacyRedirect to="/admin/events" />,
+        element: <LegacyRedirect to="/admin/screenings" />,
+      },
+      {
+        path: "screenings/:id",
+        element: <AdminEventDetail />,
       },
       {
         path: "events/:id",
-        element: <AdminEventDetail />,
+        element: <LegacyParamRedirect to={(params) => `/admin/screenings/${params.id ?? ""}`} />,
       },
       {
         path: "orders",

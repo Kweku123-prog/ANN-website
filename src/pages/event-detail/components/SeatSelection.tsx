@@ -49,22 +49,22 @@ export default function SeatSelection({ ticketType, onClose }: SeatSelectionProp
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white border-b border-gray-200 p-6 flex items-center justify-between">
+    <div className="fixed inset-0 bg-black/60 dark:bg-black/75 z-50 flex items-center justify-center p-4">
+      <div className="bg-surface rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 bg-surface border-b border-gray-200 p-6 flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900" style={{ fontFamily: 'Inter, sans-serif' }}>
+            <h2 className="text-2xl font-bold text-foreground" style={{ fontFamily: 'Inter, sans-serif' }}>
               Select Your Seats
             </h2>
-            <p className="text-sm text-gray-600 mt-1" style={{ fontFamily: 'Inter, sans-serif' }}>
+            <p className="text-sm text-muted-foreground mt-1" style={{ fontFamily: 'Inter, sans-serif' }}>
               {ticketType.name} - ${ticketType.price} per seat
             </p>
           </div>
           <button
             onClick={onClose}
-            className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 rounded-full transition-colors cursor-pointer"
+            className="w-10 h-10 flex items-center justify-center hover:bg-surface-muted rounded-full transition-colors cursor-pointer"
           >
-            <i className="ri-close-line text-2xl text-gray-600"></i>
+            <i className="ri-close-line text-2xl text-muted-foreground"></i>
           </button>
         </div>
 
@@ -74,7 +74,7 @@ export default function SeatSelection({ ticketType, onClose }: SeatSelectionProp
             <div className="bg-gradient-to-b from-gray-800 to-gray-700 text-white text-center py-4 rounded-lg mb-2">
               <span className="text-sm font-semibold" style={{ fontFamily: 'Inter, sans-serif' }}>STAGE</span>
             </div>
-            <div className="text-center text-xs text-gray-500" style={{ fontFamily: 'Inter, sans-serif' }}>
+            <div className="text-center text-xs text-muted-foreground" style={{ fontFamily: 'Inter, sans-serif' }}>
               Best view from center seats
             </div>
           </div>
@@ -84,7 +84,7 @@ export default function SeatSelection({ ticketType, onClose }: SeatSelectionProp
             <div className="flex flex-col gap-3">
               {rows.map(row => (
                 <div key={row} className="flex items-center gap-2">
-                  <div className="w-8 text-center text-sm font-semibold text-gray-700" style={{ fontFamily: 'Inter, sans-serif' }}>
+                  <div className="w-8 text-center text-sm font-semibold text-muted-foreground" style={{ fontFamily: 'Inter, sans-serif' }}>
                     {row}
                   </div>
                   <div className="flex gap-2 flex-1 justify-center">
@@ -103,7 +103,7 @@ export default function SeatSelection({ ticketType, onClose }: SeatSelectionProp
                               ? 'bg-emerald-600 text-white scale-110'
                               : status === 'unavailable'
                               ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                              : 'bg-gray-100 text-gray-700 hover:bg-emerald-100 hover:text-emerald-700'
+                              : 'bg-surface-muted text-muted-foreground hover:bg-emerald-100 hover:text-emerald-700'
                           }`}
                           style={{ fontFamily: 'Inter, sans-serif' }}
                         >
@@ -112,7 +112,7 @@ export default function SeatSelection({ ticketType, onClose }: SeatSelectionProp
                       );
                     })}
                   </div>
-                  <div className="w-8 text-center text-sm font-semibold text-gray-700" style={{ fontFamily: 'Inter, sans-serif' }}>
+                  <div className="w-8 text-center text-sm font-semibold text-muted-foreground" style={{ fontFamily: 'Inter, sans-serif' }}>
                     {row}
                   </div>
                 </div>
@@ -121,18 +121,18 @@ export default function SeatSelection({ ticketType, onClose }: SeatSelectionProp
           </div>
 
           {/* Legend */}
-          <div className="flex items-center justify-center gap-8 mb-8 p-4 bg-gray-50 rounded-lg">
+          <div className="flex items-center justify-center gap-8 mb-8 p-4 bg-surface-muted rounded-lg">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-gray-100 rounded-lg"></div>
-              <span className="text-sm text-gray-600" style={{ fontFamily: 'Inter, sans-serif' }}>Available</span>
+              <div className="w-6 h-6 bg-surface-muted rounded-lg"></div>
+              <span className="text-sm text-muted-foreground" style={{ fontFamily: 'Inter, sans-serif' }}>Available</span>
             </div>
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 bg-emerald-600 rounded-lg"></div>
-              <span className="text-sm text-gray-600" style={{ fontFamily: 'Inter, sans-serif' }}>Selected</span>
+              <span className="text-sm text-muted-foreground" style={{ fontFamily: 'Inter, sans-serif' }}>Selected</span>
             </div>
             <div className="flex items-center gap-2">
               <div className="w-6 h-6 bg-gray-200 rounded-lg"></div>
-              <span className="text-sm text-gray-600" style={{ fontFamily: 'Inter, sans-serif' }}>Unavailable</span>
+              <span className="text-sm text-muted-foreground" style={{ fontFamily: 'Inter, sans-serif' }}>Unavailable</span>
             </div>
           </div>
 
@@ -140,15 +140,15 @@ export default function SeatSelection({ ticketType, onClose }: SeatSelectionProp
           <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <div className="text-sm text-gray-600 mb-1" style={{ fontFamily: 'Inter, sans-serif' }}>
+                <div className="text-sm text-muted-foreground mb-1" style={{ fontFamily: 'Inter, sans-serif' }}>
                   Selected Seats ({selectedSeats.length})
                 </div>
-                <div className="text-lg font-bold text-gray-900" style={{ fontFamily: 'Inter, sans-serif' }}>
+                <div className="text-lg font-bold text-foreground" style={{ fontFamily: 'Inter, sans-serif' }}>
                   {selectedSeats.length > 0 ? selectedSeats.join(', ') : 'No seats selected'}
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-sm text-gray-600 mb-1" style={{ fontFamily: 'Inter, sans-serif' }}>
+                <div className="text-sm text-muted-foreground mb-1" style={{ fontFamily: 'Inter, sans-serif' }}>
                   Total Amount
                 </div>
                 <div className="text-2xl font-bold text-emerald-600" style={{ fontFamily: 'Inter, sans-serif' }}>
@@ -163,7 +163,7 @@ export default function SeatSelection({ ticketType, onClose }: SeatSelectionProp
               className={`w-full py-4 rounded-xl font-semibold transition-all whitespace-nowrap ${
                 selectedSeats.length > 0
                   ? 'bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer'
-                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  : 'bg-gray-300 text-muted-foreground cursor-not-allowed'
               }`}
               style={{ fontFamily: 'Inter, sans-serif' }}
             >

@@ -47,7 +47,7 @@ export default function EventDetailPage() {
         setSelectedTierId(data.ticketTiers[0]?.id ?? "");
       })
       .catch((requestError) =>
-        setError(requestError instanceof Error ? requestError.message : "Could not load event")
+        setError(requestError instanceof Error ? requestError.message : "Could not load screening")
       )
       .finally(() => setIsLoading(false));
   }, [id]);
@@ -61,7 +61,7 @@ export default function EventDetailPage() {
     return (
       <div className="min-h-screen pt-36">
         <div className="section-frame">
-          <LoadingState label="Loading event..." />
+          <LoadingState label="Loading screening..." />
         </div>
       </div>
     );
@@ -73,7 +73,7 @@ export default function EventDetailPage() {
         <Navbar />
         <div className="section-frame pt-36">
           <div className="surface-card px-6 py-12 text-center text-sm font-semibold text-red-500">
-            {error ?? "Event not found"}
+            {error ?? "Screening not found"}
           </div>
         </div>
         <Footer />
@@ -113,7 +113,7 @@ export default function EventDetailPage() {
                   <button
                     type="button"
                     onClick={() => setIsHeroMuted((current) => !current)}
-                    className="absolute right-6 top-6 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-black/65 text-white shadow-xl backdrop-blur transition hover:bg-black focus:outline-none focus:ring-2 focus:ring-[var(--pp-gold)]"
+                    className="absolute right-6 top-6 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-black/65 text-white shadow-xl backdrop-blur transition hover:bg-black dark:bg-[var(--pp-gold)] dark:text-[#0b1220] dark:hover:bg-[#e2a503] focus:outline-none focus:ring-2 focus:ring-[var(--pp-gold)]"
                     aria-label={isHeroMuted ? `Unmute ${event.title} trailer` : `Mute ${event.title} trailer`}
                     title={isHeroMuted ? "Unmute trailer" : "Mute trailer"}
                   >
@@ -136,7 +136,7 @@ export default function EventDetailPage() {
               </div>
 
               <div className="space-y-5 p-6 sm:p-8">
-                <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Choose ticket type</div>
+                <div className="text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">Choose ticket type</div>
 
                 <div className="space-y-3">
                   {event.ticketTiers.map((tier) => {
@@ -152,13 +152,13 @@ export default function EventDetailPage() {
                         className={`w-full rounded-[24px] border p-5 text-left transition ${
                           selectedTier?.id === tier.id
                             ? "border-[var(--pp-gold)] bg-[var(--pp-charcoal)] text-white"
-                            : "border-black/5 bg-white hover:border-[var(--pp-gold)]/60"
+                            : "border-line bg-surface hover:border-[var(--pp-gold)]/60"
                         }`}
                       >
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div>
                             <div className="text-xl font-bold">{tier.name}</div>
-                            <div className={`${selectedTier?.id === tier.id ? "text-slate-300" : "text-slate-500"} mt-1 text-sm`}>
+                            <div className={`${selectedTier?.id === tier.id ? "text-slate-300" : "text-muted-foreground"} mt-1 text-sm`}>
                               {tier.description}
                             </div>
                           </div>
@@ -172,13 +172,13 @@ export default function EventDetailPage() {
                   })}
                 </div>
 
-                <div className="rounded-[28px] bg-slate-50 p-5">
-                  <div className="mb-3 text-sm font-semibold text-slate-700">Quantity</div>
-                  <div className="flex items-center justify-between rounded-full border border-black/5 bg-white px-4 py-3">
+                <div className="rounded-[28px] bg-surface-muted p-5">
+                  <div className="mb-3 text-sm font-semibold text-muted-foreground">Quantity</div>
+                  <div className="flex items-center justify-between rounded-full border border-line bg-surface px-4 py-3">
                     <button
                       type="button"
                       onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100"
+                      className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-muted"
                     >
                       <Minus size={16} />
                     </button>
@@ -186,7 +186,7 @@ export default function EventDetailPage() {
                     <button
                       type="button"
                       onClick={() => setQuantity((value) => Math.min(remaining || 1, value + 1))}
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100"
+                      className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-muted"
                     >
                       <Plus size={16} />
                     </button>
@@ -224,11 +224,11 @@ export default function EventDetailPage() {
           <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
             <div className="space-y-6">
               <div className="surface-card p-6 sm:p-8">
-                <h2 className="text-3xl font-bold text-slate-900">About the event</h2>
-                <p className="mt-4 text-sm leading-8 text-slate-500">{event.description}</p>
+                <h2 className="text-3xl font-bold text-foreground">About the screening</h2>
+                <p className="mt-4 text-sm leading-8 text-muted-foreground">{event.description}</p>
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
                   {event.highlights.map((highlight) => (
-                    <div key={highlight} className="rounded-[20px] bg-slate-50 px-4 py-4 text-sm font-medium text-slate-700">
+                    <div key={highlight} className="rounded-[20px] bg-surface-muted px-4 py-4 text-sm font-medium text-muted-foreground">
                       {highlight}
                     </div>
                   ))}
@@ -237,7 +237,7 @@ export default function EventDetailPage() {
 
               {event.trailerVideo && (
                 <div className="surface-card p-6 sm:p-8">
-                  <h2 className="text-3xl font-bold text-slate-900">Trailer</h2>
+                  <h2 className="text-3xl font-bold text-foreground">Trailer</h2>
                   <video
                     src={event.trailerVideo}
                     controls
@@ -250,7 +250,7 @@ export default function EventDetailPage() {
 
               {!!event.gallery.length && (
                 <div className="surface-card p-6 sm:p-8">
-                  <h2 className="text-3xl font-bold text-slate-900">Gallery</h2>
+                  <h2 className="text-3xl font-bold text-foreground">Gallery</h2>
                   <div className="mt-5 grid gap-4 md:grid-cols-2">
                     {event.gallery.map((image) => (
                       <img key={image} src={image} alt={event.title} className="h-60 w-full rounded-[24px] object-cover" />
@@ -262,47 +262,47 @@ export default function EventDetailPage() {
 
             <aside className="space-y-6">
               <div className="surface-card p-6">
-                <div className="mb-5 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Event details</div>
-                <div className="space-y-4 text-sm text-slate-600">
+                <div className="mb-5 text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">Screening details</div>
+                <div className="space-y-4 text-sm text-muted-foreground">
                   <div className="flex gap-3">
                     <CalendarDays size={18} className="mt-1 text-[var(--pp-salmon)]" />
                     <div>
-                      <div className="font-semibold text-slate-900">{formatEventDate(event.date, event.time)}</div>
-                      <div className="text-slate-500">{formatCompact(event.date)}</div>
+                      <div className="font-semibold text-foreground">{formatEventDate(event.date, event.time)}</div>
+                      <div className="text-muted-foreground">{formatCompact(event.date)}</div>
                     </div>
                   </div>
                   <div className="flex gap-3">
                     <Clock3 size={18} className="mt-1 text-[var(--pp-teal)]" />
                     <div>
-                      <div className="font-semibold text-slate-900">{event.time}</div>
-                      <div className="text-slate-500">Doors open {event.doorsOpen || "1 hour before showtime"}</div>
+                      <div className="font-semibold text-foreground">{event.time}</div>
+                      <div className="text-muted-foreground">Doors open {event.doorsOpen || "1 hour before showtime"}</div>
                     </div>
                   </div>
                   <div className="flex gap-3">
                     <MapPin size={18} className="mt-1 text-[var(--pp-gold)]" />
                     <div>
-                      <div className="font-semibold text-slate-900">{event.venue}</div>
-                      <div className="text-slate-500">{event.address}</div>
+                      <div className="font-semibold text-foreground">{event.venue}</div>
+                      <div className="text-muted-foreground">{event.address}</div>
                     </div>
                   </div>
                   <div className="flex gap-3">
-                    <UserCircle2 size={18} className="mt-1 text-slate-500" />
+                    <UserCircle2 size={18} className="mt-1 text-muted-foreground" />
                     <div>
-                      <div className="font-semibold text-slate-900">{event.organizerName}</div>
-                      <div className="text-slate-500">{event.organizerEmail}</div>
+                      <div className="font-semibold text-foreground">{event.organizerName}</div>
+                      <div className="text-muted-foreground">{event.organizerEmail}</div>
                     </div>
                   </div>
                 </div>
               </div>
 
               <div className="surface-card p-6">
-                <div className="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Need another event?</div>
-                <h3 className="text-2xl font-bold text-slate-900">Keep browsing the marketplace</h3>
-                <p className="mt-3 text-sm leading-7 text-slate-500">
-                  Switch events without losing the new branded ticketing experience.
+                <div className="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">Need another screening?</div>
+                <h3 className="text-2xl font-bold text-foreground">Keep browsing the marketplace</h3>
+                <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                  Switch screenings without losing the new branded ticketing experience.
                 </p>
-                <Link to="/events" className="mt-4 inline-flex rounded-full bg-[var(--pp-charcoal)] px-4 py-3 text-sm font-semibold text-white">
-                  View all events
+                <Link to="/screenings" className="mt-4 inline-flex rounded-full bg-[var(--pp-charcoal)] px-4 py-3 text-sm font-semibold text-white">
+                  View all screenings
                 </Link>
               </div>
             </aside>

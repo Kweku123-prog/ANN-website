@@ -21,31 +21,31 @@ const fallbackHeroSlides = [
   {
     image: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1800&q=80",
     trailerVideo: "",
-    title: "Afrobeats arena nights",
-    meta: "Concert spotlight",
-    detail: "Packed venues, headline acts, and live stage energy.",
+    title: "Ghanaian film premieres",
+    meta: "Cinema spotlight",
+    detail: "Opening nights, local stories, and audience-ready ticketing.",
   },
   {
     image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1800&q=80",
     trailerVideo: "",
     title: "Festival weekends",
-    meta: "Multi-stage experience",
-    detail: "Outdoor culture events built for discovery, ticketing, and fast gate access.",
+    meta: "Film festival showcase",
+    detail: "Curated film programmes built for discovery, ticketing, and fast gate access.",
   },
   {
     image: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1800&q=80",
     trailerVideo: "",
-    title: "Nightlife launches",
-    meta: "Club and lounge events",
-    detail: "Premium release drops, guestlists, and real-time order visibility.",
+    title: "Community screenings",
+    meta: "Alternative venue programmes",
+    detail: "Pop-up cinema nights, guestlists, and real-time order visibility.",
   },
 ];
 
 const featureGrid = [
   {
     icon: CalendarDays,
-    title: "Event publishing",
-    description: "Create events, manage ticket tiers, and push listings live from one dashboard.",
+    title: "Screening publishing",
+    description: "Create screenings, manage ticket tiers, and push listings live from one dashboard.",
   },
   {
     icon: ReceiptText,
@@ -77,7 +77,7 @@ export default function HomePage() {
       .listEvents({ featured: true })
       .then(({ events: featuredEvents }) => setEvents(featuredEvents))
       .catch((requestError) =>
-        setError(requestError instanceof Error ? requestError.message : "Could not load featured events")
+        setError(requestError instanceof Error ? requestError.message : "Could not load featured screenings")
       )
       .finally(() => setIsLoading(false));
   }, []);
@@ -89,7 +89,7 @@ export default function HomePage() {
           trailerVideo: event.trailerVideo,
           title: event.title,
           meta: `${event.city} • ${event.venue}`,
-          detail: `${event.category} experiences with QR ticketing, live checkout, and gate validation.`,
+          detail: `${event.category} screenings with QR ticketing, live checkout, and gate validation.`,
         }))
       : fallbackHeroSlides;
 
@@ -168,7 +168,7 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => setIsHeroMuted((current) => !current)}
-            className="absolute bottom-6 right-6 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-black/65 text-white shadow-xl backdrop-blur transition hover:bg-black focus:outline-none focus:ring-2 focus:ring-[var(--pp-gold)]"
+            className="absolute bottom-6 right-6 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-black/65 text-white shadow-xl backdrop-blur transition hover:bg-black dark:bg-[var(--pp-gold)] dark:text-[#0b1220] dark:hover:bg-[#e2a503] focus:outline-none focus:ring-2 focus:ring-[var(--pp-gold)]"
             aria-label={isHeroMuted ? "Unmute hero trailer" : "Mute hero trailer"}
             title={isHeroMuted ? "Unmute trailer" : "Mute trailer"}
           >
@@ -183,7 +183,7 @@ export default function HomePage() {
               Inspired by modern African ticketing platforms
             </div>
             <h1 className="max-w-4xl text-3xl font-bold leading-[1.1] text-white sm:text-4xl lg:text-5xl">
-              A full ticketing stack for live events, launch nights, and venue operations.
+              A full ticketing stack for film screenings, cinema nights, and venue operations.
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-8 text-slate-200 sm:text-lg">
               Ghana Cinema Train gives attendees a polished discovery and checkout flow, while exhibitors get an Egotickets-style
@@ -192,10 +192,10 @@ export default function HomePage() {
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
-                to="/events"
+                to="/screenings"
                 className="pill-button gold-glow bg-[var(--pp-gold)] px-6 py-4 text-base text-[var(--pp-charcoal)]"
               >
-                Explore events
+                Explore screenings
                 <ArrowRight size={18} />
               </Link>
               <Link
@@ -214,17 +214,17 @@ export default function HomePage() {
         <div className="section-frame">
           <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Featured now</div>
-              <h2 className="mt-2 text-4xl font-bold text-slate-900">Live events ready for checkout</h2>
+              <div className="text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">Featured now</div>
+              <h2 className="mt-2 text-4xl font-bold text-foreground">Live screenings ready for checkout</h2>
             </div>
-            <Link to="/events" className="pill-button bg-[var(--pp-charcoal)] text-white">
+            <Link to="/screenings" className="pill-button bg-[var(--pp-charcoal)] text-white">
               View full marketplace
               <ArrowRight size={16} />
             </Link>
           </div>
 
           {isLoading ? (
-            <LoadingState label="Loading featured events..." />
+            <LoadingState label="Loading featured screenings..." />
           ) : error ? (
             <div className="surface-card px-6 py-12 text-center text-sm font-semibold text-red-500">{error}</div>
           ) : (
@@ -241,9 +241,9 @@ export default function HomePage() {
         <div className="section-frame">
           <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
             <div className="surface-card p-8">
-              <div className="mb-4 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Operator toolkit</div>
-              <h2 className="text-4xl font-bold text-slate-900">Everything an event team needs to go from listing to gate.</h2>
-              <p className="mt-4 text-sm leading-7 text-slate-500">
+              <div className="mb-4 text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">Operator toolkit</div>
+              <h2 className="text-4xl font-bold text-foreground">Everything an event team needs to go from listing to gate.</h2>
+              <p className="mt-4 text-sm leading-7 text-muted-foreground">
                 The admin workspace takes cues from eGotickets: a focused dark dashboard, quick metrics, and operational
                 pages that stay useful under pressure.
               </p>
@@ -257,8 +257,8 @@ export default function HomePage() {
                     <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--pp-charcoal)] text-[var(--pp-gold-soft)]">
                       <Icon size={18} />
                     </div>
-                    <h3 className="text-2xl font-bold text-slate-900">{feature.title}</h3>
-                    <p className="mt-3 text-sm leading-7 text-slate-500">{feature.description}</p>
+                    <h3 className="text-2xl font-bold text-foreground">{feature.title}</h3>
+                    <p className="mt-3 text-sm leading-7 text-muted-foreground">{feature.description}</p>
                   </div>
                 );
               })}

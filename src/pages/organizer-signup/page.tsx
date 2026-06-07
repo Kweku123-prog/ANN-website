@@ -20,7 +20,7 @@ const VALUE_PROPS = [
   {
     icon: CheckCircle2,
     title: "Sell across many channels",
-    body: "Your event lives on the public marketplace, your own embed, and shareable links.",
+    body: "Your screening lives on the public marketplace, your own embed, and shareable links.",
   },
   {
     icon: CheckCircle2,
@@ -35,7 +35,7 @@ const VALUE_PROPS = [
   {
     icon: CheckCircle2,
     title: "Payouts you can rely on",
-    body: "Mobile money, card, and bank settlement. Track every payment by event.",
+    body: "Mobile money, card, and bank settlement. Track every payment by screening.",
   },
 ];
 
@@ -88,7 +88,7 @@ export default function OrganizerSignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fbfaf6]">
+    <div className="min-h-screen bg-surface-muted">
       <Navbar />
 
       <section className="relative overflow-hidden pb-20 pt-28 sm:pt-32 lg:pt-36">
@@ -97,16 +97,16 @@ export default function OrganizerSignupPage() {
         <div className="section-frame relative">
           <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
             <div className="order-2 lg:order-1">
-              <span className="inline-flex items-center gap-2 rounded-full border border-black/5 bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a3412] shadow-sm">
+              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a3412] dark:text-[#fdba74] shadow-sm">
                 <Sparkles size={12} />
                 Become an exhibitor
               </span>
-              <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight text-[#0b1220] sm:text-5xl">
+              <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight text-foreground sm:text-5xl">
                 Sell tickets, fill seats, get paid.
               </h1>
-              <p className="mt-4 max-w-lg text-base leading-7 text-[#5b6478]">
+              <p className="mt-4 max-w-lg text-base leading-7 text-muted-foreground">
                 Set up your exhibitor account in minutes. Our team reviews every application —
-                once approved, you can publish events and start collecting payments straight away.
+                once approved, you can publish screenings and start collecting payments straight away.
               </p>
 
               <div className="mt-8 grid gap-3 sm:grid-cols-1">
@@ -115,33 +115,33 @@ export default function OrganizerSignupPage() {
                   return (
                     <div
                       key={point.title}
-                      className="flex items-start gap-3 rounded-2xl border border-black/5 bg-white/80 p-4 shadow-[0_8px_24px_-16px_rgba(11,18,32,0.16)] backdrop-blur"
+                      className="flex items-start gap-3 rounded-2xl border border-line bg-white/80 dark:bg-white/5 p-4 shadow-[0_8px_24px_-16px_rgba(11,18,32,0.16)] backdrop-blur"
                     >
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#fff1ea] text-[#c2410c]">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]">
                         <Icon size={16} />
                       </div>
                       <div>
-                        <div className="text-sm font-bold text-[#0b1220]">{point.title}</div>
-                        <p className="mt-0.5 text-xs text-[#6b7280]">{point.body}</p>
+                        <div className="text-sm font-bold text-foreground">{point.title}</div>
+                        <p className="mt-0.5 text-xs text-muted-foreground">{point.body}</p>
                       </div>
                     </div>
                   );
                 })}
               </div>
 
-              <p className="mt-6 text-xs text-[#6b7280]">
+              <p className="mt-6 text-xs text-muted-foreground">
                 Already onboarded?{" "}
-                <Link to="/admin/login" className="font-semibold text-[#c2410c] hover:underline">
+                <Link to="/admin/login" className="font-semibold text-[#c2410c] dark:text-[#fbbf24] hover:underline">
                   Sign in to your exhibitor dashboard
                 </Link>
               </p>
             </div>
 
             <div className="order-1 lg:order-2">
-              <div className="overflow-hidden rounded-3xl border border-black/5 bg-white shadow-[0_24px_60px_-24px_rgba(11,18,32,0.18)]">
-                <div className="border-b border-black/5 bg-[#fafafa] px-6 py-4">
-                  <div className="text-sm font-bold text-[#0b1220]">Get started</div>
-                  <div className="text-xs text-[#6b7280]">
+              <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_24px_60px_-24px_rgba(11,18,32,0.18)]">
+                <div className="border-b border-line bg-surface-muted px-6 py-4">
+                  <div className="text-sm font-bold text-foreground">Get started</div>
+                  <div className="text-xs text-muted-foreground">
                     Tell us about your organization. We'll respond by email after review.
                   </div>
                 </div>
@@ -208,22 +208,22 @@ export default function OrganizerSignupPage() {
                   </div>
 
                   <label className="block">
-                    <span className="mb-1.5 block text-sm font-semibold text-[#0b1220]">
-                      Tell us about your events
+                    <span className="mb-1.5 block text-sm font-semibold text-foreground">
+                      Tell us about your screenings
                     </span>
                     <textarea
                       rows={3}
-                      placeholder="What kinds of events do you run? Frequency, typical audience size, etc."
+                      placeholder="What kinds of screenings do you run? Frequency, typical audience size, etc."
                       value={form.description}
                       onChange={(event) =>
                         setForm((current) => ({ ...current, description: event.target.value }))
                       }
-                      className="w-full rounded-xl border border-[rgba(11,18,32,0.1)] bg-white px-3 py-2.5 text-sm text-[#0b1220] outline-none transition focus:border-[var(--pp-gold)] focus:ring-4 focus:ring-[rgba(245,179,3,0.18)]"
+                      className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-foreground outline-none transition focus:border-[var(--pp-gold)] focus:ring-4 focus:ring-[rgba(245,179,3,0.18)]"
                     />
                   </label>
 
                   <div>
-                    <label className="mb-1.5 flex items-center justify-between text-sm font-semibold text-[#0b1220]">
+                    <label className="mb-1.5 flex items-center justify-between text-sm font-semibold text-foreground">
                       <span>Create a password</span>
                     </label>
                     <input
@@ -236,7 +236,7 @@ export default function OrganizerSignupPage() {
                       onChange={(event) =>
                         setForm((current) => ({ ...current, password: event.target.value }))
                       }
-                      className="w-full rounded-xl border border-[rgba(11,18,32,0.1)] bg-white px-3 py-2.5 text-sm text-[#0b1220] outline-none transition focus:border-[var(--pp-gold)] focus:ring-4 focus:ring-[rgba(245,179,3,0.18)]"
+                      className="w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-foreground outline-none transition focus:border-[var(--pp-gold)] focus:ring-4 focus:ring-[rgba(245,179,3,0.18)]"
                     />
                     <p className="mt-1 text-[11px] text-[#9aa3b2]">
                       You'll use this to sign in once your application is approved.
@@ -244,7 +244,7 @@ export default function OrganizerSignupPage() {
                   </div>
 
                   {error && (
-                    <div className="flex items-start gap-2.5 rounded-xl border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] px-3 py-2.5 text-sm text-[#b91c1c]">
+                    <div className="flex items-start gap-2.5 rounded-xl border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] dark:bg-[rgba(239,68,68,0.14)] px-3 py-2.5 text-sm text-[#b91c1c]">
                       <AlertCircle size={16} className="mt-0.5 shrink-0" />
                       <span className="font-semibold">{error}</span>
                     </div>
@@ -253,14 +253,14 @@ export default function OrganizerSignupPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--pp-gold)] px-5 py-3 text-base font-bold text-[#0b1220] shadow-[0_8px_24px_-10px_rgba(245,179,3,0.55)] transition hover:bg-[#e2a503] active:bg-[#c79300] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--pp-gold)] px-5 py-3 text-base font-bold text-foreground shadow-[0_8px_24px_-10px_rgba(245,179,3,0.55)] transition hover:bg-[#e2a503] active:bg-[#c79300] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {isSubmitting ? "Submitting..." : "Submit application"}
                     {!isSubmitting && <ArrowRight size={16} />}
                   </button>
                 </form>
 
-                <div className="border-t border-black/5 bg-[#fafafa] px-6 py-4 text-center text-[11px] text-[#9aa3b2]">
+                <div className="border-t border-line bg-surface-muted px-6 py-4 text-center text-[11px] text-[#9aa3b2]">
                   We review applications within 1–2 business days. You'll get an email at the address
                   above when a decision is made.
                 </div>
@@ -296,8 +296,8 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-semibold text-[#0b1220]">{label}</span>
-      <div className="flex items-center gap-2 rounded-xl border border-[rgba(11,18,32,0.1)] bg-white px-3 py-2.5 transition focus-within:border-[var(--pp-gold)] focus-within:ring-4 focus-within:ring-[rgba(245,179,3,0.18)]">
+      <span className="mb-1.5 block text-sm font-semibold text-foreground">{label}</span>
+      <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2.5 transition focus-within:border-[var(--pp-gold)] focus-within:ring-4 focus-within:ring-[rgba(245,179,3,0.18)]">
         <Icon size={16} className="shrink-0 text-[#9aa3b2]" />
         <input
           type={type}
@@ -306,7 +306,7 @@ function Field({
           autoComplete={autoComplete}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="flex-1 bg-transparent text-sm text-[#0b1220] outline-none placeholder:text-[#9aa3b2]"
+          className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-[#9aa3b2]"
         />
       </div>
     </label>

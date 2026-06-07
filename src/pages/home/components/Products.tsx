@@ -44,7 +44,7 @@ export default function Products() {
           <div className="flex gap-8 pb-4" style={{ width: 'max-content' }}>
             {products.map((product, index) => (
               <div key={index} className="flex-shrink-0 cursor-pointer group" style={{ width: '360px' }}>
-                <div className="bg-[#F5F3EF] rounded-2xl overflow-hidden mb-6 transition-transform group-hover:scale-105">
+                <div className="bg-[#F5F3EF] dark:bg-[#1d232d] rounded-2xl overflow-hidden mb-6 transition-transform group-hover:scale-105">
                   <div className="w-full h-full">
                     <img
                       src={product.image}

@@ -75,19 +75,19 @@ export default function TicketLookupPage() {
       <section className="pb-24 pt-36">
         <div className="section-frame">
           <div className="surface-card mb-8 p-6 sm:p-8">
-            <div className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Lookup tickets</div>
-            <h1 className="text-5xl font-bold text-slate-900">Your saved tickets.</h1>
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-500">
+            <div className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">Lookup tickets</div>
+            <h1 className="text-5xl font-bold text-foreground">Your saved tickets.</h1>
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
               Tickets bought while signed in stay attached to your account so you can open them again whenever you return.
             </p>
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-black/5 bg-slate-50 px-5 py-4 text-sm text-slate-600">
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-line bg-surface-muted px-5 py-4 text-sm text-muted-foreground">
               <div>
-                Signed in as <span className="font-semibold text-slate-900">{customer?.email}</span>
+                Signed in as <span className="font-semibold text-foreground">{customer?.email}</span>
               </div>
               <button
                 type="button"
                 onClick={signOut}
-                className="rounded-full bg-white px-4 py-2 font-semibold text-slate-700"
+                className="rounded-full bg-surface px-4 py-2 font-semibold text-muted-foreground"
               >
                 Sign out
               </button>
@@ -110,34 +110,34 @@ export default function TicketLookupPage() {
                   <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
                     <div>
                       <div className="mb-3 flex flex-wrap items-center gap-3">
-                        <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
+                        <div className="text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">
                           Order reference
                         </div>
-                        <div className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
+                        <div className="rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                           {(order.tickets ?? []).filter((ticket) => ticket.status === "checked-in").length}/
                           {(order.tickets ?? []).length} checked in
                         </div>
-                        <div className="rounded-full bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
+                        <div className="rounded-full bg-surface px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                           Payment {order.paymentStatus}
                         </div>
                       </div>
-                      <h2 className="text-4xl font-bold text-slate-900">{order.reference}</h2>
-                      <p className="mt-3 text-sm text-slate-500">
+                      <h2 className="text-4xl font-bold text-foreground">{order.reference}</h2>
+                      <p className="mt-3 text-sm text-muted-foreground">
                         {order.event.title} • {formatEventDate(order.event.date, order.event.time)}
                       </p>
-                      <p className="text-sm text-slate-500">
+                      <p className="text-sm text-muted-foreground">
                         {order.event.venue}, {order.event.city}
                       </p>
 
                       <div className="mt-6 grid gap-5 md:grid-cols-2">
                         {order.tickets.map((ticketItem) => (
-                          <div key={ticketItem.code} className="rounded-[28px] border border-black/5 bg-slate-50 p-5">
+                          <div key={ticketItem.code} className="rounded-[28px] border border-line bg-surface-muted p-5">
                             <div className="mb-4 flex items-center justify-between">
                               <div>
                                 <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
                                   {ticketItem.ticketName}
                                 </div>
-                                <div className="mt-1 text-lg font-bold text-slate-900">{ticketItem.attendeeName}</div>
+                                <div className="mt-1 text-lg font-bold text-foreground">{ticketItem.attendeeName}</div>
                               </div>
                               <div
                                 className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] ${getTicketTone(ticketItem.status)}`}
@@ -145,13 +145,13 @@ export default function TicketLookupPage() {
                                 {ticketItem.status}
                               </div>
                             </div>
-                            <div className="rounded-[20px] bg-white p-4">
+                            <div className="rounded-[20px] bg-surface p-4">
                               <QRCodeSVG value={ticketItem.payload} size={200} className="mx-auto" />
                             </div>
                             <div className="mt-4 text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
                               Code
                             </div>
-                            <div className="mt-1 text-sm font-semibold text-slate-900">{ticketItem.code}</div>
+                            <div className="mt-1 text-sm font-semibold text-foreground">{ticketItem.code}</div>
                             {ticketItem.checkedInAt && (
                               <div className="mt-3 text-sm font-medium text-emerald-700">
                                 Verified on {formatDateTime(ticketItem.checkedInAt)}

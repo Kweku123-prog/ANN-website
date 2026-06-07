@@ -44,7 +44,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       
       <section className="pt-32 pb-20 bg-gradient-to-br from-[#0D9488] to-[#0F766E]">
@@ -153,7 +153,7 @@ export default function ContactPage() {
                   <button
                     type="submit"
                     disabled={submitStatus === 'submitting'}
-                    className="w-full py-4 bg-white text-[#0D9488] rounded-xl font-bold hover:bg-gray-100 hover:shadow-xl hover:scale-105 transition-all whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                    className="w-full py-4 bg-surface text-[#0D9488] rounded-xl font-bold hover:bg-surface-muted hover:shadow-xl hover:scale-105 transition-all whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                     style={{ fontFamily: 'Inter, sans-serif' }}
                   >
                     {submitStatus === 'submitting' ? 'Sending...' : 'Send Message'}
@@ -164,7 +164,7 @@ export default function ContactPage() {
 
             <div className="space-y-6">
               <div className="bg-[#0A7A6F] rounded-2xl shadow-lg p-6 border border-white/10">
-                <div className="w-12 h-12 flex items-center justify-center bg-white rounded-lg mb-4">
+                <div className="w-12 h-12 flex items-center justify-center bg-surface rounded-lg mb-4">
                   <i className="ri-mail-line text-[#0D9488] text-2xl"></i>
                 </div>
                 <h3 className="text-lg font-bold text-white mb-2" style={{ fontFamily: 'Inter, sans-serif' }}>
@@ -179,7 +179,7 @@ export default function ContactPage() {
               </div>
 
               <div className="bg-[#0A7A6F] rounded-2xl shadow-lg p-6 border border-white/10">
-                <div className="w-12 h-12 flex items-center justify-center bg-white rounded-lg mb-4">
+                <div className="w-12 h-12 flex items-center justify-center bg-surface rounded-lg mb-4">
                   <i className="ri-phone-line text-[#0D9488] text-2xl"></i>
                 </div>
                 <h3 className="text-lg font-bold text-white mb-2" style={{ fontFamily: 'Inter, sans-serif' }}>
@@ -194,7 +194,7 @@ export default function ContactPage() {
               </div>
 
               <div className="bg-[#0A7A6F] rounded-2xl shadow-lg p-6 border border-white/10">
-                <div className="w-12 h-12 flex items-center justify-center bg-white rounded-lg mb-4">
+                <div className="w-12 h-12 flex items-center justify-center bg-surface rounded-lg mb-4">
                   <i className="ri-map-pin-line text-[#0D9488] text-2xl"></i>
                 </div>
                 <h3 className="text-lg font-bold text-white mb-2" style={{ fontFamily: 'Inter, sans-serif' }}>

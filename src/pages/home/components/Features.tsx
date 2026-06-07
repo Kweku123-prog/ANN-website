@@ -33,7 +33,7 @@ export default function Features() {
         {/* Feature Grid */}
         <div className="grid grid-cols-3 gap-10">
           {features.map((feature, index) => (
-            <div key={index} className="bg-[#EEEBE8] rounded-2xl p-10">
+            <div key={index} className="bg-[#EEEBE8] dark:bg-[#1d232d] rounded-2xl p-10">
               <div className="w-12 h-12 flex items-center justify-center mb-6">
                 <i className={`${feature.icon} text-5xl`} style={{ color: '#000000', lineHeight: 1 }}></i>
               </div>

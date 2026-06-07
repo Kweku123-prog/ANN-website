@@ -1,6 +1,6 @@
 export default function Testimonial() {
   return (
-    <section className="py-32 bg-white relative">
+    <section className="py-32 bg-surface relative">
       {/* Decorative Element */}
       <div className="absolute top-12 left-12 w-32 h-32 opacity-10">
         <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -44,7 +44,7 @@ export default function Testimonial() {
                 </p>
               </div>
               <div>
-                <a href="#contact" className="inline-block px-8 py-3 bg-[#FFB8B8] text-gray-900 rounded-full text-sm font-semibold hover:bg-[#ff9999] transition-all whitespace-nowrap cursor-pointer" style={{ fontFamily: 'Inter, sans-serif' }}>
+                <a href="#contact" className="inline-block px-8 py-3 bg-[#FFB8B8] text-[#0b1220] rounded-full text-sm font-semibold hover:bg-[#ff9999] transition-all whitespace-nowrap cursor-pointer" style={{ fontFamily: 'Inter, sans-serif' }}>
                   Share Your Story
                 </a>
               </div>

@@ -128,18 +128,18 @@ export default function IssueTicketsDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-stretch bg-[rgba(11,18,32,0.5)] p-3 backdrop-blur-sm sm:p-6">
-      <div className="mx-auto flex h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-start justify-between border-b border-[rgba(11,18,32,0.06)] px-6 py-5">
+    <div className="fixed inset-0 z-50 flex items-stretch bg-black/60 p-3 backdrop-blur-md dark:bg-black/75 sm:p-6">
+      <div className="mx-auto flex h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl">
+        <div className="flex items-start justify-between border-b border-line px-6 py-5">
           <div>
             <span className="ego-badge ego-badge-brand">In-person sale</span>
-            <h2 className="mt-2 text-xl font-bold tracking-tight text-[#0b1220]">Issue tickets</h2>
-            <p className="text-sm text-[#6b7280]">{event.title}</p>
+            <h2 className="mt-2 text-xl font-bold tracking-tight text-foreground">Issue tickets</h2>
+            <p className="text-sm text-muted-foreground">{event.title}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#0b1220]"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-surface-muted hover:text-foreground"
             aria-label="Close"
           >
             <X size={18} />
@@ -158,11 +158,11 @@ export default function IssueTicketsDialog({
                 return (
                   <div
                     key={tier.id}
-                    className="flex items-center gap-3 rounded-xl border border-[rgba(11,18,32,0.08)] bg-white p-3"
+                    className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="text-sm font-semibold text-[#0b1220]">{tier.name}</div>
-                      <div className="text-xs text-[#6b7280]">
+                      <div className="text-sm font-semibold text-foreground">{tier.name}</div>
+                      <div className="text-xs text-muted-foreground">
                         {formatCurrency(tier.price)} · {remaining} left
                       </div>
                     </div>
@@ -171,7 +171,7 @@ export default function IssueTicketsDialog({
                         type="button"
                         onClick={() => setQuantity(tier.id, quantity - 1)}
                         disabled={quantity <= 0}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(11,18,32,0.1)] text-[#0b1220] transition hover:bg-[#f3f4f6] disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-foreground transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
                         aria-label="Decrease"
                       >
                         <Minus size={14} />
@@ -184,19 +184,19 @@ export default function IssueTicketsDialog({
                         onChange={(inputEvent) =>
                           setQuantity(tier.id, Number(inputEvent.target.value) || 0)
                         }
-                        className="h-8 w-14 rounded-lg border border-[rgba(11,18,32,0.1)] bg-white text-center text-sm font-semibold text-[#0b1220] outline-none focus:border-[var(--pp-gold)]"
+                        className="h-8 w-14 rounded-lg border border-line bg-surface text-center text-sm font-semibold text-foreground outline-none focus:border-[var(--pp-gold)]"
                       />
                       <button
                         type="button"
                         onClick={() => setQuantity(tier.id, quantity + 1)}
                         disabled={quantity >= remaining}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(11,18,32,0.1)] text-[#0b1220] transition hover:bg-[#f3f4f6] disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-foreground transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40"
                         aria-label="Increase"
                       >
                         <Plus size={14} />
                       </button>
                     </div>
-                    <div className="w-20 text-right text-sm font-bold text-[#0b1220]">
+                    <div className="w-20 text-right text-sm font-bold text-foreground">
                       {formatCurrency(lineTotal)}
                     </div>
                   </div>
@@ -209,7 +209,7 @@ export default function IssueTicketsDialog({
             <h3 className="ego-eyebrow">Customer (optional)</h3>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <label className="block sm:col-span-2">
-                <span className="mb-1 block text-xs font-semibold text-[#6b7280]">Name</span>
+                <span className="mb-1 block text-xs font-semibold text-muted-foreground">Name</span>
                 <input
                   type="text"
                   value={customer.name}
@@ -221,7 +221,7 @@ export default function IssueTicketsDialog({
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-[#6b7280]">Email</span>
+                <span className="mb-1 block text-xs font-semibold text-muted-foreground">Email</span>
                 <input
                   type="email"
                   value={customer.email}
@@ -232,7 +232,7 @@ export default function IssueTicketsDialog({
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-[#6b7280]">Phone</span>
+                <span className="mb-1 block text-xs font-semibold text-muted-foreground">Phone</span>
                 <input
                   type="tel"
                   value={customer.phone}
@@ -255,8 +255,8 @@ export default function IssueTicketsDialog({
                   onClick={() => setPaymentMethod(method.value)}
                   className={`rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${
                     paymentMethod === method.value
-                      ? "border-[var(--pp-gold)] bg-[#fff1ea] text-[#c2410c]"
-                      : "border-[rgba(11,18,32,0.1)] bg-white text-[#5b6478] hover:bg-[#f3f4f6]"
+                      ? "border-[var(--pp-gold)] bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]"
+                      : "border-line bg-surface text-muted-foreground hover:bg-surface-muted"
                   }`}
                 >
                   {method.label}
@@ -264,7 +264,7 @@ export default function IssueTicketsDialog({
               ))}
             </div>
             <label className="mt-3 block">
-              <span className="mb-1 block text-xs font-semibold text-[#6b7280]">Notes (optional)</span>
+              <span className="mb-1 block text-xs font-semibold text-muted-foreground">Notes (optional)</span>
               <input
                 type="text"
                 value={notes}
@@ -276,12 +276,12 @@ export default function IssueTicketsDialog({
           </section>
         </div>
 
-        <div className="border-t border-[rgba(11,18,32,0.06)] bg-[#fafafa] px-6 py-4">
+        <div className="border-t border-line bg-surface-muted px-6 py-4">
           <div className="mb-3 flex items-center justify-between text-sm">
-            <span className="text-[#6b7280]">
+            <span className="text-muted-foreground">
               {totalQuantity} ticket{totalQuantity === 1 ? "" : "s"}
             </span>
-            <span className="text-lg font-bold text-[#0b1220]">{formatCurrency(totals.total)}</span>
+            <span className="text-lg font-bold text-foreground">{formatCurrency(totals.total)}</span>
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={onClose} className="ego-btn-secondary flex-1">

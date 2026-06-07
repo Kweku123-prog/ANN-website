@@ -10,7 +10,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-white px-5 pb-5">
+    <footer className="bg-surface px-5 pb-5">
       <div className="bg-[#0D0D12] rounded-3xl px-16 py-16 relative overflow-hidden">
         {/* Background Decoration */}
         <div className="absolute bottom-0 left-0 right-0 text-[120px] font-bold opacity-5 text-[#1A1A1F] text-center" style={{ fontFamily: 'Inter, sans-serif', letterSpacing: '0.1em' }}>
@@ -103,9 +103,9 @@ export default function Footer() {
               />
               <button
                 type="submit"
-                className="absolute right-1 top-1/2 transform -translate-y-1/2 w-10 h-10 bg-white rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors cursor-pointer"
+                className="absolute right-1 top-1/2 transform -translate-y-1/2 w-10 h-10 bg-surface rounded-full flex items-center justify-center hover:bg-surface-muted transition-colors cursor-pointer"
               >
-                <i className="ri-arrow-right-line text-lg text-gray-900 w-4 h-4 flex items-center justify-center"></i>
+                <i className="ri-arrow-right-line text-lg text-foreground w-4 h-4 flex items-center justify-center"></i>
               </button>
             </form>
           </div>

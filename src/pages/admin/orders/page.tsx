@@ -113,7 +113,7 @@ export default function AdminOrdersPage() {
         ].map((metric) => (
           <div key={metric.label} className="ego-surface p-5">
             <div className="ego-eyebrow">{metric.label}</div>
-            <div className="mt-2 text-2xl font-bold tracking-tight text-[#0b1220]">{metric.value}</div>
+            <div className="mt-2 text-2xl font-bold tracking-tight text-foreground">{metric.value}</div>
           </div>
         ))}
       </div>
@@ -124,11 +124,11 @@ export default function AdminOrdersPage() {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search reference, customer, or event"
+            placeholder="Search reference, customer, or screening"
             className="ego-input pl-9"
           />
         </div>
-        <div className="flex flex-wrap gap-1 rounded-xl bg-[#f3f4f6] p-1">
+        <div className="flex flex-wrap gap-1 rounded-xl bg-surface-muted p-1">
           {(["all", "valid", "checked-in"] as const).map((value) => (
             <button
               key={value}
@@ -136,8 +136,8 @@ export default function AdminOrdersPage() {
               onClick={() => setFilter(value)}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition ${
                 filter === value
-                  ? "bg-white text-[#0b1220] shadow-sm"
-                  : "text-[#5b6478] hover:text-[#0b1220]"
+                  ? "bg-surface text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {value === "all" ? "All" : value.replace("-", " ")}
@@ -153,9 +153,9 @@ export default function AdminOrdersPage() {
       )}
 
       <div className="ego-surface overflow-hidden">
-        <div className="hidden grid-cols-[1.4fr_1.1fr_0.7fr_1fr_0.7fr] gap-4 border-b border-[rgba(11,18,32,0.06)] bg-[#fafafa] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6b7280] lg:grid">
+        <div className="hidden grid-cols-[1.4fr_1.1fr_0.7fr_1fr_0.7fr] gap-4 border-b border-line bg-surface-muted px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground lg:grid">
           <div>Customer</div>
-          <div>Event</div>
+          <div>Screening</div>
           <div>Total</div>
           <div>Tickets</div>
           <div>Created</div>
@@ -163,11 +163,11 @@ export default function AdminOrdersPage() {
 
         {filteredOrders.length === 0 ? (
           <div className="px-6 py-16 text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#f3f4f6] text-[#6b7280]">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-surface-muted text-muted-foreground">
               <Receipt size={20} />
             </div>
-            <h3 className="text-lg font-bold text-[#0b1220]">No orders found</h3>
-            <p className="mx-auto mt-1 max-w-sm text-sm text-[#6b7280]">
+            <h3 className="text-lg font-bold text-foreground">No orders found</h3>
+            <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
               Try clearing your filters or search term.
             </p>
           </div>
@@ -184,17 +184,17 @@ export default function AdminOrdersPage() {
               return (
                 <div
                   key={order.reference}
-                  className="grid gap-4 px-6 py-4 transition hover:bg-[#fafafa] lg:grid-cols-[1.4fr_1.1fr_0.7fr_1fr_0.7fr] lg:items-center"
+                  className="grid gap-4 px-6 py-4 transition hover:bg-surface-muted lg:grid-cols-[1.4fr_1.1fr_0.7fr_1fr_0.7fr] lg:items-center"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fff1ea] text-xs font-bold text-[#c2410c]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-xs font-bold text-[#c2410c]">
                       {initials(order.customer?.name)}
                     </div>
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-[#0b1220]">
+                      <div className="truncate text-sm font-semibold text-foreground">
                         {order.customer?.name || "Legacy customer"}
                       </div>
-                      <div className="truncate text-xs text-[#6b7280]">{order.customer?.email || "—"}</div>
+                      <div className="truncate text-xs text-muted-foreground">{order.customer?.email || "—"}</div>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         <span className="ego-badge ego-badge-brand">{order.reference}</span>
                         <span className={badgeFor(order.paymentStatus)}>{order.paymentStatus}</span>
@@ -203,18 +203,18 @@ export default function AdminOrdersPage() {
                   </div>
 
                   <div>
-                    <div className="text-sm font-semibold text-[#0b1220]">
+                    <div className="text-sm font-semibold text-foreground">
                       {order.event?.title || "Legacy order"}
                     </div>
-                    <div className="text-xs text-[#6b7280]">{order.event?.city || "Unknown city"}</div>
+                    <div className="text-xs text-muted-foreground">{order.event?.city || "Unknown city"}</div>
                   </div>
 
-                  <div className="text-sm font-bold text-[#0b1220]">{formatCurrency(order.total)}</div>
+                  <div className="text-sm font-bold text-foreground">{formatCurrency(order.total)}</div>
 
                   <div>
-                    <div className="text-sm text-[#0b1220]">
+                    <div className="text-sm text-foreground">
                       <span className="font-semibold">{tickets.length}</span>{" "}
-                      <span className="text-[#6b7280]">total</span>
+                      <span className="text-muted-foreground">total</span>
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
                       <span className="ego-badge ego-badge-success">{checkedIn} in</span>
@@ -227,7 +227,7 @@ export default function AdminOrdersPage() {
                     )}
                   </div>
 
-                  <div className="text-sm text-[#6b7280]">{formatCompactDate(order.createdAt)}</div>
+                  <div className="text-sm text-muted-foreground">{formatCompactDate(order.createdAt)}</div>
                 </div>
               );
             })}

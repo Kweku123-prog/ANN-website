@@ -27,9 +27,9 @@ export default class AppErrorBoundary extends React.Component<PropsWithChildren,
       return (
         <div className="flex min-h-screen items-center justify-center px-4">
           <div className="surface-card max-w-2xl px-8 py-14 text-center">
-            <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Application error</div>
-            <h1 className="mt-3 text-4xl font-bold text-slate-900">The dashboard hit a runtime error.</h1>
-            <p className="mt-4 text-sm leading-7 text-slate-500">{this.state.message}</p>
+            <div className="text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">Application error</div>
+            <h1 className="mt-3 text-4xl font-bold text-foreground">The dashboard hit a runtime error.</h1>
+            <p className="mt-4 text-sm leading-7 text-muted-foreground">{this.state.message}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}

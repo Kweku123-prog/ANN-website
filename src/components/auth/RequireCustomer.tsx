@@ -9,7 +9,7 @@ export default function RequireCustomer({ children }: PropsWithChildren) {
 
   if (isBootstrapping) {
     return (
-      <div className="min-h-screen bg-white pt-36">
+      <div className="min-h-screen bg-surface pt-36">
         <div className="section-frame">
           <LoadingState label="Checking your session..." />
         </div>

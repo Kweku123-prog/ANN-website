@@ -77,7 +77,7 @@ export default function AdminScannerPage() {
       })
       .catch((requestError) => {
         if (!active) return;
-        setEventsError(requestError instanceof Error ? requestError.message : "Could not load events");
+        setEventsError(requestError instanceof Error ? requestError.message : "Could not load screenings");
       })
       .finally(() => {
         if (active) setEventsLoading(false);
@@ -128,7 +128,7 @@ export default function AdminScannerPage() {
       // Drop concurrent calls while the previous request is still open.
       if (inFlightRef.current) return;
 
-      // Drop the same code for the same event if it was just scanned.
+      // Drop the same code for the same screening if it was just scanned.
       const now = Date.now();
       const last = lastScanRef.current;
       if (
@@ -176,8 +176,8 @@ export default function AdminScannerPage() {
     return (
       <div className="ego-surface px-6 py-12 text-center">
         <ShieldAlert size={34} className="mx-auto text-[#b91c1c]" />
-        <h2 className="mt-3 text-lg font-bold text-[#0b1220]">Scanner access unavailable</h2>
-        <p className="mx-auto mt-2 max-w-md text-sm text-[#6b7280]">
+        <h2 className="mt-3 text-lg font-bold text-foreground">Scanner access unavailable</h2>
+        <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
           Ticket check-in is only available to exhibitors and super admins.
         </p>
       </div>
@@ -189,35 +189,35 @@ export default function AdminScannerPage() {
       <div className="space-y-6">
         <div className="ego-surface p-5">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fff1ea] text-[#c2410c]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]">
               <LockKeyhole size={18} />
             </div>
             <div>
-              <div className="ego-eyebrow">Scanner event</div>
-              <h2 className="mt-1 text-xl font-bold text-[#0b1220]">Select the event to scan</h2>
-              <p className="mt-1 max-w-2xl text-sm text-[#6b7280]">
-                The camera and manual lookup stay locked to the selected event until you change it.
+              <div className="ego-eyebrow">Scanner screening</div>
+              <h2 className="mt-1 text-xl font-bold text-foreground">Select the screening to scan</h2>
+              <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+                The camera and manual lookup stay locked to the selected screening until you change it.
               </p>
             </div>
           </div>
         </div>
 
         <div className="ego-surface overflow-hidden">
-          <div className="border-b border-[rgba(11,18,32,0.06)] px-5 py-4">
+          <div className="border-b border-line px-5 py-4">
             <input
               value={eventQuery}
               onChange={(event) => setEventQuery(event.target.value)}
-              placeholder="Search event by title, venue or city"
+              placeholder="Search screening by title, venue or city"
               className="ego-input"
             />
           </div>
 
           {eventsLoading ? (
-            <div className="px-5 py-10 text-center text-sm font-semibold text-[#6b7280]">Loading events...</div>
+            <div className="px-5 py-10 text-center text-sm font-semibold text-muted-foreground">Loading screenings...</div>
           ) : eventsError ? (
             <div className="px-5 py-10 text-center text-sm font-semibold text-[#b91c1c]">{eventsError}</div>
           ) : filteredEvents.length === 0 ? (
-            <div className="px-5 py-10 text-center text-sm font-semibold text-[#6b7280]">No events found.</div>
+            <div className="px-5 py-10 text-center text-sm font-semibold text-muted-foreground">No screenings found.</div>
           ) : (
             <div className="ego-divide">
               {filteredEvents.map((event) => (
@@ -225,7 +225,7 @@ export default function AdminScannerPage() {
                   key={event.id}
                   type="button"
                   onClick={() => openEventScanner(event)}
-                  className="flex w-full items-center gap-4 px-5 py-4 text-left transition hover:bg-[#f8fafc] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pp-gold)]"
+                  className="flex w-full items-center gap-4 px-5 py-4 text-left transition hover:bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pp-gold)]"
                 >
                   <img
                     src={event.image}
@@ -233,8 +233,8 @@ export default function AdminScannerPage() {
                     className="h-16 w-20 rounded-lg object-cover"
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-bold text-[#0b1220]">{event.title}</div>
-                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#6b7280]">
+                    <div className="truncate text-sm font-bold text-foreground">{event.title}</div>
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
                         <CalendarDays size={12} /> {formatEventDate(event.date)}
                       </span>
@@ -257,13 +257,13 @@ export default function AdminScannerPage() {
     <div className="space-y-6">
       <div className="ego-surface flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ecfdf5] text-[#047857]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ecfdf5] dark:bg-[rgba(16,185,129,0.14)] text-[#047857]">
             <LockKeyhole size={18} />
           </div>
           <div>
             <div className="ego-eyebrow">Scanner locked to</div>
-            <h2 className="mt-1 text-xl font-bold text-[#0b1220]">{selectedEvent.title}</h2>
-            <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-[#6b7280]">
+            <h2 className="mt-1 text-xl font-bold text-foreground">{selectedEvent.title}</h2>
+            <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1">
                 <CalendarDays size={13} /> {formatEventDate(selectedEvent.date)}
               </span>
@@ -274,7 +274,7 @@ export default function AdminScannerPage() {
           </div>
         </div>
         <button type="button" onClick={closeEventScanner} className="ego-btn-secondary">
-          Change event
+          Change screening
         </button>
       </div>
 
@@ -283,12 +283,12 @@ export default function AdminScannerPage() {
 
         <div className="space-y-6">
           <div className="ego-surface overflow-hidden">
-            <div className="border-b border-[rgba(11,18,32,0.06)] px-5 py-4">
+            <div className="border-b border-line px-5 py-4">
               <div className="flex items-center gap-2">
-                <Keyboard size={15} className="text-[#6b7280]" />
+                <Keyboard size={15} className="text-muted-foreground" />
                 <div className="ego-eyebrow">Manual lookup</div>
               </div>
-              <h3 className="mt-1 text-lg font-bold text-[#0b1220]">Enter a ticket code</h3>
+              <h3 className="mt-1 text-lg font-bold text-foreground">Enter a ticket code</h3>
             </div>
             <div className="space-y-3 p-5">
               <input
@@ -312,7 +312,7 @@ export default function AdminScannerPage() {
           </div>
 
           <div className="ego-surface overflow-hidden">
-            <div className="border-b border-[rgba(11,18,32,0.06)] px-5 py-4">
+            <div className="border-b border-line px-5 py-4">
               <div className="ego-eyebrow">Last result</div>
             </div>
             {result ? (
@@ -320,8 +320,8 @@ export default function AdminScannerPage() {
                 <div
                   className={`flex items-center gap-3 rounded-xl px-4 py-3 ${
                     result.type === "success"
-                      ? "bg-[#ecfdf5] text-[#047857]"
-                      : "bg-[#fef2f2] text-[#b91c1c]"
+                      ? "bg-[#ecfdf5] dark:bg-[rgba(16,185,129,0.14)] text-[#047857]"
+                      : "bg-[#fef2f2] dark:bg-[rgba(239,68,68,0.14)] text-[#b91c1c]"
                   }`}
                 >
                   {result.type === "success" ? (
@@ -335,28 +335,28 @@ export default function AdminScannerPage() {
                 {result.type === "success" && (
                   <dl className="mt-4 grid gap-2 text-sm">
                     {result.eventTitle && (
-                      <div className="flex justify-between gap-3 border-b border-[rgba(11,18,32,0.05)] pb-2">
-                        <dt className="text-[#6b7280]">Event</dt>
-                        <dd className="text-right font-semibold text-[#0b1220]">{result.eventTitle}</dd>
+                      <div className="flex justify-between gap-3 border-b border-line pb-2">
+                        <dt className="text-muted-foreground">Screening</dt>
+                        <dd className="text-right font-semibold text-foreground">{result.eventTitle}</dd>
                       </div>
                     )}
                     {result.attendeeName && (
-                      <div className="flex justify-between gap-3 border-b border-[rgba(11,18,32,0.05)] pb-2">
-                        <dt className="text-[#6b7280]">Attendee</dt>
-                        <dd className="text-right font-semibold text-[#0b1220]">{result.attendeeName}</dd>
+                      <div className="flex justify-between gap-3 border-b border-line pb-2">
+                        <dt className="text-muted-foreground">Attendee</dt>
+                        <dd className="text-right font-semibold text-foreground">{result.attendeeName}</dd>
                       </div>
                     )}
                     {result.orderReference && (
-                      <div className="flex justify-between gap-3 border-b border-[rgba(11,18,32,0.05)] pb-2">
-                        <dt className="text-[#6b7280]">Order</dt>
-                        <dd className="text-right font-mono text-xs font-semibold text-[#0b1220]">
+                      <div className="flex justify-between gap-3 border-b border-line pb-2">
+                        <dt className="text-muted-foreground">Order</dt>
+                        <dd className="text-right font-mono text-xs font-semibold text-foreground">
                           {result.orderReference}
                         </dd>
                       </div>
                     )}
                     {result.status && (
-                      <div className="flex justify-between gap-3 border-b border-[rgba(11,18,32,0.05)] pb-2">
-                        <dt className="text-[#6b7280]">Status</dt>
+                      <div className="flex justify-between gap-3 border-b border-line pb-2">
+                        <dt className="text-muted-foreground">Status</dt>
                         <dd className="text-right">
                           <span className="ego-badge ego-badge-success uppercase">{result.status}</span>
                         </dd>
@@ -364,8 +364,8 @@ export default function AdminScannerPage() {
                     )}
                     {result.checkedInAt && (
                       <div className="flex justify-between gap-3">
-                        <dt className="text-[#6b7280]">Verified</dt>
-                        <dd className="text-right text-[#0b1220]">
+                        <dt className="text-muted-foreground">Verified</dt>
+                        <dd className="text-right text-foreground">
                           {new Date(result.checkedInAt).toLocaleString()}
                         </dd>
                       </div>
@@ -375,17 +375,17 @@ export default function AdminScannerPage() {
               </div>
             ) : (
               <div className="px-5 py-8 text-center">
-                <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#f3f4f6] text-[#6b7280]">
+                <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-surface-muted text-muted-foreground">
                   <TicketIcon size={18} />
                 </div>
-                <p className="text-sm text-[#6b7280]">Scan a ticket to see validation feedback here.</p>
+                <p className="text-sm text-muted-foreground">Scan a ticket to see validation feedback here.</p>
               </div>
             )}
           </div>
 
           {history.length > 1 && (
             <div className="ego-surface overflow-hidden">
-              <div className="border-b border-[rgba(11,18,32,0.06)] px-5 py-4">
+              <div className="border-b border-line px-5 py-4">
                 <div className="ego-eyebrow">Recent scans</div>
               </div>
               <div className="ego-divide">
@@ -393,15 +393,15 @@ export default function AdminScannerPage() {
                   <div key={index} className="flex items-center gap-3 px-5 py-3 text-sm">
                     <span
                       className={`flex h-7 w-7 items-center justify-center rounded-full ${
-                        item.type === "success" ? "bg-[#ecfdf5] text-[#047857]" : "bg-[#fef2f2] text-[#b91c1c]"
+                        item.type === "success" ? "bg-[#ecfdf5] dark:bg-[rgba(16,185,129,0.14)] text-[#047857]" : "bg-[#fef2f2] dark:bg-[rgba(239,68,68,0.14)] text-[#b91c1c]"
                       }`}
                     >
                       {item.type === "success" ? <CheckCircle2 size={14} /> : <ShieldAlert size={14} />}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-semibold text-[#0b1220]">{item.attendeeName ?? item.message}</div>
+                      <div className="truncate font-semibold text-foreground">{item.attendeeName ?? item.message}</div>
                       {item.eventTitle && (
-                        <div className="truncate text-xs text-[#6b7280]">{item.eventTitle}</div>
+                        <div className="truncate text-xs text-muted-foreground">{item.eventTitle}</div>
                       )}
                     </div>
                     {item.orderReference && (

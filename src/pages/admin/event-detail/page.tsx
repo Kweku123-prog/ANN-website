@@ -105,7 +105,7 @@ export default function AdminEventDetailPage() {
       setData(response);
       setError(null);
     } catch (requestError) {
-      const message = requestError instanceof Error ? requestError.message : "Could not load event";
+      const message = requestError instanceof Error ? requestError.message : "Could not load screening";
       setError(message);
       showToast(message, "error");
     }
@@ -119,20 +119,20 @@ export default function AdminEventDetailPage() {
   }, [id, load, token]);
 
   if (!data && !error) {
-    return <LoadingState label="Loading event dashboard..." />;
+    return <LoadingState label="Loading screening dashboard..." />;
   }
 
   if (error || !data) {
     return (
       <div className="space-y-4">
         <Link
-          to="/admin/events"
-          className="inline-flex items-center gap-1 text-sm font-semibold text-[#6b7280] hover:text-[#0b1220]"
+          to="/admin/screenings"
+          className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft size={14} /> Back to events
+          <ArrowLeft size={14} /> Back to screenings
         </Link>
         <div className="ego-surface px-6 py-12 text-center text-sm font-semibold text-red-600">
-          {error ?? "Event not found"}
+          {error ?? "Screening not found"}
         </div>
       </div>
     );
@@ -163,31 +163,31 @@ export default function AdminEventDetailPage() {
       label: "Gross revenue",
       value: formatCurrency(stats.grossRevenue),
       icon: Wallet,
-      tint: "bg-[#fff1ea] text-[#c2410c]",
+      tint: "bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]",
     },
     {
       label: "Tickets sold",
       value: String(stats.totalSold),
       icon: TicketCheck,
-      tint: "bg-[#eff6ff] text-[#1d4ed8]",
+      tint: "bg-[#eff6ff] dark:bg-[rgba(59,130,246,0.14)] text-[#1d4ed8]",
     },
     {
       label: "Tickets left",
       value: String(stats.available),
       icon: Users,
-      tint: "bg-[#f5f3ff] text-[#6d28d9]",
+      tint: "bg-[#f5f3ff] dark:bg-[rgba(139,92,246,0.14)] text-[#6d28d9]",
     },
     {
       label: "Checked in",
       value: String(stats.checkedIn),
       icon: CheckCircle2,
-      tint: "bg-[#ecfdf5] text-[#047857]",
+      tint: "bg-[#ecfdf5] dark:bg-[rgba(16,185,129,0.14)] text-[#047857]",
     },
     {
       label: "Sell-through",
       value: `${stats.sellThrough}%`,
       icon: TrendingUp,
-      tint: "bg-[#fffbeb] text-[#b45309]",
+      tint: "bg-[#fffbeb] dark:bg-[rgba(245,158,11,0.14)] text-[#b45309]",
     },
   ];
 
@@ -195,10 +195,10 @@ export default function AdminEventDetailPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
         <Link
-          to="/admin/events"
-          className="inline-flex items-center gap-1 text-sm font-semibold text-[#6b7280] hover:text-[#0b1220]"
+          to="/admin/screenings"
+          className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft size={14} /> Back to events
+          <ArrowLeft size={14} /> Back to screenings
         </Link>
         <button type="button" onClick={() => setIsIssueOpen(true)} className="ego-btn-primary">
           <Printer size={15} /> Issue tickets
@@ -219,10 +219,10 @@ export default function AdminEventDetailPage() {
               <span className="ego-badge ego-badge-brand">{event.category}</span>
               <span className={eventBadgeFor(event.status)}>{event.status}</span>
             </div>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#0b1220] sm:text-3xl">
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               {event.title}
             </h1>
-            <div className="mt-3 flex flex-wrap gap-4 text-sm text-[#5b6478]">
+            <div className="mt-3 flex flex-wrap gap-4 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <CalendarDays size={14} /> {formatEventDate(event.date, event.time)}
               </span>
@@ -236,13 +236,13 @@ export default function AdminEventDetailPage() {
               )}
             </div>
             <div className="mt-5">
-              <div className="flex items-center justify-between text-xs text-[#6b7280]">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>Capacity utilization</span>
-                <span className="font-semibold text-[#0b1220]">
+                <span className="font-semibold text-foreground">
                   {stats.totalSold} / {stats.capacity}
                 </span>
               </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#f3f4f6]">
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-muted">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-[var(--pp-gold)] to-[#ffb084]"
                   style={{ width: `${Math.min(stats.sellThrough, 100)}%` }}
@@ -261,8 +261,8 @@ export default function AdminEventDetailPage() {
               <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${kpi.tint}`}>
                 <Icon size={18} />
               </div>
-              <div className="mt-5 text-2xl font-bold tracking-tight text-[#0b1220]">{kpi.value}</div>
-              <div className="mt-1 text-sm text-[#6b7280]">{kpi.label}</div>
+              <div className="mt-5 text-2xl font-bold tracking-tight text-foreground">{kpi.value}</div>
+              <div className="mt-1 text-sm text-muted-foreground">{kpi.label}</div>
             </div>
           );
         })}
@@ -382,13 +382,13 @@ export default function AdminEventDetailPage() {
 
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <div className="ego-surface overflow-hidden">
-          <div className="border-b border-[rgba(11,18,32,0.06)] px-6 py-5">
-            <h2 className="text-lg font-bold text-[#0b1220]">Tier breakdown</h2>
-            <p className="text-sm text-[#6b7280]">Sales and revenue per ticket tier</p>
+          <div className="border-b border-line px-6 py-5">
+            <h2 className="text-lg font-bold text-foreground">Tier breakdown</h2>
+            <p className="text-sm text-muted-foreground">Sales and revenue per ticket tier</p>
           </div>
           <div className="ego-divide">
             {tierStats.length === 0 ? (
-              <div className="px-6 py-10 text-center text-sm text-[#6b7280]">
+              <div className="px-6 py-10 text-center text-sm text-muted-foreground">
                 No ticket tiers configured.
               </div>
             ) : (
@@ -399,21 +399,21 @@ export default function AdminEventDetailPage() {
                   <div key={tier.id || tier.name} className="px-6 py-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <div className="text-sm font-semibold text-[#0b1220]">{tier.name}</div>
-                        <div className="mt-0.5 text-xs text-[#6b7280]">
+                        <div className="text-sm font-semibold text-foreground">{tier.name}</div>
+                        <div className="mt-0.5 text-xs text-muted-foreground">
                           {formatCurrency(tier.price)} each · {tier.quantity} allocated
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="text-sm font-bold text-[#0b1220]">
+                        <div className="text-sm font-bold text-foreground">
                           {formatCurrency(tier.revenue)}
                         </div>
-                        <div className="text-xs text-[#6b7280]">
+                        <div className="text-xs text-muted-foreground">
                           {tier.sold} sold · {tier.available} left
                         </div>
                       </div>
                     </div>
-                    <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#f3f4f6]">
+                    <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-muted">
                       <div
                         className="h-full rounded-full bg-[var(--pp-gold)]"
                         style={{ width: `${Math.min(sellThrough, 100)}%` }}
@@ -428,9 +428,9 @@ export default function AdminEventDetailPage() {
         </div>
 
         <div className="ego-surface overflow-hidden">
-          <div className="border-b border-[rgba(11,18,32,0.06)] px-6 py-5">
-            <h2 className="text-lg font-bold text-[#0b1220]">Order pulse</h2>
-            <p className="text-sm text-[#6b7280]">Order outcomes for this event</p>
+          <div className="border-b border-line px-6 py-5">
+            <h2 className="text-lg font-bold text-foreground">Order pulse</h2>
+            <p className="text-sm text-muted-foreground">Order outcomes for this screening</p>
           </div>
           <div className="grid grid-cols-2 gap-3 p-6">
             <Stat label="Total orders" value={stats.totalOrders} />
@@ -439,13 +439,13 @@ export default function AdminEventDetailPage() {
             <Stat label="Capacity" value={stats.capacity} />
           </div>
           {peakDay.date && (
-            <div className="border-t border-[rgba(11,18,32,0.06)] px-6 py-4 text-sm text-[#5b6478]">
+            <div className="border-t border-line px-6 py-4 text-sm text-muted-foreground">
               Peak sales day{" "}
-              <span className="font-semibold text-[#0b1220]">{formatCompactDate(peakDay.date)}</span>
+              <span className="font-semibold text-foreground">{formatCompactDate(peakDay.date)}</span>
               {" · "}
-              <span className="font-semibold text-[#0b1220]">{formatCurrency(peakDay.revenue)}</span>
+              <span className="font-semibold text-foreground">{formatCurrency(peakDay.revenue)}</span>
               {" · "}
-              <span className="font-semibold text-[#0b1220]">
+              <span className="font-semibold text-foreground">
                 {peakDay.count} ticket{peakDay.count === 1 ? "" : "s"}
               </span>
             </div>
@@ -454,16 +454,16 @@ export default function AdminEventDetailPage() {
       </div>
 
       <div className="ego-surface overflow-hidden">
-        <div className="border-b border-[rgba(11,18,32,0.06)] px-6 py-5">
-          <h2 className="text-lg font-bold text-[#0b1220]">Recent orders</h2>
-          <p className="text-sm text-[#6b7280]">Latest buyer activity for this event</p>
+        <div className="border-b border-line px-6 py-5">
+          <h2 className="text-lg font-bold text-foreground">Recent orders</h2>
+          <p className="text-sm text-muted-foreground">Latest buyer activity for this screening</p>
         </div>
         {recentOrders.length === 0 ? (
           <div className="px-6 py-12 text-center">
-            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#f3f4f6] text-[#6b7280]">
+            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-surface-muted text-muted-foreground">
               <Receipt size={18} />
             </div>
-            <p className="text-sm text-[#6b7280]">No orders for this event yet.</p>
+            <p className="text-sm text-muted-foreground">No orders for this screening yet.</p>
           </div>
         ) : (
           <div className="ego-divide">
@@ -473,13 +473,13 @@ export default function AdminEventDetailPage() {
               return (
                 <div
                   key={order.reference}
-                  className="grid gap-3 px-6 py-4 transition hover:bg-[#fafafa] lg:grid-cols-[1.4fr_1fr_0.7fr_0.9fr] lg:items-center"
+                  className="grid gap-3 px-6 py-4 transition hover:bg-surface-muted lg:grid-cols-[1.4fr_1fr_0.7fr_0.9fr] lg:items-center"
                 >
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold text-[#0b1220]">
+                    <div className="truncate text-sm font-semibold text-foreground">
                       {order.customer?.name || "Legacy customer"}
                     </div>
-                    <div className="truncate text-xs text-[#6b7280]">
+                    <div className="truncate text-xs text-muted-foreground">
                       {order.customer?.email || "—"}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -487,7 +487,7 @@ export default function AdminEventDetailPage() {
                       <span className={paymentBadgeFor(order.paymentStatus)}>{order.paymentStatus}</span>
                     </div>
                   </div>
-                  <div className="text-sm text-[#5b6478]">
+                  <div className="text-sm text-muted-foreground">
                     {tickets.length} ticket{tickets.length === 1 ? "" : "s"}
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
                       <span className="ego-badge ego-badge-success">{checkedIn} in</span>
@@ -496,8 +496,8 @@ export default function AdminEventDetailPage() {
                       </span>
                     </div>
                   </div>
-                  <div className="text-sm font-bold text-[#0b1220]">{formatCurrency(order.total)}</div>
-                  <div className="text-xs text-[#6b7280]">{formatDateTime(order.createdAt)}</div>
+                  <div className="text-sm font-bold text-foreground">{formatCurrency(order.total)}</div>
+                  <div className="text-xs text-muted-foreground">{formatDateTime(order.createdAt)}</div>
                 </div>
               );
             })}
@@ -519,9 +519,9 @@ export default function AdminEventDetailPage() {
 
 function Stat({ label, value, accent }: { label: string; value: number; accent?: string }) {
   return (
-    <div className="rounded-xl border border-[rgba(11,18,32,0.06)] bg-[#fafafa] p-4">
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">{label}</div>
-      <div className={`mt-1 text-xl font-bold tracking-tight ${accent ?? "text-[#0b1220]"}`}>
+    <div className="rounded-xl border border-line bg-surface-muted p-4">
+      <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className={`mt-1 text-xl font-bold tracking-tight ${accent ?? "text-foreground"}`}>
         {value}
       </div>
     </div>
@@ -541,14 +541,14 @@ function ChartCard({
 }) {
   return (
     <div className="ego-surface overflow-hidden">
-      <div className="border-b border-[rgba(11,18,32,0.06)] px-6 py-5">
-        <h2 className="text-lg font-bold text-[#0b1220]">{title}</h2>
-        <p className="text-sm text-[#6b7280]">{subtitle}</p>
+      <div className="border-b border-line px-6 py-5">
+        <h2 className="text-lg font-bold text-foreground">{title}</h2>
+        <p className="text-sm text-muted-foreground">{subtitle}</p>
       </div>
       <div className="p-5">
         {isEmpty ? (
-          <div className="flex h-[280px] items-center justify-center rounded-xl border border-dashed border-[rgba(11,18,32,0.16)] bg-[#fafafa] px-6 text-center text-sm font-semibold text-[#6b7280]">
-            No analytics data for this event yet.
+          <div className="flex h-[280px] items-center justify-center rounded-xl border border-dashed border-line bg-surface-muted px-6 text-center text-sm font-semibold text-muted-foreground">
+            No analytics data for this screening yet.
           </div>
         ) : (
           children
@@ -571,9 +571,9 @@ function MiniPieChart({
 
   return (
     <div className="min-w-0">
-      <div className="mb-2 text-sm font-bold text-[#0b1220]">{title}</div>
+      <div className="mb-2 text-sm font-bold text-foreground">{title}</div>
       {total === 0 ? (
-        <div className="flex h-[150px] items-center justify-center rounded-xl border border-dashed border-[rgba(11,18,32,0.14)] bg-[#fafafa] text-sm font-semibold text-[#6b7280]">
+        <div className="flex h-[150px] items-center justify-center rounded-xl border border-dashed border-line bg-surface-muted text-sm font-semibold text-muted-foreground">
           No data yet
         </div>
       ) : (

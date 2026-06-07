@@ -85,11 +85,11 @@ export default function AdminPrintOrderPage() {
         }
       `}</style>
 
-      <div className="print-toolbar sticky top-0 z-10 border-b border-[rgba(11,18,32,0.08)] bg-white">
+      <div className="print-toolbar sticky top-0 z-10 border-b border-line bg-surface">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
           <Link
-            to="/admin/events"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-[#6b7280] hover:text-[#0b1220]"
+            to="/admin/screenings"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft size={14} /> Back to admin
           </Link>
@@ -111,11 +111,11 @@ export default function AdminPrintOrderPage() {
 
       <div className="print-page mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <div className="mb-6 text-center">
-          <div className="text-xs font-semibold uppercase tracking-[0.18em] text-[#6b7280]">
+          <div className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
             Order {order.reference}
           </div>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0b1220]">{order.event.title}</h1>
-          <p className="mt-1 text-sm text-[#6b7280]">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground">{order.event.title}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             {formatEventDate(order.event.date, order.event.time)} · {order.event.venue}, {order.event.city}
           </p>
         </div>
@@ -124,7 +124,7 @@ export default function AdminPrintOrderPage() {
           {order.tickets.map((ticket, index) => (
             <article
               key={ticket.code}
-              className="print-ticket overflow-hidden rounded-2xl border border-[rgba(11,18,32,0.08)] bg-white shadow-[0_8px_24px_-16px_rgba(11,18,32,0.16)]"
+              className="print-ticket overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_8px_24px_-16px_rgba(11,18,32,0.16)]"
             >
               {order.event.image && (
                 <div className="print-ticket-banner relative h-28 w-full overflow-hidden bg-[#0b1220]">
@@ -159,45 +159,45 @@ export default function AdminPrintOrderPage() {
                   </div>
 
                   <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">
+                    <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                       Attendee
                     </div>
-                    <div className="text-base font-bold text-[#0b1220]">{ticket.attendeeName}</div>
+                    <div className="text-base font-bold text-foreground">{ticket.attendeeName}</div>
                   </div>
 
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                     <div>
-                      <dt className="font-semibold uppercase tracking-wide text-[#6b7280]">Date</dt>
-                      <dd className="text-[#0b1220]">{order.event.date}</dd>
+                      <dt className="font-semibold uppercase tracking-wide text-muted-foreground">Date</dt>
+                      <dd className="text-foreground">{order.event.date}</dd>
                     </div>
                     <div>
-                      <dt className="font-semibold uppercase tracking-wide text-[#6b7280]">Time</dt>
-                      <dd className="text-[#0b1220]">{order.event.time}</dd>
+                      <dt className="font-semibold uppercase tracking-wide text-muted-foreground">Time</dt>
+                      <dd className="text-foreground">{order.event.time}</dd>
                     </div>
                     <div>
-                      <dt className="font-semibold uppercase tracking-wide text-[#6b7280]">Venue</dt>
-                      <dd className="text-[#0b1220]">{order.event.venue}</dd>
+                      <dt className="font-semibold uppercase tracking-wide text-muted-foreground">Venue</dt>
+                      <dd className="text-foreground">{order.event.venue}</dd>
                     </div>
                     <div>
-                      <dt className="font-semibold uppercase tracking-wide text-[#6b7280]">City</dt>
-                      <dd className="text-[#0b1220]">{order.event.city}</dd>
+                      <dt className="font-semibold uppercase tracking-wide text-muted-foreground">City</dt>
+                      <dd className="text-foreground">{order.event.city}</dd>
                     </div>
                   </dl>
 
-                  <div className="border-t border-dashed border-[rgba(11,18,32,0.12)] pt-3">
-                    <div className="font-mono text-xs tracking-[0.2em] text-[#0b1220]">
+                  <div className="border-t border-dashed border-line pt-3">
+                    <div className="font-mono text-xs tracking-[0.2em] text-foreground">
                       {ticket.code}
                     </div>
-                    <div className="mt-1 text-[11px] text-[#6b7280]">
+                    <div className="mt-1 text-[11px] text-muted-foreground">
                       Present this ticket at the gate. Payment: {order.paymentMethod} ·{" "}
                       {formatCurrency(order.total / Math.max(order.tickets.length, 1))}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex flex-col items-center justify-center rounded-xl border border-[rgba(11,18,32,0.06)] bg-white p-3">
+                <div className="flex flex-col items-center justify-center rounded-xl border border-line bg-surface p-3">
                   <QRCodeSVG value={ticket.payload} size={140} level="M" />
-                  <div className="mt-2 text-[10px] font-semibold uppercase tracking-wide text-[#6b7280]">
+                  <div className="mt-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                     Scan at gate
                   </div>
                 </div>
@@ -206,7 +206,7 @@ export default function AdminPrintOrderPage() {
           ))}
         </div>
 
-        <div className="mt-6 border-t border-dashed border-[rgba(11,18,32,0.15)] pt-4 text-center text-[11px] text-[#6b7280]">
+        <div className="mt-6 border-t border-dashed border-line pt-4 text-center text-[11px] text-muted-foreground">
           Issued {new Date(order.createdAt).toLocaleString()} · {order.tickets.length} ticket
           {order.tickets.length === 1 ? "" : "s"} · Total {formatCurrency(order.total)}
         </div>

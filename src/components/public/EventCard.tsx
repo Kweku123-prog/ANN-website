@@ -83,7 +83,7 @@ export default function EventCard({ event }: { event: EventItem }) {
           <button
             type="button"
             onClick={toggleMute}
-            className="absolute bottom-4 right-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/70 text-white shadow-lg backdrop-blur transition hover:bg-black focus:outline-none focus:ring-2 focus:ring-[var(--pp-gold)]"
+            className="absolute bottom-4 right-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/70 text-white shadow-lg backdrop-blur transition hover:bg-black dark:bg-[var(--pp-gold)] dark:text-[#0b1220] dark:hover:bg-[#e2a503] focus:outline-none focus:ring-2 focus:ring-[var(--pp-gold)]"
             aria-label={isMuted ? `Unmute ${event.title} trailer` : `Mute ${event.title} trailer`}
             title={isMuted ? "Unmute trailer" : "Mute trailer"}
           >
@@ -106,15 +106,15 @@ export default function EventCard({ event }: { event: EventItem }) {
             {event.city} • {event.status.replace("-", " ")}
           </div>
           <Link
-            to={`/event/${event.id}`}
-            className="block text-2xl font-bold text-slate-900 transition-colors hover:text-[var(--pp-salmon)]"
+            to={`/screening/${event.id}`}
+            className="block text-2xl font-bold text-foreground transition-colors hover:text-[var(--pp-salmon)]"
           >
             {event.title}
           </Link>
-          <p className="line-clamp-2 text-sm leading-6 text-slate-500">{event.description}</p>
+          <p className="line-clamp-2 text-sm leading-6 text-muted-foreground">{event.description}</p>
         </div>
 
-        <div className="space-y-3 text-sm text-slate-600">
+        <div className="space-y-3 text-sm text-muted-foreground">
           <div className="flex items-center gap-3">
             <CalendarDays size={16} className="text-[var(--pp-salmon)]" />
             <span>{formatEventDate(event.date, event.time)}</span>
@@ -125,12 +125,12 @@ export default function EventCard({ event }: { event: EventItem }) {
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-black/5 pt-4">
+        <div className="flex items-center justify-between border-t border-line pt-4">
           <div>
             <div className="text-xs uppercase tracking-[0.2em] text-slate-400">From</div>
-            <div className="text-2xl font-bold text-slate-900">{formatCurrency(event.stats.minPrice)}</div>
+            <div className="text-2xl font-bold text-foreground">{formatCurrency(event.stats.minPrice)}</div>
           </div>
-          <Link to={`/event/${event.id}`} className="pill-button bg-[var(--pp-charcoal)] text-white hover:bg-black">
+          <Link to={`/screening/${event.id}`} className="pill-button bg-[var(--pp-charcoal)] text-white hover:bg-black dark:bg-[var(--pp-gold)] dark:text-[#0b1220] dark:hover:bg-[#e2a503]">
             <Ticket size={16} />
             Get tickets
           </Link>

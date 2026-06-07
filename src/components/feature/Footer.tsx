@@ -12,7 +12,7 @@ export default function Footer() {
                 Ticketing + gate ops
               </div>
               <h2 className="mb-4 text-4xl font-bold text-white">
-                Launch events, move inventory fast, and control entry from one admin panel.
+                Launch screenings, move inventory fast, and control entry from one admin panel.
               </h2>
               <p className="max-w-2xl text-sm leading-7 text-slate-300">
                 Ghana Cinema Train combines public discovery, checkout, QR ticket delivery, sales reporting, and scanner-based gate
@@ -22,10 +22,10 @@ export default function Footer() {
 
             <div className="space-y-4 rounded-[24px] border border-white/10 bg-white/5 p-6">
               <Link
-                to="/events"
+                to="/screenings"
                 className="flex items-center justify-between rounded-2xl bg-[var(--pp-gold)] px-5 py-4 font-semibold text-[var(--pp-charcoal)] transition-transform hover:translate-y-[-1px]"
               >
-                Browse live events
+                Browse screenings
                 <ArrowRight size={18} />
               </Link>
             </div>
@@ -36,15 +36,15 @@ export default function Footer() {
           <div>
             <div className="mb-3 text-sm font-semibold uppercase tracking-[0.28em] text-[var(--pp-gold-soft)]">Ghana Cinema Train</div>
             <p className="max-w-sm text-sm leading-7 text-slate-400">
-              A full-stack ticketing app for promoters, venue operators, and communities that need a fast event sales
-              workflow.
+              A full-stack ticketing app for exhibitors, cinemas, and alternative venues that need a fast screening
+              sales workflow.
             </p>
           </div>
 
           <div className="space-y-3 text-sm text-slate-300">
             <div className="font-semibold text-white">Explore</div>
-            <Link to="/events" className="block hover:text-[var(--pp-gold-soft)]">
-              Events marketplace
+            <Link to="/screenings" className="block hover:text-[var(--pp-gold-soft)]">
+              Screenings marketplace
             </Link>
             <Link to="/tickets" className="block hover:text-[var(--pp-gold-soft)]">
               Ticket lookup

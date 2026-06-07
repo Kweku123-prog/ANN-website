@@ -70,7 +70,7 @@ export default function AdminLoginPage() {
             <div className="mt-10 grid gap-3 sm:grid-cols-2">
               {[
                 { icon: LineChart, label: "Live revenue", value: "Sales pulse" },
-                { icon: CalendarDays, label: "Event inventory", value: "Tier control" },
+                { icon: CalendarDays, label: "Screening inventory", value: "Tier control" },
                 { icon: Ticket, label: "Order activity", value: "Buyer tracking" },
                 { icon: QrCode, label: "Gate scanner", value: "Fast check-in" },
               ].map((item) => {
@@ -108,14 +108,14 @@ export default function AdminLoginPage() {
             }}
           >
             <span className="ego-badge ego-badge-brand">Sign in</span>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#0b1220]">Welcome back</h2>
-            <p className="mt-2 text-sm text-[#6b7280]">
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground">Welcome back</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
               Use the seeded credentials to enter your exhibitor workspace.
             </p>
 
             <div className="mt-7 space-y-4">
               <label className="block">
-                <span className="mb-1.5 block text-sm font-semibold text-[#0b1220]">Email</span>
+                <span className="mb-1.5 block text-sm font-semibold text-foreground">Email</span>
                 <input
                   type="email"
                   value={credentials.email}
@@ -128,7 +128,7 @@ export default function AdminLoginPage() {
               </label>
 
               <label className="block">
-                <span className="mb-1.5 block text-sm font-semibold text-[#0b1220]">Password</span>
+                <span className="mb-1.5 block text-sm font-semibold text-foreground">Password</span>
                 <input
                   type="password"
                   value={credentials.password}
@@ -142,7 +142,7 @@ export default function AdminLoginPage() {
             </div>
 
             {error && (
-              <div className="mt-5 flex items-start gap-2 rounded-xl border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] px-4 py-3 text-sm text-[#b91c1c]">
+              <div className="mt-5 flex items-start gap-2 rounded-xl border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] dark:bg-[rgba(239,68,68,0.14)] px-4 py-3 text-sm text-[#b91c1c]">
                 <AlertCircle size={16} className="mt-0.5 shrink-0" />
                 <span>{error}</span>
               </div>

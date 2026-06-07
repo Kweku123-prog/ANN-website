@@ -43,7 +43,7 @@ export default function AdminEventsPage() {
       const response = await adminApi.listEvents(token);
       setEvents(response.events);
     } catch (requestError) {
-      const message = requestError instanceof Error ? requestError.message : "Could not load events";
+      const message = requestError instanceof Error ? requestError.message : "Could not load screenings";
       setError(message);
       showToast(message, "error");
     } finally {
@@ -68,7 +68,7 @@ export default function AdminEventsPage() {
     });
   }, [events, query, statusFilter]);
 
-  if (isLoading) return <LoadingState label="Loading events..." />;
+  if (isLoading) return <LoadingState label="Loading screenings..." />;
 
   return (
     <div className="space-y-6">
@@ -83,7 +83,7 @@ export default function AdminEventsPage() {
               className="ego-input pl-9"
             />
           </div>
-          <div className="flex flex-wrap gap-1 rounded-xl bg-[#f3f4f6] p-1">
+          <div className="flex flex-wrap gap-1 rounded-xl bg-surface-muted p-1">
             {(["all", "published", "draft", "sold-out", "completed"] as const).map((value) => (
               <button
                 key={value}
@@ -91,8 +91,8 @@ export default function AdminEventsPage() {
                 onClick={() => setStatusFilter(value)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition ${
                   statusFilter === value
-                    ? "bg-white text-[#0b1220] shadow-sm"
-                    : "text-[#5b6478] hover:text-[#0b1220]"
+                    ? "bg-surface text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {value === "all" ? "All" : value.replace("-", " ")}
@@ -108,7 +108,7 @@ export default function AdminEventsPage() {
           }}
           className="ego-btn-primary"
         >
-          <Plus size={16} /> New event
+          <Plus size={16} /> New screening
         </button>
       </div>
 
@@ -120,12 +120,12 @@ export default function AdminEventsPage() {
 
       {filtered.length === 0 ? (
         <div className="ego-surface px-6 py-16 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#fff1ea] text-[#c2410c]">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]">
             <CalendarDays size={20} />
           </div>
-          <h3 className="text-lg font-bold text-[#0b1220]">No events match</h3>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-[#6b7280]">
-            Adjust your search or status filter, or create a new event to get started.
+          <h3 className="text-lg font-bold text-foreground">No screenings match</h3>
+          <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
+            Adjust your search or status filter, or create a new screening to get started.
           </p>
         </div>
       ) : (
@@ -138,11 +138,11 @@ export default function AdminEventsPage() {
                 key={event.id}
                 role="button"
                 tabIndex={0}
-                onClick={() => navigate(`/admin/events/${event.id}`)}
+                onClick={() => navigate(`/admin/screenings/${event.id}`)}
                 onKeyDown={(keyEvent) => {
                   if (keyEvent.key === "Enter" || keyEvent.key === " ") {
                     keyEvent.preventDefault();
-                    navigate(`/admin/events/${event.id}`);
+                    navigate(`/admin/screenings/${event.id}`);
                   }
                 }}
                 className="ego-surface group cursor-pointer overflow-hidden transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-20px_rgba(11,18,32,0.25)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pp-gold)]"
@@ -180,24 +180,24 @@ export default function AdminEventsPage() {
                   <div className="flex items-center justify-between text-sm">
                     <div>
                       <div className="ego-eyebrow">From</div>
-                      <div className="mt-1 text-lg font-bold text-[#0b1220]">
+                      <div className="mt-1 text-lg font-bold text-foreground">
                         {formatCurrency(event.stats.minPrice)}
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="ego-eyebrow">Sell-through</div>
-                      <div className="mt-1 text-lg font-bold text-[#0b1220]">{sellThrough}%</div>
+                      <div className="mt-1 text-lg font-bold text-foreground">{sellThrough}%</div>
                     </div>
                   </div>
 
                   <div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-[#f3f4f6]">
+                    <div className="h-1.5 overflow-hidden rounded-full bg-surface-muted">
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-[var(--pp-gold)] to-[#ffb084]"
                         style={{ width: `${Math.min(sellThrough, 100)}%` }}
                       />
                     </div>
-                    <div className="mt-2 flex items-center justify-between text-xs text-[#6b7280]">
+                    <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                       <span>{event.stats.totalSold} sold</span>
                       <span>{event.stats.available} available</span>
                       <span>{event.ticketTiers.length} tiers</span>
@@ -221,21 +221,21 @@ export default function AdminEventsPage() {
                       onClick={async (buttonEvent) => {
                         buttonEvent.stopPropagation();
                         if (!token) return;
-                        const confirmed = window.confirm(`Delete "${event.title}"?`);
+                        const confirmed = window.confirm(`Delete screening "${event.title}"?`);
                         if (!confirmed) return;
                         try {
                           await adminApi.deleteEvent(token, event.id);
-                          showToast(`Deleted "${event.title}"`, "success");
+                          showToast(`Deleted screening "${event.title}"`, "success");
                           await loadEvents();
                         } catch (requestError) {
                           const message =
-                            requestError instanceof Error ? requestError.message : "Could not delete event";
+                            requestError instanceof Error ? requestError.message : "Could not delete screening";
                           setError(message);
                           showToast(message, "error");
                         }
                       }}
                       className="ego-btn-danger"
-                      aria-label="Delete event"
+                      aria-label="Delete screening"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -261,12 +261,12 @@ export default function AdminEventsPage() {
             await adminApi.saveEvent(token, payload, editingEvent?.id);
             setIsEditorOpen(false);
             setEditingEvent(null);
-            const message = isUpdate ? "Event updated" : "Event created";
+            const message = isUpdate ? "Screening updated" : "Screening created";
             showToast(message, "success");
             await loadEvents();
           } catch (requestError) {
             const message =
-              requestError instanceof Error ? requestError.message : "Could not save event";
+              requestError instanceof Error ? requestError.message : "Could not save screening";
             setError(message);
             showToast(message, "error");
           } finally {

@@ -64,17 +64,17 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
   const variants: Record<ToastVariant, { icon: typeof CheckCircle2; classes: string; iconClasses: string }> = {
     success: {
       icon: CheckCircle2,
-      classes: "border-[rgba(4,120,87,0.2)] bg-[#ecfdf5] text-[#065f46]",
+      classes: "border-[rgba(4,120,87,0.2)] bg-[#ecfdf5] dark:bg-[rgba(16,185,129,0.14)] text-[#065f46]",
       iconClasses: "text-[#047857]",
     },
     error: {
       icon: AlertCircle,
-      classes: "border-[rgba(220,38,38,0.2)] bg-[#fef2f2] text-[#7f1d1d]",
+      classes: "border-[rgba(220,38,38,0.2)] bg-[#fef2f2] dark:bg-[rgba(239,68,68,0.14)] text-[#7f1d1d]",
       iconClasses: "text-[#b91c1c]",
     },
     info: {
       icon: Info,
-      classes: "border-[rgba(11,18,32,0.1)] bg-white text-[#0b1220]",
+      classes: "border-line bg-surface text-foreground",
       iconClasses: "text-[#1d4ed8]",
     },
   };

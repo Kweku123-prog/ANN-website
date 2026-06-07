@@ -7,7 +7,7 @@ export default function HelpCenterPage() {
     {
       icon: 'ri-ticket-line',
       title: 'Buying Tickets',
-      description: 'Learn how to purchase tickets for events',
+      description: 'Learn how to purchase tickets for screenings',
       articles: [
         { title: 'How to buy tickets', slug: 'how-to-buy-tickets' },
         { title: 'Payment methods', slug: 'payment-methods' },
@@ -22,7 +22,7 @@ export default function HelpCenterPage() {
       articles: [
         { title: 'Refund policy', slug: 'refund-policy' },
         { title: 'Cancel my order', slug: 'cancel-order' },
-        { title: 'Event cancellation', slug: 'event-cancellation' },
+        { title: 'Screening cancellation', slug: 'event-cancellation' },
         { title: 'Transfer tickets', slug: 'transfer-tickets' }
       ]
     },
@@ -51,21 +51,21 @@ export default function HelpCenterPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       
       <section className="pt-32 pb-20 bg-gradient-to-br from-[#FFF9E6] to-[#FFE6F5]">
         <div className="max-w-7xl mx-auto px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <h1 className="text-5xl font-bold text-gray-900 mb-6" style={{ fontFamily: 'Inter, sans-serif' }}>
+            <h1 className="text-5xl font-bold text-foreground mb-6" style={{ fontFamily: 'Inter, sans-serif' }}>
               How Can We Help You?
             </h1>
-            <p className="text-lg text-gray-600 mb-10" style={{ fontFamily: 'Inter, sans-serif' }}>
+            <p className="text-lg text-muted-foreground mb-10" style={{ fontFamily: 'Inter, sans-serif' }}>
               Find answers to common questions and get the support you need
             </p>
             
             <div className="relative max-w-2xl mx-auto">
-              <div className="flex items-center bg-white rounded-full shadow-lg overflow-hidden">
+              <div className="flex items-center bg-surface rounded-full shadow-lg overflow-hidden">
                 <div className="flex items-center justify-center w-12 h-12">
                   <i className="ri-search-line text-gray-400 text-lg"></i>
                 </div>
@@ -81,14 +81,14 @@ export default function HelpCenterPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {helpTopics.map((topic, index) => (
-              <div key={index} className="bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all cursor-pointer">
+              <div key={index} className="bg-surface rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all cursor-pointer">
                 <div className="w-12 h-12 flex items-center justify-center bg-gradient-to-br from-[#14B8A6] to-[#0D9488] rounded-lg mb-4">
                   <i className={`${topic.icon} text-white text-2xl`}></i>
                 </div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2" style={{ fontFamily: 'Inter, sans-serif' }}>
+                <h3 className="text-lg font-bold text-foreground mb-2" style={{ fontFamily: 'Inter, sans-serif' }}>
                   {topic.title}
                 </h3>
-                <p className="text-sm text-gray-600 mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
+                <p className="text-sm text-muted-foreground mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
                   {topic.description}
                 </p>
                 <ul className="space-y-2">
@@ -105,7 +105,7 @@ export default function HelpCenterPage() {
           </div>
 
           <div className="mt-16 text-center">
-            <p className="text-gray-600 mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
+            <p className="text-muted-foreground mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
               Still need help?
             </p>
             <Link to="/contact" className="inline-block px-8 py-3 bg-gradient-to-r from-[#14B8A6] to-[#0D9488] text-white rounded-full font-medium hover:from-[#0D9488] hover:to-[#0F766E] hover:shadow-lg hover:scale-105 transition-all whitespace-nowrap cursor-pointer">

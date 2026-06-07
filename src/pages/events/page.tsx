@@ -8,9 +8,9 @@ import Navbar from "../../components/feature/Navbar";
 import EventCard from "../../components/public/EventCard";
 import type { EventItem } from "../../types/api";
 
-const defaultCategories = ["all", "Music", "Business", "Food", "Sports", "Arts"];
+const defaultCategories = ["all", "Premiere", "Festival", "Community", "Classic", "Documentary"];
 
-export default function EventsPage() {
+export default function ScreeningsPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -29,7 +29,7 @@ export default function EventsPage() {
       })
       .then(({ events: results }) => setEvents(results))
       .catch((requestError) =>
-        setError(requestError instanceof Error ? requestError.message : "Could not load events")
+        setError(requestError instanceof Error ? requestError.message : "Could not load screenings")
       )
       .finally(() => setIsLoading(false));
   }, [deferredSearch, selectedCategory]);
@@ -47,28 +47,28 @@ export default function EventsPage() {
         <div className="section-frame">
           <div className="surface-card overflow-hidden p-6 sm:p-8 lg:p-10">
             <div>
-              <div className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Marketplace</div>
-              <h1 className="text-5xl font-bold text-slate-900">
-                Discover ticketed experiences your audience can buy now.
+              <div className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">Marketplace</div>
+              <h1 className="text-5xl font-bold text-foreground">
+                Discover Ghanaian cinema screenings you can book now.
               </h1>
-              <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-500">
-                Search concerts, conferences, food activations, and community events. Checkout is backed by the new
-                TypeScript + MongoDB API in this repo.
+              <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
+                Search film premieres, festival showings, community cinema nights, and alternative venue programmes
+                across Ghana.
               </p>
             </div>
 
             <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-              <div className="flex items-center gap-3 rounded-full border border-black/5 bg-white px-5 py-4 shadow-sm">
+              <div className="flex items-center gap-3 rounded-full border border-line bg-surface px-5 py-4 shadow-sm">
                 <Search size={18} className="text-slate-400" />
                 <input
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Search by event title, city, or venue"
-                  className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+                  placeholder="Search by screening title, city, or venue"
+                  className="w-full bg-transparent text-sm text-muted-foreground outline-none placeholder:text-slate-400"
                 />
               </div>
               <div className="flex items-center gap-3 overflow-x-auto scrollbar-hide">
-                <div className="inline-flex items-center gap-2 rounded-full border border-black/5 bg-white px-4 py-3 text-sm font-semibold text-slate-500">
+                <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-3 text-sm font-semibold text-muted-foreground">
                   <SlidersHorizontal size={16} />
                   Filter
                 </div>
@@ -78,7 +78,7 @@ export default function EventsPage() {
                     type="button"
                     onClick={() => setSelectedCategory(category)}
                     className={`rounded-full px-4 py-3 text-sm font-semibold transition ${
-                      selectedCategory === category ? "bg-[var(--pp-charcoal)] text-white" : "bg-white text-slate-600 hover:bg-slate-100"
+                      selectedCategory === category ? "bg-[var(--pp-charcoal)] text-white" : "bg-surface text-muted-foreground hover:bg-surface-muted"
                     }`}
                   >
                     {category === "all" ? "All" : category}
@@ -93,19 +93,19 @@ export default function EventsPage() {
       <section className="pb-24">
         <div className="section-frame">
           <div className="mb-6 flex items-center justify-between">
-            <div className="text-sm font-semibold text-slate-500">
-              {isLoading ? "Loading" : events.length} event{events.length === 1 ? "" : "s"} found
+            <div className="text-sm font-semibold text-muted-foreground">
+              {isLoading ? "Loading" : events.length} screening{events.length === 1 ? "" : "s"} found
             </div>
           </div>
 
           {isLoading ? (
-            <LoadingState label="Loading events..." />
+            <LoadingState label="Loading screenings..." />
           ) : error ? (
             <div className="surface-card px-6 py-12 text-center text-sm font-semibold text-red-500">{error}</div>
           ) : events.length === 0 ? (
             <EmptyState
-              title="No events match that filter"
-              description="Try another category, widen the search, or publish more events from the admin dashboard."
+              title="No screenings match that filter"
+              description="Try another category, widen the search, or publish more screenings from the exhibitor dashboard."
             />
           ) : (
             <div className="grid gap-6 lg:grid-cols-3">

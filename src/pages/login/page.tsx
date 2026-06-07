@@ -166,7 +166,7 @@ export default function CustomerLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fbfaf6]">
+    <div className="min-h-screen bg-surface-muted">
       <Navbar />
 
       <section className="relative overflow-hidden pb-20 pt-28 sm:pt-32 lg:pt-36">
@@ -176,18 +176,18 @@ export default function CustomerLoginPage() {
           <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
             {/* Hero */}
             <div className="order-2 lg:order-1">
-              <span className="inline-flex items-center gap-2 rounded-full border border-black/5 bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a3412] shadow-sm">
+              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a3412] dark:text-[#fdba74] shadow-sm">
                 <Ticket size={12} />
                 Customer accounts
               </span>
-              <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight text-[#0b1220] sm:text-5xl lg:text-[56px]">
+              <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-[56px]">
                 {mode === "login"
                   ? "Welcome back. Pick up where you left off."
                   : "Set up an account to keep every ticket in one place."}
               </h1>
-              <p className="mt-4 max-w-lg text-base leading-7 text-[#5b6478]">
+              <p className="mt-4 max-w-lg text-base leading-7 text-muted-foreground">
                 {mode === "login"
-                  ? "Sign in to access your tickets, see upcoming events, and breeze through checkout."
+                  ? "Sign in to access your tickets, see upcoming screenings, and breeze through checkout."
                   : "It takes 30 seconds. After payment, your tickets land in your account so you can open them any time."}
               </p>
 
@@ -197,14 +197,14 @@ export default function CustomerLoginPage() {
                   return (
                     <div
                       key={point.title}
-                      className="flex items-start gap-3 rounded-2xl border border-black/5 bg-white/80 p-4 shadow-[0_8px_24px_-16px_rgba(11,18,32,0.16)] backdrop-blur"
+                      className="flex items-start gap-3 rounded-2xl border border-line bg-white/80 dark:bg-white/5 p-4 shadow-[0_8px_24px_-16px_rgba(11,18,32,0.16)] backdrop-blur"
                     >
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#fff1ea] text-[#c2410c]">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]">
                         <Icon size={16} />
                       </div>
                       <div>
-                        <div className="text-sm font-bold text-[#0b1220]">{point.title}</div>
-                        <p className="mt-0.5 text-xs text-[#6b7280]">{point.body}</p>
+                        <div className="text-sm font-bold text-foreground">{point.title}</div>
+                        <p className="mt-0.5 text-xs text-muted-foreground">{point.body}</p>
                       </div>
                     </div>
                   );
@@ -214,9 +214,9 @@ export default function CustomerLoginPage() {
 
             {/* Form card */}
             <div className="order-1 lg:order-2">
-              <div className="overflow-hidden rounded-3xl border border-black/5 bg-white shadow-[0_24px_60px_-24px_rgba(11,18,32,0.18)]">
-                <div className="border-b border-black/5 bg-[#fafafa] p-5">
-                  <div className="flex gap-1 rounded-xl bg-white p-1 shadow-sm ring-1 ring-black/5">
+              <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_24px_60px_-24px_rgba(11,18,32,0.18)]">
+                <div className="border-b border-line bg-surface-muted p-5">
+                  <div className="flex gap-1 rounded-xl bg-surface p-1 shadow-sm ring-1 ring-black/5">
                     {(["login", "register"] as AuthMode[]).map((option) => (
                       <button
                         key={option}
@@ -227,8 +227,8 @@ export default function CustomerLoginPage() {
                         }}
                         className={`flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold capitalize transition ${
                           mode === option
-                            ? "bg-[#0b1220] text-white"
-                            : "text-[#5b6478] hover:text-[#0b1220]"
+                            ? "bg-[#0b1220] text-white dark:bg-[var(--pp-gold)] dark:text-[#0b1220]"
+                            : "text-muted-foreground hover:text-foreground"
                         }`}
                       >
                         {option === "login" ? "Sign in" : "Create account"}
@@ -245,7 +245,7 @@ export default function CustomerLoginPage() {
                       <button
                         type="button"
                         disabled
-                        className="flex w-full items-center justify-center rounded-xl border border-[rgba(11,18,32,0.1)] bg-white px-4 py-3 text-sm font-semibold text-[#9aa3b2]"
+                        className="flex w-full items-center justify-center rounded-xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-[#9aa3b2]"
                       >
                         Google sign-in not configured
                       </button>
@@ -255,7 +255,7 @@ export default function CustomerLoginPage() {
                       type="button"
                       disabled={!appleClientId || isSubmitting}
                       onClick={handleAppleLogin}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-[rgba(11,18,32,0.1)] bg-[#0b1220] px-4 py-3 text-sm font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-60"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-[#0b1220] px-4 py-3 text-sm font-semibold text-white transition hover:bg-black dark:bg-[var(--pp-gold)] dark:text-[#0b1220] dark:hover:bg-[#e2a503] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <span className="text-base leading-none"></span>
                       {appleClientId ? "Continue with Apple" : "Apple sign-in not configured"}
@@ -306,7 +306,7 @@ export default function CustomerLoginPage() {
                   />
 
                   <div>
-                    <label className="mb-1.5 flex items-center justify-between text-sm font-semibold text-[#0b1220]">
+                    <label className="mb-1.5 flex items-center justify-between text-sm font-semibold text-foreground">
                       <span>Password</span>
                       {mode === "login" && (
                         <span className="text-xs font-normal text-[#9aa3b2]">
@@ -315,8 +315,8 @@ export default function CustomerLoginPage() {
                       )}
                     </label>
                     <div
-                      className={`flex items-center gap-2 rounded-xl border bg-white px-3 py-2.5 transition focus-within:border-[var(--pp-gold)] focus-within:ring-4 focus-within:ring-[rgba(245,179,3,0.18)] ${
-                        error ? "border-[#dc2626]" : "border-[rgba(11,18,32,0.1)]"
+                      className={`flex items-center gap-2 rounded-xl border bg-surface px-3 py-2.5 transition focus-within:border-[var(--pp-gold)] focus-within:ring-4 focus-within:ring-[rgba(245,179,3,0.18)] ${
+                        error ? "border-[#dc2626]" : "border-line"
                       }`}
                     >
                       <input
@@ -329,12 +329,12 @@ export default function CustomerLoginPage() {
                         onChange={(event) =>
                           setForm((current) => ({ ...current, password: event.target.value }))
                         }
-                        className="flex-1 bg-transparent text-sm text-[#0b1220] outline-none placeholder:text-[#9aa3b2]"
+                        className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-[#9aa3b2]"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((value) => !value)}
-                        className="rounded-md p-1 text-[#6b7280] transition hover:bg-[#f3f4f6]"
+                        className="rounded-md p-1 text-muted-foreground transition hover:bg-surface-muted"
                         aria-label={showPassword ? "Hide password" : "Show password"}
                       >
                         {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -348,7 +348,7 @@ export default function CustomerLoginPage() {
                   </div>
 
                   {error && (
-                    <div className="flex items-start gap-2.5 rounded-xl border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] px-3 py-2.5 text-sm text-[#b91c1c]">
+                    <div className="flex items-start gap-2.5 rounded-xl border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] dark:bg-[rgba(239,68,68,0.14)] px-3 py-2.5 text-sm text-[#b91c1c]">
                       <AlertCircle size={16} className="mt-0.5 shrink-0" />
                       <span className="font-semibold">{error}</span>
                     </div>
@@ -357,13 +357,13 @@ export default function CustomerLoginPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--pp-gold)] px-5 py-3 text-base font-bold text-[#0b1220] shadow-[0_8px_24px_-10px_rgba(245,179,3,0.55)] transition hover:bg-[#e2a503] active:bg-[#c79300] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--pp-gold)] px-5 py-3 text-base font-bold text-foreground shadow-[0_8px_24px_-10px_rgba(245,179,3,0.55)] transition hover:bg-[#e2a503] active:bg-[#c79300] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitLabel}
                     {!isSubmitting && <ArrowRight size={16} />}
                   </button>
 
-                  <p className="text-center text-xs text-[#6b7280]">
+                  <p className="text-center text-xs text-muted-foreground">
                     {mode === "login" ? (
                       <>
                         New here?{" "}
@@ -373,7 +373,7 @@ export default function CustomerLoginPage() {
                             setMode("register");
                             setError(null);
                           }}
-                          className="font-semibold text-[#c2410c] hover:underline"
+                          className="font-semibold text-[#c2410c] dark:text-[#fbbf24] hover:underline"
                         >
                           Create an account
                         </button>
@@ -387,7 +387,7 @@ export default function CustomerLoginPage() {
                             setMode("login");
                             setError(null);
                           }}
-                          className="font-semibold text-[#c2410c] hover:underline"
+                          className="font-semibold text-[#c2410c] dark:text-[#fbbf24] hover:underline"
                         >
                           Sign in
                         </button>
@@ -396,13 +396,13 @@ export default function CustomerLoginPage() {
                   </p>
                 </form>
 
-                <div className="border-t border-black/5 bg-[#fafafa] px-6 py-4 text-center text-[11px] text-[#9aa3b2]">
+                <div className="border-t border-line bg-surface-muted px-6 py-4 text-center text-[11px] text-[#9aa3b2]">
                   By {mode === "login" ? "signing in" : "creating an account"}, you agree to our{" "}
-                  <a href="/terms-of-service" className="font-semibold text-[#5b6478] hover:text-[#0b1220]">
+                  <a href="/terms-of-service" className="font-semibold text-muted-foreground hover:text-foreground">
                     Terms
                   </a>{" "}
                   and{" "}
-                  <a href="/privacy-policy" className="font-semibold text-[#5b6478] hover:text-[#0b1220]">
+                  <a href="/privacy-policy" className="font-semibold text-muted-foreground hover:text-foreground">
                     Privacy Policy
                   </a>
                   .
@@ -439,8 +439,8 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-semibold text-[#0b1220]">{label}</span>
-      <div className="flex items-center gap-2 rounded-xl border border-[rgba(11,18,32,0.1)] bg-white px-3 py-2.5 transition focus-within:border-[var(--pp-gold)] focus-within:ring-4 focus-within:ring-[rgba(245,179,3,0.18)]">
+      <span className="mb-1.5 block text-sm font-semibold text-foreground">{label}</span>
+      <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2.5 transition focus-within:border-[var(--pp-gold)] focus-within:ring-4 focus-within:ring-[rgba(245,179,3,0.18)]">
         <Icon size={16} className="shrink-0 text-[#9aa3b2]" />
         <input
           type={type}
@@ -449,7 +449,7 @@ function Field({
           autoComplete={autoComplete}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="flex-1 bg-transparent text-sm text-[#0b1220] outline-none placeholder:text-[#9aa3b2]"
+          className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-[#9aa3b2]"
         />
       </div>
     </label>

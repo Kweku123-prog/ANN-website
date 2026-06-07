@@ -76,11 +76,11 @@ export default function AdminInviteAcceptPage() {
       <div className="ego-surface w-full max-w-md p-8">
         {loadError ? (
           <div className="text-center">
-            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#fef2f2] text-[#b91c1c]">
+            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#fef2f2] dark:bg-[rgba(239,68,68,0.14)] text-[#b91c1c]">
               <ShieldCheck size={18} />
             </div>
-            <h1 className="text-xl font-bold text-[#0b1220]">Invite unavailable</h1>
-            <p className="mt-2 text-sm text-[#6b7280]">{loadError}</p>
+            <h1 className="text-xl font-bold text-foreground">Invite unavailable</h1>
+            <p className="mt-2 text-sm text-muted-foreground">{loadError}</p>
             <button
               type="button"
               onClick={() => navigate("/admin/login")}
@@ -94,17 +94,17 @@ export default function AdminInviteAcceptPage() {
             <span className="ego-badge ego-badge-brand">
               <ShieldCheck size={12} /> Admin invite
             </span>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#0b1220]">
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-foreground">
               Welcome to the team
             </h1>
-            <p className="mt-2 text-sm text-[#6b7280]">
+            <p className="mt-2 text-sm text-muted-foreground">
               You've been invited as <strong>{humanizeRole(invite.role)}</strong> ·{" "}
               {invite.email}
             </p>
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <label className="block">
-                <span className="mb-1 block text-sm font-semibold text-[#0b1220]">Full name</span>
+                <span className="mb-1 block text-sm font-semibold text-foreground">Full name</span>
                 <input
                   type="text"
                   value={name}
@@ -115,7 +115,7 @@ export default function AdminInviteAcceptPage() {
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-sm font-semibold text-[#0b1220]">Password</span>
+                <span className="mb-1 block text-sm font-semibold text-foreground">Password</span>
                 <input
                   type="password"
                   value={password}
@@ -127,7 +127,7 @@ export default function AdminInviteAcceptPage() {
                 <span className="mt-1 block text-[11px] text-[#9aa3b2]">At least 8 characters</span>
               </label>
               <label className="block">
-                <span className="mb-1 block text-sm font-semibold text-[#0b1220]">
+                <span className="mb-1 block text-sm font-semibold text-foreground">
                   Confirm password
                 </span>
                 <input
@@ -141,7 +141,7 @@ export default function AdminInviteAcceptPage() {
               </label>
 
               {submitError && (
-                <div className="rounded-xl border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] px-3 py-2 text-sm font-semibold text-[#b91c1c]">
+                <div className="rounded-xl border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] dark:bg-[rgba(239,68,68,0.14)] px-3 py-2 text-sm font-semibold text-[#b91c1c]">
                   {submitError}
                 </div>
               )}

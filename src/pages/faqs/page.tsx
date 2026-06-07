@@ -9,7 +9,7 @@ export default function FAQsPage() {
   const faqs = [
     {
       question: 'How do I purchase tickets?',
-      answer: 'Browse events, select your desired event, choose your ticket type, and proceed to payment. You will receive your ticket reference number via email and SMS immediately after payment.'
+      answer: 'Browse screenings, select your desired screening, choose your ticket type, and proceed to payment. You will receive your ticket reference number via email and SMS immediately after payment.'
     },
     {
       question: 'What payment methods do you accept?',
@@ -17,11 +17,11 @@ export default function FAQsPage() {
     },
     {
       question: 'Can I get a refund for my ticket?',
-      answer: 'Refund eligibility depends on the event exhibitor\'s policy. Please check the specific event\'s refund policy before purchasing. Generally, refunds are available up to 48 hours before the event.'
+      answer: 'Refund eligibility depends on the screening exhibitor\'s policy. Please check the specific screening\'s refund policy before purchasing. Generally, refunds are available up to 48 hours before the screening.'
     },
     {
       question: 'How will I receive my tickets?',
-      answer: 'After successful payment, you will receive a ticket reference number via email and SMS. This reference number will be validated at the event entrance.'
+      answer: 'After successful payment, you will receive a ticket reference number via email and SMS. This reference number will be validated at the screening entrance.'
     },
     {
       question: 'What if I lose my ticket reference number?',
@@ -32,8 +32,8 @@ export default function FAQsPage() {
       answer: 'Yes, most tickets can be transferred. Contact our support team with your ticket reference number and the recipient\'s details to process the transfer.'
     },
     {
-      question: 'What happens if an event is cancelled?',
-      answer: 'If an event is cancelled by the exhibitor, you will receive a full refund automatically within 5-7 business days. You will be notified via email and SMS.'
+      question: 'What happens if a screening is cancelled?',
+      answer: 'If a screening is cancelled by the exhibitor, you will receive a full refund automatically within 5-7 business days. You will be notified via email and SMS.'
     },
     {
       question: 'Is my payment information secure?',
@@ -45,33 +45,33 @@ export default function FAQsPage() {
     },
     {
       question: 'Do you charge service fees?',
-      answer: 'Service fees vary by event and are clearly displayed before you complete your purchase. There are no hidden charges.'
+      answer: 'Service fees vary by screening and are clearly displayed before you complete your purchase. There are no hidden charges.'
     }
   ];
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-surface">
       <Navbar />
       
       <section className="pt-32 pb-20 bg-gradient-to-br from-[#FFF9E6] to-[#FFE6F5]">
         <div className="max-w-4xl mx-auto px-8">
           <div className="text-center mb-16">
-            <h1 className="text-5xl font-bold text-gray-900 mb-6" style={{ fontFamily: 'Inter, sans-serif' }}>
+            <h1 className="text-5xl font-bold text-foreground mb-6" style={{ fontFamily: 'Inter, sans-serif' }}>
               Frequently Asked Questions
             </h1>
-            <p className="text-lg text-gray-600" style={{ fontFamily: 'Inter, sans-serif' }}>
+            <p className="text-lg text-muted-foreground" style={{ fontFamily: 'Inter, sans-serif' }}>
               Find answers to common questions about Ghana Cinema Train
             </p>
           </div>
 
           <div className="space-y-4">
             {faqs.map((faq, index) => (
-              <div key={index} className="bg-white rounded-2xl shadow-sm overflow-hidden">
+              <div key={index} className="bg-surface rounded-2xl shadow-sm overflow-hidden">
                 <button
                   onClick={() => setOpenIndex(openIndex === index ? null : index)}
-                  className="w-full px-6 py-5 flex items-center justify-between text-left hover:bg-gray-50 transition-colors cursor-pointer"
+                  className="w-full px-6 py-5 flex items-center justify-between text-left hover:bg-surface-muted transition-colors cursor-pointer"
                 >
-                  <span className="text-base font-bold text-gray-900 pr-4" style={{ fontFamily: 'Inter, sans-serif' }}>
+                  <span className="text-base font-bold text-foreground pr-4" style={{ fontFamily: 'Inter, sans-serif' }}>
                     {faq.question}
                   </span>
                   <div className="w-6 h-6 flex items-center justify-center flex-shrink-0">
@@ -80,7 +80,7 @@ export default function FAQsPage() {
                 </button>
                 {openIndex === index && (
                   <div className="px-6 pb-5">
-                    <p className="text-sm text-gray-600 leading-relaxed" style={{ fontFamily: 'Inter, sans-serif' }}>
+                    <p className="text-sm text-muted-foreground leading-relaxed" style={{ fontFamily: 'Inter, sans-serif' }}>
                       {faq.answer}
                     </p>
                   </div>
@@ -89,11 +89,11 @@ export default function FAQsPage() {
             ))}
           </div>
 
-          <div className="mt-16 text-center bg-white rounded-2xl shadow-lg p-8">
-            <h3 className="text-2xl font-bold text-gray-900 mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
+          <div className="mt-16 text-center bg-surface rounded-2xl shadow-lg p-8">
+            <h3 className="text-2xl font-bold text-foreground mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
               Still Have Questions?
             </h3>
-            <p className="text-gray-600 mb-6" style={{ fontFamily: 'Inter, sans-serif' }}>
+            <p className="text-muted-foreground mb-6" style={{ fontFamily: 'Inter, sans-serif' }}>
               Can't find the answer you're looking for? Our support team is here to help.
             </p>
             <Link to="/contact" className="inline-block px-8 py-3 bg-gradient-to-r from-[#14B8A6] to-[#0D9488] text-white rounded-full font-medium hover:from-[#0D9488] hover:to-[#0F766E] hover:shadow-lg hover:scale-105 transition-all whitespace-nowrap cursor-pointer">

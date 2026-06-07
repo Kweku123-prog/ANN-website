@@ -124,31 +124,31 @@ export default function AdminUsersPage() {
       label: "Total users",
       value: (stats.totalUsers ?? 0).toLocaleString(),
       icon: Users,
-      tint: "bg-[#fff1ea] text-[#c2410c]",
+      tint: "bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]",
     },
     {
       label: "New · today",
       value: (stats.newToday ?? 0).toLocaleString(),
       icon: UserPlus,
-      tint: "bg-[#ecfdf5] text-[#047857]",
+      tint: "bg-[#ecfdf5] dark:bg-[rgba(16,185,129,0.14)] text-[#047857]",
     },
     {
       label: "New · last 30d",
       value: (stats.newLast30 ?? 0).toLocaleString(),
       icon: TrendingUp,
-      tint: "bg-[#eff6ff] text-[#1d4ed8]",
+      tint: "bg-[#eff6ff] dark:bg-[rgba(59,130,246,0.14)] text-[#1d4ed8]",
     },
     {
       label: "New · last year",
       value: (stats.newLastYear ?? 0).toLocaleString(),
       icon: TrendingUp,
-      tint: "bg-[#fffbeb] text-[#b45309]",
+      tint: "bg-[#fffbeb] dark:bg-[rgba(245,158,11,0.14)] text-[#b45309]",
     },
     {
       label: "Active · last 30d",
       value: (stats.activeLast30 ?? 0).toLocaleString(),
       icon: Activity,
-      tint: "bg-[#f5f3ff] text-[#6d28d9]",
+      tint: "bg-[#f5f3ff] dark:bg-[rgba(139,92,246,0.14)] text-[#6d28d9]",
     },
   ];
 
@@ -162,34 +162,34 @@ export default function AdminUsersPage() {
               <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${kpi.tint}`}>
                 <Icon size={18} />
               </div>
-              <div className="mt-5 text-2xl font-bold tracking-tight text-[#0b1220]">{kpi.value}</div>
-              <div className="mt-1 text-sm text-[#6b7280]">{kpi.label}</div>
+              <div className="mt-5 text-2xl font-bold tracking-tight text-foreground">{kpi.value}</div>
+              <div className="mt-1 text-sm text-muted-foreground">{kpi.label}</div>
             </div>
           );
         })}
       </div>
 
       <div className="ego-surface overflow-hidden">
-        <div className="border-b border-[rgba(11,18,32,0.06)] px-6 py-5">
+        <div className="border-b border-line px-6 py-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 className="text-lg font-bold text-[#0b1220]">{RANGE_TITLES[activeRange]}</h2>
-              <p className="text-sm text-[#6b7280]">{RANGE_SUBTITLES[activeRange]}</p>
+              <h2 className="text-lg font-bold text-foreground">{RANGE_TITLES[activeRange]}</h2>
+              <p className="text-sm text-muted-foreground">{RANGE_SUBTITLES[activeRange]}</p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <div className="text-right text-sm">
-                <div className="text-xs uppercase tracking-wide text-[#6b7280]">Total</div>
-                <div className="font-bold text-[#0b1220]">{totalInRange}</div>
+                <div className="text-xs uppercase tracking-wide text-muted-foreground">Total</div>
+                <div className="font-bold text-foreground">{totalInRange}</div>
               </div>
               {peakBucket.label && peakBucket.count > 0 && (
                 <div className="text-right text-sm">
-                  <div className="text-xs uppercase tracking-wide text-[#6b7280]">Peak</div>
-                  <div className="font-bold text-[#0b1220]">
+                  <div className="text-xs uppercase tracking-wide text-muted-foreground">Peak</div>
+                  <div className="font-bold text-foreground">
                     {peakBucket.count} · {peakBucket.label}
                   </div>
                 </div>
               )}
-              <div className="flex flex-wrap gap-1 rounded-xl bg-[#f3f4f6] p-1">
+              <div className="flex flex-wrap gap-1 rounded-xl bg-surface-muted p-1">
                 {(Object.keys(RANGE_LABELS) as SignupRange[]).map((value) => (
                   <button
                     key={value}
@@ -197,8 +197,8 @@ export default function AdminUsersPage() {
                     onClick={() => setRange(value)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                       range === value
-                        ? "bg-white text-[#0b1220] shadow-sm"
-                        : "text-[#5b6478] hover:text-[#0b1220]"
+                        ? "bg-surface text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     {RANGE_LABELS[value]}
@@ -210,7 +210,7 @@ export default function AdminUsersPage() {
         </div>
         <div className="px-6 pb-6 pt-6">
           {totalInRange === 0 ? (
-            <div className="py-10 text-center text-sm text-[#6b7280]">
+            <div className="py-10 text-center text-sm text-muted-foreground">
               No sign-ups in this range yet.
             </div>
           ) : (
@@ -229,7 +229,7 @@ export default function AdminUsersPage() {
                         style={{ height: `${Math.max(heightPct, bucket.count > 0 ? 4 : 1)}%` }}
                       >
                         {bucket.count > 0 && (
-                          <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-[#0b1220]">
+                          <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-foreground">
                             {bucket.count}
                           </span>
                         )}
@@ -260,13 +260,13 @@ export default function AdminUsersPage() {
             className="ego-input pl-9"
           />
         </div>
-        <div className="text-sm text-[#6b7280]">
+        <div className="text-sm text-muted-foreground">
           {filteredUsers.length} of {data.users.length}
         </div>
       </div>
 
       <div className="ego-surface overflow-hidden">
-        <div className="hidden grid-cols-[1.4fr_1.2fr_0.7fr_0.7fr_0.9fr] gap-4 border-b border-[rgba(11,18,32,0.06)] bg-[#fafafa] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6b7280] lg:grid">
+        <div className="hidden grid-cols-[1.4fr_1.2fr_0.7fr_0.7fr_0.9fr] gap-4 border-b border-line bg-surface-muted px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground lg:grid">
           <div>Customer</div>
           <div>Contact</div>
           <div>Orders</div>
@@ -274,20 +274,20 @@ export default function AdminUsersPage() {
           <div>Joined</div>
         </div>
         {filteredUsers.length === 0 ? (
-          <div className="px-6 py-16 text-center text-sm text-[#6b7280]">No users found.</div>
+          <div className="px-6 py-16 text-center text-sm text-muted-foreground">No users found.</div>
         ) : (
           <div className="ego-divide">
             {filteredUsers.map((user) => (
               <div
                 key={user.id}
-                className="grid gap-3 px-6 py-4 transition hover:bg-[#fafafa] lg:grid-cols-[1.4fr_1.2fr_0.7fr_0.7fr_0.9fr] lg:items-center"
+                className="grid gap-3 px-6 py-4 transition hover:bg-surface-muted lg:grid-cols-[1.4fr_1.2fr_0.7fr_0.7fr_0.9fr] lg:items-center"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fff1ea] text-xs font-bold text-[#c2410c]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-xs font-bold text-[#c2410c]">
                     {initials(user.name)}
                   </div>
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold text-[#0b1220]">
+                    <div className="truncate text-sm font-semibold text-foreground">
                       {user.name || "Unnamed customer"}
                     </div>
                     {user.lastActiveAt && (
@@ -298,14 +298,14 @@ export default function AdminUsersPage() {
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <div className="truncate text-sm text-[#0b1220]">{user.email || "—"}</div>
-                  <div className="text-xs text-[#6b7280]">{user.phone || "—"}</div>
+                  <div className="truncate text-sm text-foreground">{user.email || "—"}</div>
+                  <div className="text-xs text-muted-foreground">{user.phone || "—"}</div>
                 </div>
-                <div className="text-sm font-semibold text-[#0b1220]">{user.ordersCount}</div>
-                <div className="text-xs text-[#6b7280]">
+                <div className="text-sm font-semibold text-foreground">{user.ordersCount}</div>
+                <div className="text-xs text-muted-foreground">
                   {user.lastOrderAt ? formatDateTime(user.lastOrderAt) : "—"}
                 </div>
-                <div className="text-xs text-[#6b7280]">
+                <div className="text-xs text-muted-foreground">
                   {user.createdAt ? formatCompactDate(user.createdAt) : "—"}
                 </div>
               </div>

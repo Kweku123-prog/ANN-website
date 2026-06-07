@@ -70,10 +70,10 @@ export default function TicketScanner({
 
   return (
     <div className="ego-surface overflow-hidden">
-      <div className="flex items-center justify-between border-b border-[rgba(11,18,32,0.06)] px-5 py-4">
+      <div className="flex items-center justify-between border-b border-line px-5 py-4">
         <div>
           <div className="ego-eyebrow">QR scanner</div>
-          <h3 className="mt-1 text-lg font-bold text-[#0b1220]">Live camera</h3>
+          <h3 className="mt-1 text-lg font-bold text-foreground">Live camera</h3>
         </div>
         <button
           type="button"
@@ -109,7 +109,7 @@ export default function TicketScanner({
       </div>
 
       {error && (
-        <div className="border-t border-[rgba(11,18,32,0.06)] bg-[#fef2f2] px-5 py-3 text-sm font-semibold text-[#b91c1c]">
+        <div className="border-t border-line bg-[#fef2f2] dark:bg-[rgba(239,68,68,0.14)] px-5 py-3 text-sm font-semibold text-[#b91c1c]">
           {error}
         </div>
       )}

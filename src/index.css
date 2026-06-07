@@ -4,6 +4,7 @@
 
 @layer base {
   :root {
+    /* Brand palette (theme-independent) */
     --pp-cream: #f6efdf;
     --pp-cream-strong: #f1e6ce;
     --pp-charcoal: #0f1217;
@@ -15,6 +16,32 @@
     --pp-salmon: #ff7b59;
     --pp-teal: #2ec4b6;
     --pp-muted: #6c727f;
+
+    /* Semantic tokens — light theme (default) */
+    --bg: #ffffff;
+    --bg-admin: #f6f7f9;
+    --surface: #ffffff;
+    --surface-muted: #f3f4f6;
+    --foreground: #0b1220;
+    --muted-foreground: #6b7280;
+    --line: rgba(11, 18, 32, 0.08);
+    --line-strong: rgba(11, 18, 32, 0.1);
+    --card-shadow: 0 8px 24px -16px rgba(11, 18, 32, 0.16);
+    --navbar-bg: rgba(255, 255, 255, 0.95);
+  }
+
+  .dark {
+    /* Semantic tokens — dark theme */
+    --bg: #0f1217;
+    --bg-admin: #0f1217;
+    --surface: #171b22;
+    --surface-muted: #1d232d;
+    --foreground: #e8eaed;
+    --muted-foreground: #9aa3b2;
+    --line: rgba(255, 255, 255, 0.1);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --card-shadow: 0 18px 50px rgba(2, 6, 23, 0.45);
+    --navbar-bg: rgba(23, 27, 34, 0.92);
   }
 
   * {
@@ -29,11 +56,14 @@
 
   body {
     min-height: 100vh;
-    color: var(--pp-charcoal);
-    background: #ffffff;
+    color: var(--foreground);
+    background: var(--bg);
     font-family: "Plus Jakarta Sans", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
   }
 
   body::before {
@@ -58,7 +88,10 @@
 
 @layer utilities {
   .surface-card {
-    @apply rounded-[28px] border border-black/5 bg-white/90 shadow-[0_20px_60px_rgba(17,24,39,0.08)] backdrop-blur;
+    @apply rounded-[28px] border backdrop-blur;
+    border-color: var(--line);
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    box-shadow: var(--card-shadow);
   }
 
   .dark-card {
@@ -85,12 +118,24 @@
       linear-gradient(180deg, #fbf7ee 0%, #f5efdf 100%);
   }
 
+  .dark .admin-page {
+    background:
+      radial-gradient(circle at top right, rgba(245, 179, 3, 0.12), transparent 26%),
+      radial-gradient(circle at bottom left, rgba(255, 123, 89, 0.08), transparent 24%),
+      linear-gradient(180deg, #14181f 0%, #0f1217 100%);
+  }
+
   .admin-card {
-    @apply rounded-[30px] border border-black/5 bg-white/90 shadow-[0_18px_50px_rgba(17,24,39,0.08)] backdrop-blur;
+    @apply rounded-[30px] border backdrop-blur;
+    border-color: var(--line);
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    box-shadow: var(--card-shadow);
   }
 
   .admin-soft {
-    @apply rounded-[26px] border border-black/5 bg-[#fff8eb];
+    @apply rounded-[26px] border;
+    border-color: var(--line);
+    background: var(--surface-muted);
   }
 
   .admin-chip {
@@ -99,27 +144,35 @@
 
   /* eGotickets-inspired admin design system */
   .ego-shell {
-    background: #f6f7f9;
-    color: #0b1220;
+    background: var(--bg-admin);
+    color: var(--foreground);
   }
 
   .ego-surface {
-    @apply rounded-2xl border border-[rgba(11,18,32,0.06)] bg-white;
+    @apply rounded-2xl border;
+    border-color: var(--line);
+    background: var(--surface);
     box-shadow:
       0 1px 0 rgba(11, 18, 32, 0.02),
-      0 8px 24px -16px rgba(11, 18, 32, 0.16);
+      var(--card-shadow);
   }
 
   .ego-surface-muted {
-    @apply rounded-2xl border border-[rgba(11,18,32,0.05)] bg-[#f3f4f6];
+    @apply rounded-2xl border;
+    border-color: var(--line);
+    background: var(--surface-muted);
   }
 
   .ego-eyebrow {
-    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6b7280];
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em];
+    color: var(--muted-foreground);
   }
 
   .ego-input {
-    @apply w-full rounded-xl border border-[rgba(11,18,32,0.1)] bg-white px-4 py-3 text-sm text-[#0b1220] outline-none transition placeholder:text-[#9aa3b2] focus:border-[var(--pp-gold)] focus:ring-4 focus:ring-[rgba(245,179,3,0.18)];
+    @apply w-full rounded-xl border px-4 py-3 text-sm outline-none transition placeholder:text-[#9aa3b2] focus:border-[var(--pp-gold)] focus:ring-4 focus:ring-[rgba(245,179,3,0.18)];
+    border-color: var(--line-strong);
+    background: var(--surface);
+    color: var(--foreground);
   }
 
   .ego-btn {
@@ -132,15 +185,32 @@
   }
 
   .ego-btn-secondary {
-    @apply ego-btn border border-[rgba(11,18,32,0.1)] bg-white text-[#0b1220] hover:bg-[#f3f4f6];
+    @apply ego-btn border;
+    border-color: var(--line-strong);
+    background: var(--surface);
+    color: var(--foreground);
+  }
+  .ego-btn-secondary:hover {
+    background: var(--surface-muted);
   }
 
   .ego-btn-ghost {
-    @apply ego-btn text-[#0b1220] hover:bg-[#f3f4f6];
+    @apply ego-btn;
+    color: var(--foreground);
+  }
+  .ego-btn-ghost:hover {
+    background: var(--surface-muted);
   }
 
   .ego-btn-danger {
     @apply ego-btn bg-[#fef2f2] text-[#dc2626] hover:bg-[#fee2e2];
+  }
+  .dark .ego-btn-danger {
+    background: rgba(220, 38, 38, 0.16);
+    color: #fca5a5;
+  }
+  .dark .ego-btn-danger:hover {
+    background: rgba(220, 38, 38, 0.24);
   }
 
   .ego-badge {
@@ -172,8 +242,33 @@
     color: #c2410c;
   }
 
+  .dark .ego-badge-success {
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+  }
+  .dark .ego-badge-warning {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fcd34d;
+  }
+  .dark .ego-badge-danger {
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+  }
+  .dark .ego-badge-info {
+    background: rgba(59, 130, 246, 0.16);
+    color: #93c5fd;
+  }
+  .dark .ego-badge-neutral {
+    background: rgba(148, 163, 184, 0.16);
+    color: #cbd5e1;
+  }
+  .dark .ego-badge-brand {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+  }
+
   .ego-divide > * + * {
-    border-top: 1px solid rgba(11, 18, 32, 0.06);
+    border-top: 1px solid var(--line);
   }
 
   .scrollbar-hide::-webkit-scrollbar {

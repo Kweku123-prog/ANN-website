@@ -88,9 +88,9 @@ export default function CheckoutPage() {
       <section className="pb-24 pt-36">
         <div className="section-frame">
             <div className="mb-8 max-w-3xl">
-            <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Checkout</div>
-            <h1 className="mt-2 text-5xl font-bold text-slate-900">Complete payment and generate the QR ticket instantly.</h1>
-            <p className="mt-4 text-sm leading-7 text-slate-500">
+            <div className="text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">Checkout</div>
+            <h1 className="mt-2 text-5xl font-bold text-foreground">Complete payment and generate the QR ticket instantly.</h1>
+            <p className="mt-4 text-sm leading-7 text-muted-foreground">
               Your purchase is tied to your signed-in account so the ticket stays saved in My Tickets after payment.
             </p>
           </div>
@@ -128,8 +128,8 @@ export default function CheckoutPage() {
                 }
               }}
             >
-              <div className="mb-6 rounded-[24px] border border-black/5 bg-slate-50 px-5 py-4 text-sm text-slate-600">
-                Signed in as <span className="font-semibold text-slate-900">{account?.email}</span>
+              <div className="mb-6 rounded-[24px] border border-line bg-surface-muted px-5 py-4 text-sm text-muted-foreground">
+                Signed in as <span className="font-semibold text-foreground">{account?.email}</span>
               </div>
 
               <div className="grid gap-5 md:grid-cols-2">
@@ -139,7 +139,7 @@ export default function CheckoutPage() {
                   { label: "Phone number", key: "phone", type: "tel" },
                 ].map((field) => (
                   <label key={field.key} className={field.key === "phone" ? "md:col-span-2" : ""}>
-                    <span className="mb-2 block text-sm font-semibold text-slate-700">{field.label}</span>
+                    <span className="mb-2 block text-sm font-semibold text-muted-foreground">{field.label}</span>
                     <input
                       type={field.type}
                       required
@@ -151,10 +151,10 @@ export default function CheckoutPage() {
                           [field.key]: inputEvent.target.value,
                         }))
                       }
-                      className={`w-full rounded-[24px] border border-black/5 px-4 py-4 text-sm text-slate-700 outline-none ${
+                      className={`w-full rounded-[24px] border border-line px-4 py-4 text-sm text-muted-foreground outline-none ${
                         field.key === "email"
-                          ? "bg-slate-100 text-slate-500"
-                          : "bg-slate-50 focus:border-[var(--pp-gold)]"
+                          ? "bg-surface-muted text-muted-foreground"
+                          : "bg-surface-muted focus:border-[var(--pp-gold)]"
                       }`}
                     />
                   </label>
@@ -162,7 +162,7 @@ export default function CheckoutPage() {
               </div>
 
               <div className="mt-8">
-                <div className="mb-3 text-sm font-semibold text-slate-700">Payment method</div>
+                <div className="mb-3 text-sm font-semibold text-muted-foreground">Payment method</div>
                 <div className="rounded-[24px] border border-[var(--pp-gold)] bg-[var(--pp-charcoal)] px-4 py-5 text-white">
                   <CreditCard size={18} className="text-[var(--pp-gold-soft)]" />
                   <div className="mt-4 text-base font-bold">Paystack</div>
@@ -170,7 +170,7 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              <p className="mt-6 rounded-[24px] border border-black/5 bg-slate-50 px-5 py-4 text-sm leading-7 text-slate-500">
+              <p className="mt-6 rounded-[24px] border border-line bg-surface-muted px-5 py-4 text-sm leading-7 text-muted-foreground">
                 Choose Card or Mobile Money inside Paystack.
               </p>
 
@@ -208,18 +208,18 @@ export default function CheckoutPage() {
               <div className="surface-card overflow-hidden">
                 <img src={event.image} alt={event.title} className="h-56 w-full object-cover" />
                 <div className="p-6">
-                  <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">{event.category}</div>
-                  <h2 className="mt-2 text-3xl font-bold text-slate-900">{event.title}</h2>
-                  <p className="mt-3 text-sm text-slate-500">{formatEventDate(event.date, event.time)}</p>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <div className="text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">{event.category}</div>
+                  <h2 className="mt-2 text-3xl font-bold text-foreground">{event.title}</h2>
+                  <p className="mt-3 text-sm text-muted-foreground">{formatEventDate(event.date, event.time)}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
                     {event.venue}, {event.city}
                   </p>
                 </div>
               </div>
 
               <div className="surface-card p-6">
-                <div className="mb-4 text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Order summary</div>
-                <div className="space-y-4 text-sm text-slate-600">
+                <div className="mb-4 text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">Order summary</div>
+                <div className="space-y-4 text-sm text-muted-foreground">
                   <div className="flex items-center justify-between">
                     <span>
                       {selectedTier.name} x {quantity}
@@ -230,7 +230,7 @@ export default function CheckoutPage() {
                     <span>Service fee</span>
                     <span>{formatCurrency(fee)}</span>
                   </div>
-                  <div className="flex items-center justify-between border-t border-black/5 pt-4 text-lg font-bold text-slate-900">
+                  <div className="flex items-center justify-between border-t border-line pt-4 text-lg font-bold text-foreground">
                     <span>Total</span>
                     <span>{formatCurrency(total)}</span>
                   </div>

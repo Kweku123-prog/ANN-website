@@ -238,24 +238,24 @@ export default function EventEditor({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-stretch bg-[rgba(11,18,32,0.5)] p-3 backdrop-blur-sm sm:p-6">
-      <div className="mx-auto flex h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-start justify-between border-b border-[rgba(11,18,32,0.06)] px-6 py-5">
+    <div className="fixed inset-0 z-50 flex items-stretch bg-black/60 p-3 backdrop-blur-md dark:bg-black/75 sm:p-6">
+      <div className="mx-auto flex h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl">
+        <div className="flex items-start justify-between border-b border-line px-6 py-5">
           <div>
-            <span className="ego-badge ego-badge-brand">{event ? "Edit event" : "New event"}</span>
-            <h2 className="mt-2 text-xl font-bold tracking-tight text-[#0b1220]">
-              {event ? event.title : "Create a new event"}
+            <span className="ego-badge ego-badge-brand">{event ? "Edit screening" : "New screening"}</span>
+            <h2 className="mt-2 text-xl font-bold tracking-tight text-foreground">
+              {event ? event.title : "Create a new screening"}
             </h2>
             {isOrganizer && (
-              <p className="mt-2 max-w-2xl text-sm text-[#6b7280]">
-                Choose Draft to keep this event private, or Published to make it live for customers.
+              <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+                Choose Draft to keep this screening private, or Published to make it live for customers.
               </p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#0b1220]"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-surface-muted hover:text-foreground"
             aria-label="Close"
           >
             <X size={18} />
@@ -357,7 +357,7 @@ export default function EventEditor({
                   const errorMessage = errors[field.key];
                   return (
                     <label key={field.key} className="block">
-                      <span className="mb-1.5 block text-sm font-semibold text-[#0b1220]">
+                      <span className="mb-1.5 block text-sm font-semibold text-foreground">
                         {field.label}
                         {field.required && <RequiredMark />}
                       </span>
@@ -383,7 +383,7 @@ export default function EventEditor({
               </div>
 
               <label className="mt-4 block">
-                <span className="mb-1.5 block text-sm font-semibold text-[#0b1220]">
+                <span className="mb-1.5 block text-sm font-semibold text-foreground">
                   Address <RequiredMark />
                 </span>
                 <input
@@ -401,7 +401,7 @@ export default function EventEditor({
 
               <div className="mt-4 grid gap-4 md:grid-cols-2">
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-[#0b1220]">Status</span>
+                  <span className="mb-1.5 block text-sm font-semibold text-foreground">Status</span>
                   <select
                     value={form.status}
                     onChange={(inputEvent) =>
@@ -419,16 +419,16 @@ export default function EventEditor({
                   </select>
                 </label>
 
-                <label className="mt-7 flex items-center gap-3 text-sm font-semibold text-[#0b1220]">
+                <label className="mt-7 flex items-center gap-3 text-sm font-semibold text-foreground">
                   <input
                     type="checkbox"
                     checked={form.featured}
                     onChange={(inputEvent) =>
                       setForm((current) => ({ ...current, featured: inputEvent.target.checked }))
                     }
-                    className="h-4 w-4 rounded border-[rgba(11,18,32,0.2)] text-[var(--pp-gold)] focus:ring-[var(--pp-gold)]"
+                    className="h-4 w-4 rounded border-line text-[var(--pp-gold)] focus:ring-[var(--pp-gold)]"
                   />
-                  Show as featured event
+                  Show as featured screening
                 </label>
               </div>
             </section>
@@ -437,7 +437,7 @@ export default function EventEditor({
               <h3 className="ego-eyebrow">Story</h3>
               <div className="mt-3 grid gap-4">
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-[#0b1220]">
+                  <span className="mb-1.5 block text-sm font-semibold text-foreground">
                     Description <RequiredMark />
                   </span>
                   <textarea
@@ -455,7 +455,7 @@ export default function EventEditor({
                 </label>
 
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-[#0b1220]">
+                  <span className="mb-1.5 block text-sm font-semibold text-foreground">
                     Highlights <span className="font-normal text-[#9aa3b2]">(one per line)</span>
                   </span>
                   <textarea
@@ -469,7 +469,7 @@ export default function EventEditor({
                 </label>
 
                 <div>
-                  <span className="mb-1.5 block text-sm font-semibold text-[#0b1220]">Gallery</span>
+                  <span className="mb-1.5 block text-sm font-semibold text-foreground">Gallery</span>
                   <GalleryUploadField
                     value={form.gallery}
                     onChange={(next) => setForm((current) => ({ ...current, gallery: next }))}
@@ -479,11 +479,11 @@ export default function EventEditor({
             </section>
           </div>
 
-          <div className="flex flex-col border-t border-[rgba(11,18,32,0.06)] bg-[#fafafa] lg:min-h-0 lg:border-l lg:border-t-0">
-            <div className="flex items-center justify-between border-b border-[rgba(11,18,32,0.06)] px-5 py-4">
+          <div className="flex flex-col border-t border-line bg-surface-muted lg:min-h-0 lg:border-l lg:border-t-0">
+            <div className="flex items-center justify-between border-b border-line px-5 py-4">
               <div>
                 <h3 className="ego-eyebrow">Inventory</h3>
-                <h4 className="mt-1 text-base font-bold text-[#0b1220]">Ticket tiers</h4>
+                <h4 className="mt-1 text-base font-bold text-foreground">Ticket tiers</h4>
               </div>
               <button
                 type="button"
@@ -511,17 +511,17 @@ export default function EventEditor({
 
             <div className="space-y-3 p-5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
               {errors.ticketTiers && (
-                <div className="rounded-lg border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] px-3 py-2 text-xs font-semibold text-[#b91c1c]">
+                <div className="rounded-lg border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] dark:bg-[rgba(239,68,68,0.14)] px-3 py-2 text-xs font-semibold text-[#b91c1c]">
                   {errors.ticketTiers}
                 </div>
               )}
               {form.ticketTiers.map((tier, index) => (
                 <div
                   key={`${tier.id ?? "new"}-${index}`}
-                  className="rounded-xl border border-[rgba(11,18,32,0.08)] bg-white p-4"
+                  className="rounded-xl border border-line bg-surface p-4"
                 >
                   <div className="mb-3 flex items-center justify-between">
-                    <div className="text-xs font-bold uppercase tracking-wide text-[#6b7280]">
+                    <div className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
                       Tier {index + 1}
                     </div>
                     {form.ticketTiers.length > 1 && (
@@ -533,7 +533,7 @@ export default function EventEditor({
                             ticketTiers: current.ticketTiers.filter((_, tierIndex) => tierIndex !== index),
                           }))
                         }
-                        className="flex h-7 w-7 items-center justify-center rounded-md text-[#9aa3b2] transition hover:bg-[#fef2f2] hover:text-[#dc2626]"
+                        className="flex h-7 w-7 items-center justify-center rounded-md text-[#9aa3b2] transition hover:bg-[#fef2f2] dark:hover:bg-[rgba(239,68,68,0.14)] hover:text-[#dc2626]"
                         aria-label="Remove tier"
                       >
                         <Trash2 size={14} />
@@ -560,7 +560,7 @@ export default function EventEditor({
                       const errorMessage = errors[errorKey];
                       return (
                         <label key={field.key} className="block">
-                          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">
+                          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                             {field.label}
                             {field.required && <RequiredMark />}
                           </span>
@@ -581,7 +581,7 @@ export default function EventEditor({
                     })}
 
                     <label className="block">
-                      <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">
+                      <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                         Perks
                       </span>
                       <textarea
@@ -603,7 +603,7 @@ export default function EventEditor({
               ))}
             </div>
 
-            <div className="sticky bottom-0 z-10 flex gap-2 border-t border-[rgba(11,18,32,0.06)] bg-[#fafafa] p-4 lg:static">
+            <div className="sticky bottom-0 z-10 flex gap-2 border-t border-line bg-surface-muted p-4 lg:static">
               <button type="button" onClick={onClose} className="ego-btn-secondary flex-1">
                 Cancel
               </button>
@@ -696,20 +696,20 @@ function GalleryUploadField({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[rgba(11,18,32,0.15)] bg-[#fafafa] px-6 py-8 text-center transition hover:border-[var(--pp-gold)] hover:bg-[#fff7f3]"
+          className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line bg-surface-muted px-6 py-8 text-center transition hover:border-[var(--pp-gold)] hover:bg-[#fff7f3]"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fff1ea] text-[#c2410c]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]">
             <ImagePlus size={18} />
           </div>
-          <span className="text-sm font-semibold text-[#0b1220]">Upload gallery images</span>
-          <span className="text-xs text-[#6b7280]">Select one or more · PNG, JPG, WebP · 8 MB each</span>
+          <span className="text-sm font-semibold text-foreground">Upload gallery images</span>
+          <span className="text-xs text-muted-foreground">Select one or more · PNG, JPG, WebP · 8 MB each</span>
         </button>
       ) : (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {value.map((url, index) => (
             <div
               key={`${url}-${index}`}
-              className="group relative overflow-hidden rounded-xl border border-[rgba(11,18,32,0.08)] bg-[#0b1220]"
+              className="group relative overflow-hidden rounded-xl border border-line bg-[#0b1220]"
             >
               <img src={url} alt={`Gallery ${index + 1}`} className="h-28 w-full object-cover" />
               <button
@@ -725,7 +725,7 @@ function GalleryUploadField({
           {Array.from({ length: uploadingCount }).map((_, index) => (
             <div
               key={`uploading-${index}`}
-              className="flex h-28 items-center justify-center rounded-xl border border-dashed border-[rgba(11,18,32,0.15)] bg-[#fafafa]"
+              className="flex h-28 items-center justify-center rounded-xl border border-dashed border-line bg-surface-muted"
             >
               <Loader2 size={18} className="animate-spin text-[var(--pp-gold)]" />
             </div>
@@ -733,7 +733,7 @@ function GalleryUploadField({
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="flex h-28 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-[rgba(11,18,32,0.15)] bg-[#fafafa] text-[#6b7280] transition hover:border-[var(--pp-gold)] hover:bg-[#fff7f3] hover:text-[var(--pp-gold)]"
+            className="flex h-28 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-line bg-surface-muted text-muted-foreground transition hover:border-[var(--pp-gold)] hover:bg-[#fff7f3] dark:hover:bg-[rgba(245,158,11,0.10)] hover:text-[var(--pp-gold)]"
           >
             <Plus size={18} />
             <span className="text-xs font-semibold">Add more</span>
@@ -742,7 +742,7 @@ function GalleryUploadField({
       )}
 
       {error && (
-        <div className="rounded-lg border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] px-3 py-2 text-xs font-semibold text-[#b91c1c]">
+        <div className="rounded-lg border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] dark:bg-[rgba(239,68,68,0.14)] px-3 py-2 text-xs font-semibold text-[#b91c1c]">
           {error}
         </div>
       )}
@@ -808,7 +808,7 @@ function VideoUploadField({
       />
 
       {value ? (
-        <div className="relative overflow-hidden rounded-xl border border-[rgba(11,18,32,0.08)] bg-[#0b1220]">
+        <div className="relative overflow-hidden rounded-xl border border-line bg-[#0b1220]">
           <video src={value} controls preload="metadata" className="h-56 w-full bg-black object-contain" />
           <div className="flex items-center justify-between gap-2 bg-[#0b1220] p-3">
             <span className="truncate text-xs text-white/80">{value}</span>
@@ -836,29 +836,29 @@ function VideoUploadField({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className={`flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-[#fafafa] px-6 py-10 text-center transition hover:border-[var(--pp-gold)] hover:bg-[#fff7f3] disabled:cursor-not-allowed disabled:opacity-60 ${
-            externalError ? "border-[#dc2626]" : "border-[rgba(11,18,32,0.15)]"
+          className={`flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-surface-muted px-6 py-10 text-center transition hover:border-[var(--pp-gold)] hover:bg-[#fff7f3] dark:hover:bg-[rgba(245,158,11,0.10)] disabled:cursor-not-allowed disabled:opacity-60 ${
+            externalError ? "border-[#dc2626]" : "border-line"
           }`}
         >
           {uploading ? (
             <>
               <Loader2 size={22} className="animate-spin text-[var(--pp-gold)]" />
-              <span className="text-sm font-semibold text-[#0b1220]">Uploading trailer...</span>
+              <span className="text-sm font-semibold text-foreground">Uploading trailer...</span>
             </>
           ) : (
             <>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#fff1ea] text-[#c2410c]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]">
                 <Video size={20} />
               </div>
-              <span className="text-sm font-semibold text-[#0b1220]">Click to upload trailer video</span>
-              <span className="text-xs text-[#6b7280]">MP4, MOV, MPEG, M4V, or WebM · up to 100 MB</span>
+              <span className="text-sm font-semibold text-foreground">Click to upload trailer video</span>
+              <span className="text-xs text-muted-foreground">MP4, MOV, MPEG, M4V, or WebM · up to 100 MB</span>
             </>
           )}
         </button>
       )}
 
       {(error || externalError) && (
-        <div className="rounded-lg border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] px-3 py-2 text-xs font-semibold text-[#b91c1c]">
+        <div className="rounded-lg border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] dark:bg-[rgba(239,68,68,0.14)] px-3 py-2 text-xs font-semibold text-[#b91c1c]">
           {error ?? externalError}
         </div>
       )}
@@ -924,8 +924,8 @@ function ImageUploadField({
       />
 
       {value ? (
-        <div className="relative overflow-hidden rounded-xl border border-[rgba(11,18,32,0.08)] bg-[#0b1220]">
-          <img src={value} alt="Event cover" className="h-56 w-full object-cover" />
+        <div className="relative overflow-hidden rounded-xl border border-line bg-[#0b1220]">
+          <img src={value} alt="Screening cover" className="h-56 w-full object-cover" />
           <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/70 to-transparent p-3">
             <span className="truncate text-xs text-white/80">{value}</span>
             <div className="flex gap-2">
@@ -952,29 +952,29 @@ function ImageUploadField({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className={`flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-[#fafafa] px-6 py-10 text-center transition hover:border-[var(--pp-gold)] hover:bg-[#fff7f3] disabled:cursor-not-allowed disabled:opacity-60 ${
-            externalError ? "border-[#dc2626]" : "border-[rgba(11,18,32,0.15)]"
+          className={`flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed bg-surface-muted px-6 py-10 text-center transition hover:border-[var(--pp-gold)] hover:bg-[#fff7f3] dark:hover:bg-[rgba(245,158,11,0.10)] disabled:cursor-not-allowed disabled:opacity-60 ${
+            externalError ? "border-[#dc2626]" : "border-line"
           }`}
         >
           {uploading ? (
             <>
               <Loader2 size={22} className="animate-spin text-[var(--pp-gold)]" />
-              <span className="text-sm font-semibold text-[#0b1220]">Uploading...</span>
+              <span className="text-sm font-semibold text-foreground">Uploading...</span>
             </>
           ) : (
             <>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#fff1ea] text-[#c2410c]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]">
                 <ImagePlus size={20} />
               </div>
-              <span className="text-sm font-semibold text-[#0b1220]">Click to upload image</span>
-              <span className="text-xs text-[#6b7280]">PNG, JPG, or WebP · up to 8 MB</span>
+              <span className="text-sm font-semibold text-foreground">Click to upload image</span>
+              <span className="text-xs text-muted-foreground">PNG, JPG, or WebP · up to 8 MB</span>
             </>
           )}
         </button>
       )}
 
       {(error || externalError) && (
-        <div className="rounded-lg border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] px-3 py-2 text-xs font-semibold text-[#b91c1c]">
+        <div className="rounded-lg border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] dark:bg-[rgba(239,68,68,0.14)] px-3 py-2 text-xs font-semibold text-[#b91c1c]">
           {error ?? externalError}
         </div>
       )}

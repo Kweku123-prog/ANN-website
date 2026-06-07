@@ -25,8 +25,8 @@ import type {
 import { formatDateTime } from "../../../utils/format";
 
 const PERMISSION_LABELS: Record<AdminPermission, string> = {
-  "events:manage": "Manage events",
-  "events:approve": "Legacy event approvals",
+  "events:manage": "Manage screenings",
+  "events:approve": "Legacy screening approvals",
   "orders:view": "View orders",
   "tickets:scan": "Scan tickets",
   "tickets:issue": "Issue tickets in person",
@@ -209,8 +209,8 @@ export default function AdminTeamPage() {
     <div className="space-y-6">
       <div className="ego-surface flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-bold text-[#0b1220]">Team & permissions</h2>
-          <p className="text-sm text-[#6b7280]">
+          <h2 className="text-lg font-bold text-foreground">Team & permissions</h2>
+          <p className="text-sm text-muted-foreground">
             Define roles, invite collaborators, and control what each admin can access.
           </p>
         </div>
@@ -262,8 +262,8 @@ export default function AdminTeamPage() {
 
       {invites.filter((invite) => invite.status === "pending").length > 0 && (
         <div className="ego-surface overflow-hidden">
-          <div className="border-b border-[rgba(11,18,32,0.06)] px-6 py-4">
-            <h3 className="text-sm font-bold text-[#0b1220]">Pending invites</h3>
+          <div className="border-b border-line px-6 py-4">
+            <h3 className="text-sm font-bold text-foreground">Pending invites</h3>
           </div>
           <div className="ego-divide">
             {invites.map((invite) => (
@@ -272,8 +272,8 @@ export default function AdminTeamPage() {
                 className="grid gap-3 px-6 py-4 lg:grid-cols-[1.4fr_0.8fr_1fr_auto] lg:items-center"
               >
                 <div className="min-w-0">
-                  <div className="truncate text-sm font-semibold text-[#0b1220]">{invite.email}</div>
-                  <div className="text-xs text-[#6b7280]">
+                  <div className="truncate text-sm font-semibold text-foreground">{invite.email}</div>
+                  <div className="text-xs text-muted-foreground">
                     Invited by {invite.invitedByEmail || "system"} ·{" "}
                     {formatDateTime(invite.expiresAt)}
                   </div>
@@ -281,7 +281,7 @@ export default function AdminTeamPage() {
                 <div>
                   <span className={STATUS_BADGE[invite.status]}>{invite.status}</span>
                 </div>
-                <div className="text-xs text-[#6b7280]">
+                <div className="text-xs text-muted-foreground">
                   {roleLabel[invite.role] ?? invite.role}
                   {invite.permissions.length > 0 && (
                     <span> · {invite.permissions.length} extra perms</span>
@@ -315,9 +315,9 @@ export default function AdminTeamPage() {
       )}
 
       <div className="ego-surface overflow-hidden">
-        <div className="border-b border-[rgba(11,18,32,0.06)] px-6 py-4">
-          <h3 className="text-sm font-bold text-[#0b1220]">Admins</h3>
-          <p className="text-xs text-[#6b7280]">{members.length} active</p>
+        <div className="border-b border-line px-6 py-4">
+          <h3 className="text-sm font-bold text-foreground">Admins</h3>
+          <p className="text-xs text-muted-foreground">{members.length} active</p>
         </div>
         <div className="ego-divide">
           {members.map((member) => {
@@ -330,12 +330,12 @@ export default function AdminTeamPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <div className="truncate text-sm font-semibold text-[#0b1220]">
+                      <div className="truncate text-sm font-semibold text-foreground">
                         {member.name}
                       </div>
                       {isSelf && <span className="ego-badge ego-badge-brand">You</span>}
                     </div>
-                    <div className="truncate text-xs text-[#6b7280]">{member.email}</div>
+                    <div className="truncate text-xs text-muted-foreground">{member.email}</div>
                   </div>
 
                   <select
@@ -365,7 +365,7 @@ export default function AdminTeamPage() {
 
                 {member.role !== "super-admin" && (
                   <div>
-                    <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#6b7280]">
+                    <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                       <ShieldCheck size={12} /> Extra permissions
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -381,10 +381,10 @@ export default function AdminTeamPage() {
                             disabled={isInherited}
                             className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
                               isExplicit
-                                ? "border-[var(--pp-gold)] bg-[#fff1ea] text-[#c2410c]"
+                                ? "border-[var(--pp-gold)] bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]"
                                 : isInherited
-                                  ? "border-[rgba(11,18,32,0.06)] bg-[#f3f4f6] text-[#6b7280]"
-                                  : "border-[rgba(11,18,32,0.1)] bg-white text-[#5b6478] hover:bg-[#f3f4f6]"
+                                  ? "border-line bg-surface-muted text-muted-foreground"
+                                  : "border-line bg-surface text-muted-foreground hover:bg-surface-muted"
                             }`}
                             title={isInherited ? "Granted by role" : ""}
                           >
@@ -446,9 +446,9 @@ function RolesSection({
 
   return (
     <div className="ego-surface overflow-hidden">
-      <div className="border-b border-[rgba(11,18,32,0.06)] px-6 py-4">
-        <h3 className="text-sm font-bold text-[#0b1220]">Roles</h3>
-        <p className="text-xs text-[#6b7280]">{roles.length} configured · click to expand</p>
+      <div className="border-b border-line px-6 py-4">
+        <h3 className="text-sm font-bold text-foreground">Roles</h3>
+        <p className="text-xs text-muted-foreground">{roles.length} configured · click to expand</p>
       </div>
       <div className="ego-divide">
         {roles.map((role) => {
@@ -462,7 +462,7 @@ function RolesSection({
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <div className="text-sm font-semibold text-[#0b1220]">{role.label}</div>
+                    <div className="text-sm font-semibold text-foreground">{role.label}</div>
                     {role.isSystem && (
                       <span className="ego-badge ego-badge-neutral">System</span>
                     )}
@@ -472,7 +472,7 @@ function RolesSection({
                     </span>
                   </div>
                   {role.description && (
-                    <div className="mt-0.5 truncate text-xs text-[#6b7280]">{role.description}</div>
+                    <div className="mt-0.5 truncate text-xs text-muted-foreground">{role.description}</div>
                   )}
                 </div>
                 <div className="flex items-center gap-2">
@@ -516,8 +516,8 @@ function RolesSection({
                         key={permission}
                         className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
                           isOn
-                            ? "border-[var(--pp-gold)] bg-[#fff1ea] text-[#c2410c]"
-                            : "border-[rgba(11,18,32,0.08)] bg-[#fafafa] text-[#9aa3b2]"
+                            ? "border-[var(--pp-gold)] bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]"
+                            : "border-line bg-surface-muted text-[#9aa3b2]"
                         }`}
                       >
                         {PERMISSION_LABELS[permission]}
@@ -594,15 +594,15 @@ function RoleEditorDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-stretch bg-[rgba(11,18,32,0.5)] p-3 backdrop-blur-sm sm:p-6">
-      <div className="mx-auto flex w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-start justify-between border-b border-[rgba(11,18,32,0.06)] px-6 py-5">
+    <div className="fixed inset-0 z-50 flex items-stretch bg-black/60 p-3 backdrop-blur-md dark:bg-black/75 sm:p-6">
+      <div className="mx-auto flex w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl">
+        <div className="flex items-start justify-between border-b border-line px-6 py-5">
           <div>
             <span className="ego-badge ego-badge-brand">Role</span>
-            <h2 className="mt-2 text-xl font-bold tracking-tight text-[#0b1220]">
+            <h2 className="mt-2 text-xl font-bold tracking-tight text-foreground">
               {role ? "Edit role" : "New role"}
             </h2>
-            <p className="text-sm text-[#6b7280]">
+            <p className="text-sm text-muted-foreground">
               {role?.isSystem
                 ? "System role · the slug is locked but you can edit label, description, and permissions."
                 : "Pick the permissions you want this role to grant."}
@@ -611,7 +611,7 @@ function RoleEditorDialog({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#0b1220]"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-surface-muted hover:text-foreground"
             aria-label="Close"
           >
             <X size={18} />
@@ -620,7 +620,7 @@ function RoleEditorDialog({
 
         <div className="flex-1 space-y-4 overflow-y-auto px-6 py-6">
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#6b7280]">Role name</span>
+            <span className="mb-1 block text-xs font-semibold text-muted-foreground">Role name</span>
             <input
               type="text"
               value={label}
@@ -630,7 +630,7 @@ function RoleEditorDialog({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[#6b7280]">
+            <span className="mb-1 block text-xs font-semibold text-muted-foreground">
               Description <span className="font-normal">(optional)</span>
             </span>
             <input
@@ -643,7 +643,7 @@ function RoleEditorDialog({
           </label>
 
           <div>
-            <span className="mb-1 block text-xs font-semibold text-[#6b7280]">Permissions</span>
+            <span className="mb-1 block text-xs font-semibold text-muted-foreground">Permissions</span>
             <div className="flex flex-wrap gap-1.5">
               {ALL_PERMISSIONS.map((permission) => {
                 const isOn = permissions.includes(permission);
@@ -654,8 +654,8 @@ function RoleEditorDialog({
                     onClick={() => togglePermission(permission)}
                     className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
                       isOn
-                        ? "border-[var(--pp-gold)] bg-[#fff1ea] text-[#c2410c]"
-                        : "border-[rgba(11,18,32,0.1)] bg-white text-[#5b6478] hover:bg-[#f3f4f6]"
+                        ? "border-[var(--pp-gold)] bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]"
+                        : "border-line bg-surface text-muted-foreground hover:bg-surface-muted"
                     }`}
                   >
                     {PERMISSION_LABELS[permission]}
@@ -666,7 +666,7 @@ function RoleEditorDialog({
           </div>
         </div>
 
-        <div className="border-t border-[rgba(11,18,32,0.06)] bg-[#fafafa] px-6 py-4">
+        <div className="border-t border-line bg-surface-muted px-6 py-4">
           <div className="flex gap-2">
             <button type="button" onClick={onClose} className="ego-btn-secondary flex-1">
               Cancel
@@ -756,20 +756,20 @@ function InviteAdminDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-stretch bg-[rgba(11,18,32,0.5)] p-3 backdrop-blur-sm sm:p-6">
-      <div className="mx-auto flex w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-start justify-between border-b border-[rgba(11,18,32,0.06)] px-6 py-5">
+    <div className="fixed inset-0 z-50 flex items-stretch bg-black/60 p-3 backdrop-blur-md dark:bg-black/75 sm:p-6">
+      <div className="mx-auto flex w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl">
+        <div className="flex items-start justify-between border-b border-line px-6 py-5">
           <div>
             <span className="ego-badge ego-badge-brand">Team</span>
-            <h2 className="mt-2 text-xl font-bold tracking-tight text-[#0b1220]">Invite admin</h2>
-            <p className="text-sm text-[#6b7280]">
+            <h2 className="mt-2 text-xl font-bold tracking-tight text-foreground">Invite admin</h2>
+            <p className="text-sm text-muted-foreground">
               They'll get a link to set their own password.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#6b7280] transition hover:bg-[#f3f4f6] hover:text-[#0b1220]"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-surface-muted hover:text-foreground"
             aria-label="Close"
           >
             <X size={18} />
@@ -779,17 +779,17 @@ function InviteAdminDialog({
         <div className="flex-1 space-y-5 overflow-y-auto px-6 py-6">
           {issuedUrl ? (
             <div className="space-y-3">
-              <div className="rounded-xl border border-[rgba(4,120,87,0.18)] bg-[#ecfdf5] px-4 py-3 text-sm font-semibold text-[#047857]">
+              <div className="rounded-xl border border-[rgba(4,120,87,0.18)] bg-[#ecfdf5] dark:bg-[rgba(16,185,129,0.14)] px-4 py-3 text-sm font-semibold text-[#047857]">
                 Invite created. Share this link with the new admin.
               </div>
-              <div className="flex items-center gap-2 rounded-xl border border-[rgba(11,18,32,0.08)] bg-[#fafafa] p-2">
-                <Mail size={14} className="ml-1 shrink-0 text-[#6b7280]" />
-                <code className="flex-1 truncate font-mono text-xs text-[#0b1220]">{issuedUrl}</code>
+              <div className="flex items-center gap-2 rounded-xl border border-line bg-surface-muted p-2">
+                <Mail size={14} className="ml-1 shrink-0 text-muted-foreground" />
+                <code className="flex-1 truncate font-mono text-xs text-foreground">{issuedUrl}</code>
                 <button type="button" onClick={copyUrl} className="ego-btn-secondary !py-1.5 !px-3 text-xs">
                   {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? "Copied" : "Copy"}
                 </button>
               </div>
-              <p className="text-xs text-[#6b7280]">
+              <p className="text-xs text-muted-foreground">
                 The invite expires in 7 days. They can set their name and password when they open
                 the link.
               </p>
@@ -797,7 +797,7 @@ function InviteAdminDialog({
           ) : (
             <>
               <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-[#6b7280]">Email</span>
+                <span className="mb-1 block text-xs font-semibold text-muted-foreground">Email</span>
                 <input
                   type="email"
                   value={email}
@@ -808,7 +808,7 @@ function InviteAdminDialog({
               </label>
 
               <div>
-                <span className="mb-1 block text-xs font-semibold text-[#6b7280]">Role</span>
+                <span className="mb-1 block text-xs font-semibold text-muted-foreground">Role</span>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {roles.map((option) => (
                     <button
@@ -817,8 +817,8 @@ function InviteAdminDialog({
                       onClick={() => setRole(option.name)}
                       className={`rounded-xl border px-3 py-2 text-left text-sm font-semibold transition ${
                         role === option.name
-                          ? "border-[var(--pp-gold)] bg-[#fff1ea] text-[#c2410c]"
-                          : "border-[rgba(11,18,32,0.1)] bg-white text-[#5b6478] hover:bg-[#f3f4f6]"
+                          ? "border-[var(--pp-gold)] bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]"
+                          : "border-line bg-surface text-muted-foreground hover:bg-surface-muted"
                       }`}
                     >
                       <div>{option.label}</div>
@@ -834,7 +834,7 @@ function InviteAdminDialog({
 
               {role !== "super-admin" && (
                 <div>
-                  <span className="mb-1 block text-xs font-semibold text-[#6b7280]">
+                  <span className="mb-1 block text-xs font-semibold text-muted-foreground">
                     Extra permissions <span className="font-normal">(on top of role)</span>
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -847,8 +847,8 @@ function InviteAdminDialog({
                           onClick={() => togglePermission(permission)}
                           className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition ${
                             isOn
-                              ? "border-[var(--pp-gold)] bg-[#fff1ea] text-[#c2410c]"
-                              : "border-[rgba(11,18,32,0.1)] bg-white text-[#5b6478] hover:bg-[#f3f4f6]"
+                              ? "border-[var(--pp-gold)] bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]"
+                              : "border-line bg-surface text-muted-foreground hover:bg-surface-muted"
                           }`}
                         >
                           {PERMISSION_LABELS[permission]}
@@ -862,7 +862,7 @@ function InviteAdminDialog({
           )}
         </div>
 
-        <div className="border-t border-[rgba(11,18,32,0.06)] bg-[#fafafa] px-6 py-4">
+        <div className="border-t border-line bg-surface-muted px-6 py-4">
           {issuedUrl ? (
             <button type="button" onClick={onClose} className="ego-btn-primary w-full">
               Done
