@@ -1,9 +1,18 @@
 services:
   - type: web
-    name: ticket.paynowservices-1
+    name: ghana-cinema-train-front-end
     runtime: static
+    branch: main
+    autoDeployTrigger: commit
     buildCommand: npm ci && npm run build
     staticPublishPath: ./out
+    envVars:
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      - key: VITE_API_URL
+        sync: false
+      - key: VITE_SESSION_INACTIVITY_MINUTES
+        value: "30"
     # React Router routes like /admin must resolve to the SPA entrypoint on static hosting.
     routes:
       - type: rewrite
