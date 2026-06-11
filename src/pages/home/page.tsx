@@ -125,19 +125,21 @@ export default function HomePage() {
   }, [activeSlideIndex, heroSlides.length, isHeroMuted]);
 
   const activeHeroSlide = heroSlides[activeSlideIndex] ?? heroSlides[0];
+  const hasActiveHeroSlide = Boolean(activeHeroSlide);
+  const activeHeroTrailerVideo = activeHeroSlide?.trailerVideo;
 
   useEffect(() => {
-    if (!activeHeroSlide || activeHeroSlide.trailerVideo) return undefined;
+    if (!hasActiveHeroSlide || activeHeroTrailerVideo) return undefined;
 
     const imageSlideTimer = window.setTimeout(advanceHeroSlide, 5000);
     return () => window.clearTimeout(imageSlideTimer);
-  }, [activeHeroSlide?.trailerVideo, activeSlideIndex, advanceHeroSlide]);
+  }, [hasActiveHeroSlide, activeHeroTrailerVideo, activeSlideIndex, advanceHeroSlide]);
 
   return (
     <div className="min-h-screen">
       <Navbar />
 
-      <section className="relative flex min-h-[100svh] items-center overflow-hidden pb-14 pt-28 sm:pb-16 sm:pt-32 lg:pt-32">
+      <section className="relative flex min-h-[100svh] items-center overflow-hidden pb-72 pt-28 sm:pb-60 sm:pt-32 lg:pb-60 lg:pt-32">
         <div className="absolute inset-0">
           {heroSlides.map((slide, slideIndex) => (
             slide.trailerVideo ? (
@@ -190,30 +192,33 @@ export default function HomePage() {
           </button>
         )}
 
-        <div className="section-frame relative">
-          <div className="relative z-10">
-            <div className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-[var(--pp-gold-soft)] backdrop-blur sm:tracking-[0.28em]">
+        <div className="section-frame pointer-events-none absolute inset-x-0 bottom-6 z-20 sm:bottom-8 lg:bottom-10">
+          <div className="pointer-events-auto flex flex-col items-start gap-5">
+            <div className="inline-flex max-w-full items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-[var(--pp-gold-soft)] backdrop-blur sm:tracking-[0.28em]">
               <AdinkraSymbol name="nsoromma" className="h-4 w-4" />
               <span className="truncate">{activeHeroSlide?.meta ?? "Inspired by modern African ticketing platforms"}</span>
             </div>
-            <h1 className="max-w-4xl text-3xl font-bold leading-[1.1] text-white sm:text-4xl lg:text-5xl">
-              {activeHeroSlide?.title}
-            </h1>
-            <p className="mt-4 line-clamp-3 max-w-3xl text-base leading-7 text-slate-200 sm:text-lg sm:leading-8">
-              {activeHeroSlide?.detail}
-            </p>
 
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <div>
+              <h1 className="max-w-4xl text-3xl font-bold leading-[1.1] text-white sm:text-4xl lg:text-5xl">
+                {activeHeroSlide?.title}
+              </h1>
+              <p className="mt-4 line-clamp-3 max-w-3xl text-base leading-7 text-slate-200 sm:text-lg sm:leading-8">
+                {activeHeroSlide?.detail}
+              </p>
+            </div>
+
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
               <Link
                 to="/screenings"
-                className="pill-button gold-glow bg-[var(--pp-gold)] px-6 py-4 text-base text-[var(--pp-charcoal)]"
+                className="pill-button gold-glow justify-center bg-[var(--pp-gold)] px-6 py-4 text-base text-[var(--pp-charcoal)]"
               >
                 Explore screenings
                 <ArrowRight size={18} />
               </Link>
               <Link
                 to="/for-exhibitors"
-                className="pill-button bg-white/10 px-6 py-4 text-base text-white backdrop-blur hover:bg-white/20"
+                className="pill-button justify-center bg-white/10 px-6 py-4 text-base text-white backdrop-blur hover:bg-white/20"
               >
                 Sell tickets with us
                 <ArrowRight size={18} />
@@ -221,7 +226,7 @@ export default function HomePage() {
             </div>
 
             {heroSlides.length > 1 && (
-              <div className="mt-5 flex items-center gap-3" aria-label="Trailer slides">
+              <div className="flex items-center gap-3" aria-label="Trailer slides">
                 <button
                   type="button"
                   onClick={previousHeroSlide}
@@ -238,9 +243,7 @@ export default function HomePage() {
                       type="button"
                       onClick={() => setActiveSlideIndex(slideIndex)}
                       className={`h-2.5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-[var(--pp-gold)] ${
-                        slideIndex === activeSlideIndex
-                          ? "w-8 bg-[var(--pp-gold)]"
-                          : "w-2.5 bg-white/45 hover:bg-white/75"
+                        slideIndex === activeSlideIndex ? "w-8 bg-[var(--pp-gold)]" : "w-2.5 bg-white/45 hover:bg-white/75"
                       }`}
                       aria-label={`Show ${slide.title} trailer`}
                       aria-current={slideIndex === activeSlideIndex ? "true" : undefined}
