@@ -58,7 +58,7 @@ export default function AdminScannerPage() {
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const inFlightRef = useRef(false);
   const lastScanRef = useRef<{ code: string; eventId: string; at: number } | null>(null);
-  const canScan = admin?.role === "super-admin" || admin?.role === "organizer";
+  const canScan = Boolean(admin?.effectivePermissions?.includes("tickets:scan"));
 
   useEffect(() => {
     if (!token || !canScan) {
@@ -178,7 +178,7 @@ export default function AdminScannerPage() {
         <ShieldAlert size={34} className="mx-auto text-[#b91c1c]" />
         <h2 className="mt-3 text-lg font-bold text-foreground">Scanner access unavailable</h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-          Ticket check-in is only available to exhibitors and super admins.
+          Ticket check-in is only available to invited scanner accounts.
         </p>
       </div>
     );

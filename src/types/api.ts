@@ -48,6 +48,7 @@ export interface EventItem {
   highlights: string[];
   organizerName: string;
   organizerEmail: string;
+  organizerId?: string | null;
   sponsor?: string;
   capacity: number;
   ticketTiers: TicketTier[];
@@ -137,12 +138,35 @@ export interface AdminRoleDefinition {
 export type AdminPermission =
   | "events:manage"
   | "events:approve"
+  | "stats:view"
   | "orders:view"
   | "tickets:scan"
   | "tickets:issue"
   | "users:view"
+  | "catalog:manage"
   | "team:manage"
   | "organizers:review";
+
+export interface EventCategory {
+  id: string;
+  name: string;
+  description: string;
+  active: boolean;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface AdminVenue {
+  id: string;
+  name: string;
+  city: string;
+  address: string;
+  capacity: number;
+  notes: string;
+  active: boolean;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
 
 export type OrganizerApplicationStatus = "pending" | "approved" | "rejected";
 
@@ -172,11 +196,18 @@ export interface AdminAccount {
   role: AdminRole;
   permissions?: AdminPermission[];
   effectivePermissions?: AdminPermission[];
+  eventScopes?: AdminEventScope[];
+}
+
+export interface AdminEventScope {
+  eventId: string;
+  permissions: AdminPermission[];
 }
 
 export interface AdminTeamMember extends AdminAccount {
   permissions: AdminPermission[];
   effectivePermissions: AdminPermission[];
+  eventScopes: AdminEventScope[];
   invitedBy: string | null;
   createdAt: string | null;
   updatedAt: string | null;
@@ -187,6 +218,8 @@ export interface AdminInvite {
   email: string;
   role: AdminRole;
   permissions: AdminPermission[];
+  eventScopes: AdminEventScope[];
+  token?: string;
   invitedBy: string;
   invitedByEmail: string;
   expiresAt: string;

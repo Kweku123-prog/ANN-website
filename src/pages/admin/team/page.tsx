@@ -21,26 +21,31 @@ import type {
   AdminRole,
   AdminRoleDefinition,
   AdminTeamMember,
+  EventItem,
 } from "../../../types/api";
 import { formatDateTime } from "../../../utils/format";
 
 const PERMISSION_LABELS: Record<AdminPermission, string> = {
   "events:manage": "Manage screenings",
   "events:approve": "Legacy screening approvals",
+  "stats:view": "View screening stats",
   "orders:view": "View orders",
   "tickets:scan": "Scan tickets",
   "tickets:issue": "Issue tickets in person",
   "users:view": "View users",
+  "catalog:manage": "Manage venues & categories",
   "team:manage": "Manage team & roles",
   "organizers:review": "Review exhibitor applications",
 };
 
 const ALL_PERMISSIONS: AdminPermission[] = [
   "events:manage",
+  "stats:view",
   "orders:view",
   "tickets:scan",
   "tickets:issue",
   "users:view",
+  "catalog:manage",
   "team:manage",
   "organizers:review",
 ];
@@ -51,6 +56,22 @@ const STATUS_BADGE: Record<AdminInvite["status"], string> = {
   revoked: "ego-badge ego-badge-neutral",
   expired: "ego-badge ego-badge-danger",
 };
+
+const ORGANIZER_COLLABORATOR_ROLES = new Set(["scanner", "producer", "content-owner"]);
+
+function roleAccessLabel(role: string) {
+  if (role === "scanner") return "Scanner access";
+  if (role === "producer") return "Producer stats";
+  if (role === "content-owner") return "Content owner stats";
+  return "Admin access";
+}
+
+function eventScopeSummary(scopes: Array<{ eventId: string }>, events: EventItem[]) {
+  if (!scopes.length) return "";
+  const eventNames = new Map(events.map((event) => [event.id, event.title]));
+  const names = scopes.map((scope) => eventNames.get(scope.eventId) ?? "Assigned screening");
+  return names.length > 3 ? `${names.slice(0, 3).join(", ")} +${names.length - 3}` : names.join(", ");
+}
 
 function buildInviteUrl(token: string) {
   return `${window.location.origin}/admin/invite/${token}`;
@@ -75,12 +96,14 @@ export default function AdminTeamPage() {
   const [members, setMembers] = useState<AdminTeamMember[]>([]);
   const [invites, setInvites] = useState<AdminInvite[]>([]);
   const [roles, setRoles] = useState<AdminRoleDefinition[]>([]);
+  const [events, setEvents] = useState<EventItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [isRoleEditorOpen, setIsRoleEditorOpen] = useState(false);
   const [editingRole, setEditingRole] = useState<AdminRoleDefinition | null>(null);
   const [lastInviteUrl, setLastInviteUrl] = useState<string | null>(null);
   const [copiedInviteId, setCopiedInviteId] = useState<string | null>(null);
+  const isOrganizer = admin?.role === "organizer";
 
   const roleLabel = useMemo(() => {
     const map: Record<string, string> = {};
@@ -101,6 +124,13 @@ export default function AdminTeamPage() {
       setMembers(teamResponse.admins);
       setInvites(invitesResponse.invites);
       setRoles(rolesResponse.roles);
+      const canLoadEvents = admin?.effectivePermissions?.some((permission) =>
+        ["events:manage", "stats:view", "tickets:scan"].includes(permission)
+      );
+      if (canLoadEvents) {
+        const eventsResponse = await adminApi.listEvents(token);
+        setEvents(eventsResponse.events);
+      }
     } catch (requestError) {
       showToast(
         requestError instanceof Error ? requestError.message : "Could not load team",
@@ -211,20 +241,24 @@ export default function AdminTeamPage() {
         <div>
           <h2 className="text-lg font-bold text-foreground">Team & permissions</h2>
           <p className="text-sm text-muted-foreground">
-            Define roles, invite collaborators, and control what each admin can access.
+            {isOrganizer
+              ? "Invite gate scanners and content collaborators for your screenings."
+              : "Define roles, invite collaborators, and control what each admin can access."}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setEditingRole(null);
-              setIsRoleEditorOpen(true);
-            }}
-            className="ego-btn-secondary"
-          >
-            <Plus size={15} /> New role
-          </button>
+          {!isOrganizer && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingRole(null);
+                setIsRoleEditorOpen(true);
+              }}
+              className="ego-btn-secondary"
+            >
+              <Plus size={15} /> New role
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -233,32 +267,34 @@ export default function AdminTeamPage() {
             }}
             className="ego-btn-primary"
           >
-            <UserPlus size={15} /> Invite admin
+            <UserPlus size={15} /> {isOrganizer ? "Invite collaborator" : "Invite admin"}
           </button>
         </div>
       </div>
 
-      <RolesSection
-        roles={roles}
-        onEdit={(role) => {
-          setEditingRole(role);
-          setIsRoleEditorOpen(true);
-        }}
-        onDelete={async (role) => {
-          if (!token) return;
-          if (!window.confirm(`Delete the "${role.label}" role?`)) return;
-          try {
-            await adminApi.deleteRole(token, role.id);
-            await refreshRoles();
-            showToast(`Deleted ${role.label}`, "success");
-          } catch (requestError) {
-            showToast(
-              requestError instanceof Error ? requestError.message : "Could not delete role",
-              "error"
-            );
-          }
-        }}
-      />
+      {!isOrganizer && (
+        <RolesSection
+          roles={roles}
+          onEdit={(role) => {
+            setEditingRole(role);
+            setIsRoleEditorOpen(true);
+          }}
+          onDelete={async (role) => {
+            if (!token) return;
+            if (!window.confirm(`Delete the "${role.label}" role?`)) return;
+            try {
+              await adminApi.deleteRole(token, role.id);
+              await refreshRoles();
+              showToast(`Deleted ${role.label}`, "success");
+            } catch (requestError) {
+              showToast(
+                requestError instanceof Error ? requestError.message : "Could not delete role",
+                "error"
+              );
+            }
+          }}
+        />
+      )}
 
       {invites.filter((invite) => invite.status === "pending").length > 0 && (
         <div className="ego-surface overflow-hidden">
@@ -286,13 +322,16 @@ export default function AdminTeamPage() {
                   {invite.permissions.length > 0 && (
                     <span> · {invite.permissions.length} extra perms</span>
                   )}
+                  {eventScopeSummary(invite.eventScopes, events) && (
+                    <span> · {eventScopeSummary(invite.eventScopes, events)}</span>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   {invite.status === "pending" && (
                     <>
                       <button
                         type="button"
-                        onClick={() => copyInviteLink(invite.id, invite.id)}
+                        onClick={() => copyInviteLink(invite.token ?? invite.id, invite.id)}
                         className="ego-btn-secondary !py-1.5 !px-3 text-xs"
                       >
                         {copiedInviteId === invite.id ? <Check size={13} /> : <Copy size={13} />}
@@ -338,18 +377,22 @@ export default function AdminTeamPage() {
                     <div className="truncate text-xs text-muted-foreground">{member.email}</div>
                   </div>
 
-                  <select
-                    value={member.role}
-                    onChange={(event) => handleRoleChange(member.id, event.target.value)}
-                    className="ego-input !w-auto !py-1.5 text-xs"
-                    disabled={isSelf}
-                  >
-                    {roles.map((role) => (
-                      <option key={role.id} value={role.name}>
-                        {role.label}
-                      </option>
-                    ))}
-                  </select>
+                  {isOrganizer ? (
+                    <span className="ego-badge ego-badge-neutral">{roleAccessLabel(member.role)}</span>
+                  ) : (
+                    <select
+                      value={member.role}
+                      onChange={(event) => handleRoleChange(member.id, event.target.value)}
+                      className="ego-input !w-auto !py-1.5 text-xs"
+                      disabled={isSelf}
+                    >
+                      {roles.map((role) => (
+                        <option key={role.id} value={role.name}>
+                          {role.label}
+                        </option>
+                      ))}
+                    </select>
+                  )}
 
                   {!isSelf && (
                     <button
@@ -363,7 +406,16 @@ export default function AdminTeamPage() {
                   )}
                 </div>
 
-                {member.role !== "super-admin" && (
+                {isOrganizer && member.eventScopes.length > 0 && (
+                  <div className="rounded-xl border border-line bg-surface-muted px-4 py-3 text-xs text-muted-foreground">
+                    Assigned to{" "}
+                    <span className="font-semibold text-foreground">
+                      {eventScopeSummary(member.eventScopes, events)}
+                    </span>
+                  </div>
+                )}
+
+                {!isOrganizer && member.role !== "super-admin" && (
                   <div>
                     <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                       <ShieldCheck size={12} /> Extra permissions
@@ -411,6 +463,8 @@ export default function AdminTeamPage() {
       {isInviteOpen && (
         <InviteAdminDialog
           roles={roles}
+          events={events}
+          isOrganizer={isOrganizer}
           existingInviteUrl={lastInviteUrl}
           onClose={() => setIsInviteOpen(false)}
           onCreated={(invite, inviteToken) => {
@@ -688,11 +742,15 @@ function RoleEditorDialog({
 
 function InviteAdminDialog({
   roles,
+  events,
+  isOrganizer,
   existingInviteUrl,
   onClose,
   onCreated,
 }: {
   roles: AdminRoleDefinition[];
+  events: EventItem[];
+  isOrganizer: boolean;
   existingInviteUrl: string | null;
   onClose: () => void;
   onCreated: (invite: AdminInvite, inviteToken: string) => void;
@@ -700,9 +758,16 @@ function InviteAdminDialog({
   const { token } = useAdminAuth();
   const { showToast } = useToast();
   const [email, setEmail] = useState("");
-  const defaultRole = roles.find((role) => role.name === "manager") ?? roles[0];
+  const availableRoles = isOrganizer
+    ? roles.filter((option) => ORGANIZER_COLLABORATOR_ROLES.has(option.name))
+    : roles;
+  const defaultRole =
+    (isOrganizer
+      ? availableRoles.find((option) => option.name === "scanner")
+      : availableRoles.find((option) => option.name === "manager")) ?? availableRoles[0];
   const [role, setRole] = useState<string>(defaultRole?.name ?? "manager");
   const [permissions, setPermissions] = useState<AdminPermission[]>([]);
+  const [selectedEventIds, setSelectedEventIds] = useState<string[]>(events[0]?.id ? [events[0].id] : []);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [issuedUrl, setIssuedUrl] = useState<string | null>(existingInviteUrl);
   const [copied, setCopied] = useState(false);
@@ -721,13 +786,18 @@ function InviteAdminDialog({
       showToast("Email is required", "error");
       return;
     }
+    if (isOrganizer && selectedEventIds.length === 0) {
+      showToast("Select a screening for this collaborator", "error");
+      return;
+    }
 
     setIsSubmitting(true);
     try {
       const { invite, token: inviteToken } = await adminApi.createInvite(token, {
         email: email.trim(),
         role: role as AdminRole,
-        permissions: role === "super-admin" ? [] : permissions,
+        permissions: isOrganizer || role === "super-admin" ? [] : permissions,
+        eventIds: isOrganizer ? selectedEventIds : undefined,
       });
       const url = buildInviteUrl(inviteToken);
       setIssuedUrl(url);
@@ -761,9 +831,13 @@ function InviteAdminDialog({
         <div className="flex items-start justify-between border-b border-line px-6 py-5">
           <div>
             <span className="ego-badge ego-badge-brand">Team</span>
-            <h2 className="mt-2 text-xl font-bold tracking-tight text-foreground">Invite admin</h2>
+            <h2 className="mt-2 text-xl font-bold tracking-tight text-foreground">
+              {isOrganizer ? "Invite collaborator" : "Invite admin"}
+            </h2>
             <p className="text-sm text-muted-foreground">
-              They'll get a link to set their own password.
+              {isOrganizer
+                ? "They'll get access only to the screening you assign."
+                : "They'll get a link to set their own password."}
             </p>
           </div>
           <button
@@ -808,13 +882,18 @@ function InviteAdminDialog({
               </label>
 
               <div>
-                <span className="mb-1 block text-xs font-semibold text-muted-foreground">Role</span>
+                <span className="mb-1 block text-xs font-semibold text-muted-foreground">
+                  {isOrganizer ? "Access type" : "Role"}
+                </span>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {roles.map((option) => (
+                  {availableRoles.map((option) => (
                     <button
                       key={option.id}
                       type="button"
-                      onClick={() => setRole(option.name)}
+                      onClick={() => {
+                        setRole(option.name);
+                        if (isOrganizer) setPermissions([]);
+                      }}
                       className={`rounded-xl border px-3 py-2 text-left text-sm font-semibold transition ${
                         role === option.name
                           ? "border-[var(--pp-gold)] bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]"
@@ -832,7 +911,44 @@ function InviteAdminDialog({
                 </div>
               </div>
 
-              {role !== "super-admin" && (
+              {isOrganizer && (
+                <div>
+                  <span className="mb-1 block text-xs font-semibold text-muted-foreground">Screening</span>
+                  {events.length === 0 ? (
+                    <div className="rounded-xl border border-line bg-surface-muted px-4 py-3 text-sm text-muted-foreground">
+                      Create a screening before inviting collaborators.
+                    </div>
+                  ) : (
+                    <div className="max-h-56 space-y-2 overflow-y-auto rounded-xl border border-line bg-surface p-2">
+                      {events.map((event) => {
+                        const selected = selectedEventIds.includes(event.id);
+                        return (
+                          <button
+                            key={event.id}
+                            type="button"
+                            onClick={() => setSelectedEventIds([event.id])}
+                            className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left transition ${
+                              selected
+                                ? "border-[var(--pp-gold)] bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)]"
+                                : "border-transparent hover:bg-surface-muted"
+                            }`}
+                          >
+                            <img src={event.image} alt="" className="h-10 w-12 rounded-md object-cover" />
+                            <div className="min-w-0 flex-1">
+                              <div className="truncate text-sm font-semibold text-foreground">{event.title}</div>
+                              <div className="truncate text-xs text-muted-foreground">
+                                {event.venue}, {event.city}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {!isOrganizer && role !== "super-admin" && (
                 <div>
                   <span className="mb-1 block text-xs font-semibold text-muted-foreground">
                     Extra permissions <span className="font-normal">(on top of role)</span>
@@ -875,7 +991,7 @@ function InviteAdminDialog({
               <button
                 type="button"
                 onClick={handleSubmit}
-                disabled={isSubmitting}
+                disabled={isSubmitting || (isOrganizer && selectedEventIds.length === 0)}
                 className="ego-btn-primary flex-1"
               >
                 {isSubmitting ? "Creating..." : "Create invite"}

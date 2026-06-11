@@ -5,8 +5,10 @@ import type {
   AdminRole,
   AdminRoleDefinition,
   AdminTeamMember,
+  AdminVenue,
   CustomerAccount,
   DashboardSummary,
+  EventCategory,
   EventDashboard,
   EventApprovalStatus,
   EventItem,
@@ -303,13 +305,77 @@ export const adminApi = {
   },
   listUsers: (token: string, range?: SignupRange) =>
     request<UsersDashboard>(`/admin/users${queryString({ range })}`, { token }),
+  listCatalog: (token: string) =>
+    request<{ categories: EventCategory[]; venues: AdminVenue[] }>("/admin/catalog", { token }),
+  createCategory: (
+    token: string,
+    payload: { name: string; description?: string; active?: boolean }
+  ) =>
+    request<{ category: EventCategory }>("/admin/categories", {
+      token,
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  updateCategory: (
+    token: string,
+    id: string,
+    payload: { name?: string; description?: string; active?: boolean }
+  ) =>
+    request<{ category: EventCategory }>(`/admin/categories/${id}`, {
+      token,
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  deleteCategory: (token: string, id: string) =>
+    request<void>(`/admin/categories/${id}`, {
+      token,
+      method: "DELETE",
+    }),
+  createVenue: (
+    token: string,
+    payload: {
+      name: string;
+      city: string;
+      address: string;
+      capacity?: number;
+      notes?: string;
+      active?: boolean;
+    }
+  ) =>
+    request<{ venue: AdminVenue }>("/admin/venues", {
+      token,
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  updateVenue: (
+    token: string,
+    id: string,
+    payload: {
+      name?: string;
+      city?: string;
+      address?: string;
+      capacity?: number;
+      notes?: string;
+      active?: boolean;
+    }
+  ) =>
+    request<{ venue: AdminVenue }>(`/admin/venues/${id}`, {
+      token,
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  deleteVenue: (token: string, id: string) =>
+    request<void>(`/admin/venues/${id}`, {
+      token,
+      method: "DELETE",
+    }),
   listTeam: (token: string) =>
     request<{ admins: AdminTeamMember[] }>("/admin/team", { token }),
   listInvites: (token: string) =>
     request<{ invites: AdminInvite[] }>("/admin/invites", { token }),
   createInvite: (
     token: string,
-    payload: { email: string; role: AdminRole; permissions?: AdminPermission[] }
+    payload: { email: string; role: AdminRole; permissions?: AdminPermission[]; eventIds?: string[] }
   ) =>
     request<{ invite: AdminInvite; token: string }>("/admin/invites", {
       token,

@@ -8,6 +8,7 @@ import {
   ReceiptText,
   Search,
   ShieldCheck,
+  Tags,
   UserCheck,
   Users,
   X,
@@ -40,9 +41,9 @@ const navItems: Array<{
     label: "Check-in",
     icon: QrCode,
     permission: "tickets:scan",
-    roles: ["super-admin", "organizer"],
   },
   { to: "/admin/users", label: "Users", icon: Users, permission: "users:view" },
+  { to: "/admin/catalog", label: "Venues & categories", icon: Tags, permission: "catalog:manage" },
   {
     to: "/admin/exhibitor-applications",
     label: "Exhibitor applications",
@@ -72,6 +73,10 @@ const pageTitles: Record<string, { title: string; subtitle: string }> = {
   "/admin/users": {
     title: "Users",
     subtitle: "Customers who've signed up and their order activity.",
+  },
+  "/admin/catalog": {
+    title: "Venues & categories",
+    subtitle: "Manage reusable screening locations and customer-facing categories.",
   },
   "/admin/team": {
     title: "Team",

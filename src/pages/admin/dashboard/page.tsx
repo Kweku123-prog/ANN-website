@@ -96,7 +96,7 @@ function tooltipFormatter(value: unknown, name: unknown) {
 }
 
 export default function AdminDashboardPage() {
-  const { token } = useAdminAuth();
+  const { admin, token } = useAdminAuth();
   const [draftFilters, setDraftFilters] = useState<DashboardFilters>(() => defaultDashboardFilters());
   const [activeFilters, setActiveFilters] = useState<DashboardFilters>(() => defaultDashboardFilters());
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
@@ -152,6 +152,7 @@ export default function AdminDashboardPage() {
     }));
   const orderBreakdown = summary?.orderStatusBreakdown ?? [];
   const orderBreakdownTotal = orderBreakdown.reduce((sum, item) => sum + item.count, 0);
+  const canViewOrders = Boolean(admin?.effectivePermissions?.includes("orders:view"));
 
   const stats = [
     {
@@ -503,55 +504,57 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="ego-surface overflow-hidden">
-          <div className="flex items-center justify-between border-b border-line px-6 py-5">
-            <div>
-              <h2 className="text-lg font-bold text-foreground">Recent orders</h2>
-              <p className="text-sm text-muted-foreground">Latest buyer activity in the selected window</p>
+        {canViewOrders && (
+          <div className="ego-surface overflow-hidden">
+            <div className="flex items-center justify-between border-b border-line px-6 py-5">
+              <div>
+                <h2 className="text-lg font-bold text-foreground">Recent orders</h2>
+                <p className="text-sm text-muted-foreground">Latest buyer activity in the selected window</p>
+              </div>
+              <Link to="/admin/orders" className="ego-btn-ghost text-sm text-[var(--pp-gold)]">
+                View all <ArrowUpRight size={14} />
+              </Link>
             </div>
-            <Link to="/admin/orders" className="ego-btn-ghost text-sm text-[var(--pp-gold)]">
-              View all <ArrowUpRight size={14} />
-            </Link>
-          </div>
-          <div className="ego-divide">
-            {(summary?.recentOrders ?? []).slice(0, 6).map((order) => {
-              const checkedIn = (order.tickets ?? []).filter((ticket) => ticket.status === "checked-in").length;
-              const total = (order.tickets ?? []).length;
-              return (
-                <div key={order.reference} className="px-6 py-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-foreground">
-                        {order.customer?.name || "Legacy customer"}
+            <div className="ego-divide">
+              {(summary?.recentOrders ?? []).slice(0, 6).map((order) => {
+                const checkedIn = (order.tickets ?? []).filter((ticket) => ticket.status === "checked-in").length;
+                const total = (order.tickets ?? []).length;
+                return (
+                  <div key={order.reference} className="px-6 py-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-semibold text-foreground">
+                          {order.customer?.name || "Legacy customer"}
+                        </div>
+                        <div className="mt-0.5 truncate text-xs text-muted-foreground">
+                          {order.event?.title || "Legacy order"}
+                        </div>
                       </div>
-                      <div className="mt-0.5 truncate text-xs text-muted-foreground">
-                        {order.event?.title || "Legacy order"}
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-sm font-bold text-foreground">{formatCurrency(order.total)}</div>
-                      <div className="mt-0.5 text-[11px] uppercase tracking-wide text-[#9aa3b2]">
-                        {order.reference}
+                      <div className="text-right">
+                        <div className="text-sm font-bold text-foreground">{formatCurrency(order.total)}</div>
+                        <div className="mt-0.5 text-[11px] uppercase tracking-wide text-[#9aa3b2]">
+                          {order.reference}
+                        </div>
                       </div>
                     </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <span className={badgeFor(order.paymentStatus)}>{order.paymentStatus}</span>
+                      <span className="ego-badge ego-badge-neutral">
+                        {checkedIn}/{total} checked in
+                      </span>
+                      <span className="ml-auto text-[11px] text-[#9aa3b2]">
+                        {formatDateTime(order.createdAt)}
+                      </span>
+                    </div>
                   </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <span className={badgeFor(order.paymentStatus)}>{order.paymentStatus}</span>
-                    <span className="ego-badge ego-badge-neutral">
-                      {checkedIn}/{total} checked in
-                    </span>
-                    <span className="ml-auto text-[11px] text-[#9aa3b2]">
-                      {formatDateTime(order.createdAt)}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-            {(!summary || summary.recentOrders.length === 0) && (
-              <div className="px-6 py-10 text-center text-sm text-muted-foreground">No orders yet.</div>
-            )}
+                );
+              })}
+              {(!summary || summary.recentOrders.length === 0) && (
+                <div className="px-6 py-10 text-center text-sm text-muted-foreground">No orders yet.</div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

@@ -92,7 +92,7 @@ function eventBadgeFor(status?: string) {
 
 export default function AdminEventDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { token } = useAdminAuth();
+  const { admin, token } = useAdminAuth();
   const { showToast } = useToast();
   const [data, setData] = useState<EventDashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -157,6 +157,8 @@ export default function AdminEventDetailPage() {
   }));
   const orderStatusTotal = orderStatusBreakdown.reduce((sum, item) => sum + item.count, 0);
   const ticketStatusTotal = ticketStatusBreakdown.reduce((sum, item) => sum + item.count, 0);
+  const canIssueTickets = Boolean(admin?.effectivePermissions?.includes("tickets:issue"));
+  const canViewOrders = Boolean(admin?.effectivePermissions?.includes("orders:view"));
 
   const kpis = [
     {
@@ -200,9 +202,11 @@ export default function AdminEventDetailPage() {
         >
           <ArrowLeft size={14} /> Back to screenings
         </Link>
-        <button type="button" onClick={() => setIsIssueOpen(true)} className="ego-btn-primary">
-          <Printer size={15} /> Issue tickets
-        </button>
+        {canIssueTickets && (
+          <button type="button" onClick={() => setIsIssueOpen(true)} className="ego-btn-primary">
+            <Printer size={15} /> Issue tickets
+          </button>
+        )}
       </div>
 
       <div className="ego-surface overflow-hidden">
@@ -453,66 +457,70 @@ export default function AdminEventDetailPage() {
         </div>
       </div>
 
-      <div className="ego-surface overflow-hidden">
-        <div className="border-b border-line px-6 py-5">
-          <h2 className="text-lg font-bold text-foreground">Recent orders</h2>
-          <p className="text-sm text-muted-foreground">Latest buyer activity for this screening</p>
-        </div>
-        {recentOrders.length === 0 ? (
-          <div className="px-6 py-12 text-center">
-            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-surface-muted text-muted-foreground">
-              <Receipt size={18} />
+      {canViewOrders && (
+        <div className="ego-surface overflow-hidden">
+          <div className="border-b border-line px-6 py-5">
+            <h2 className="text-lg font-bold text-foreground">Recent orders</h2>
+            <p className="text-sm text-muted-foreground">Latest buyer activity for this screening</p>
+          </div>
+          {recentOrders.length === 0 ? (
+            <div className="px-6 py-12 text-center">
+              <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-surface-muted text-muted-foreground">
+                <Receipt size={18} />
+              </div>
+              <p className="text-sm text-muted-foreground">No orders for this screening yet.</p>
             </div>
-            <p className="text-sm text-muted-foreground">No orders for this screening yet.</p>
-          </div>
-        ) : (
-          <div className="ego-divide">
-            {recentOrders.map((order) => {
-              const tickets = order.tickets ?? [];
-              const checkedIn = tickets.filter((ticket) => ticket.status === "checked-in").length;
-              return (
-                <div
-                  key={order.reference}
-                  className="grid gap-3 px-6 py-4 transition hover:bg-surface-muted lg:grid-cols-[1.4fr_1fr_0.7fr_0.9fr] lg:items-center"
-                >
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold text-foreground">
-                      {order.customer?.name || "Legacy customer"}
+          ) : (
+            <div className="ego-divide">
+              {recentOrders.map((order) => {
+                const tickets = order.tickets ?? [];
+                const checkedIn = tickets.filter((ticket) => ticket.status === "checked-in").length;
+                return (
+                  <div
+                    key={order.reference}
+                    className="grid gap-3 px-6 py-4 transition hover:bg-surface-muted lg:grid-cols-[1.4fr_1fr_0.7fr_0.9fr] lg:items-center"
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-semibold text-foreground">
+                        {order.customer?.name || "Legacy customer"}
+                      </div>
+                      <div className="truncate text-xs text-muted-foreground">
+                        {order.customer?.email || "—"}
+                      </div>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <span className="ego-badge ego-badge-brand">{order.reference}</span>
+                        <span className={paymentBadgeFor(order.paymentStatus)}>{order.paymentStatus}</span>
+                      </div>
                     </div>
-                    <div className="truncate text-xs text-muted-foreground">
-                      {order.customer?.email || "—"}
+                    <div className="text-sm text-muted-foreground">
+                      {tickets.length} ticket{tickets.length === 1 ? "" : "s"}
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <span className="ego-badge ego-badge-success">{checkedIn} in</span>
+                        <span className="ego-badge ego-badge-neutral">
+                          {tickets.length - checkedIn} pending
+                        </span>
+                      </div>
                     </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                      <span className="ego-badge ego-badge-brand">{order.reference}</span>
-                      <span className={paymentBadgeFor(order.paymentStatus)}>{order.paymentStatus}</span>
-                    </div>
+                    <div className="text-sm font-bold text-foreground">{formatCurrency(order.total)}</div>
+                    <div className="text-xs text-muted-foreground">{formatDateTime(order.createdAt)}</div>
                   </div>
-                  <div className="text-sm text-muted-foreground">
-                    {tickets.length} ticket{tickets.length === 1 ? "" : "s"}
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                      <span className="ego-badge ego-badge-success">{checkedIn} in</span>
-                      <span className="ego-badge ego-badge-neutral">
-                        {tickets.length - checkedIn} pending
-                      </span>
-                    </div>
-                  </div>
-                  <div className="text-sm font-bold text-foreground">{formatCurrency(order.total)}</div>
-                  <div className="text-xs text-muted-foreground">{formatDateTime(order.createdAt)}</div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
-      <IssueTicketsDialog
-        event={event}
-        isOpen={isIssueOpen}
-        onClose={() => setIsIssueOpen(false)}
-        onIssued={() => {
-          void load();
-        }}
-      />
+      {canIssueTickets && (
+        <IssueTicketsDialog
+          event={event}
+          isOpen={isIssueOpen}
+          onClose={() => setIsIssueOpen(false)}
+          onIssued={() => {
+            void load();
+          }}
+        />
+      )}
     </div>
   );
 }

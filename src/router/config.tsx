@@ -7,6 +7,7 @@ import NotFound from "../pages/NotFound";
 import AdminDashboard from "../pages/admin/dashboard/page";
 import AdminEventDetail from "../pages/admin/event-detail/page";
 import AdminEvents from "../pages/admin/events/page";
+import AdminCatalog from "../pages/admin/catalog/page";
 import AdminInviteAccept from "../pages/admin/invite/page";
 import AdminExhibitorApplications from "../pages/admin/exhibitor-applications/page";
 import AdminPrintOrder from "../pages/admin/print-order/page";
@@ -169,6 +170,10 @@ const routes: RouteObject[] = [
       {
         path: "users",
         element: <AdminUsers />,
+      },
+      {
+        path: "catalog",
+        element: <AdminCatalog />,
       },
       {
         path: "team",

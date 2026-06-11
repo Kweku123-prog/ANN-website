@@ -1,9 +1,9 @@
 import { ImagePlus, Loader2, Plus, Trash2, Video, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { adminApi } from "../../api/client";
 import { useAdminAuth } from "../../context/AdminAuthContext";
 import { useToast } from "../../context/ToastContext";
-import type { EventItem } from "../../types/api";
+import type { AdminVenue, EventCategory, EventItem } from "../../types/api";
 
 type FormErrors = Record<string, string>;
 
@@ -91,7 +91,7 @@ type EventFormState = {
 
 const defaultState: EventFormState = {
   title: "",
-  category: "Music",
+  category: "",
   status: "draft",
   featured: false,
   city: "",
@@ -197,9 +197,11 @@ export default function EventEditor({
   onSubmit: (payload: Partial<EventItem>) => Promise<void>;
 }) {
   const { showToast } = useToast();
-  const { admin } = useAdminAuth();
+  const { admin, token } = useAdminAuth();
   const [form, setForm] = useState<EventFormState>(defaultState);
   const [errors, setErrors] = useState<FormErrors>({});
+  const [catalogCategories, setCatalogCategories] = useState<EventCategory[]>([]);
+  const [catalogVenues, setCatalogVenues] = useState<AdminVenue[]>([]);
   const isOrganizer = admin?.role === "organizer";
 
   useEffect(() => {
@@ -207,12 +209,75 @@ export default function EventEditor({
     setErrors({});
   }, [admin, event, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen || !token) return;
+    let active = true;
+
+    adminApi
+      .listCatalog(token)
+      .then((response) => {
+        if (!active) return;
+        setCatalogCategories(response.categories);
+        setCatalogVenues(response.venues);
+      })
+      .catch(() => {
+        if (active) {
+          setCatalogCategories([]);
+          setCatalogVenues([]);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isOpen, token]);
+
+  const activeCategories = useMemo(
+    () => catalogCategories.filter((category) => category.active),
+    [catalogCategories]
+  );
+  const activeVenues = useMemo(() => catalogVenues.filter((venue) => venue.active), [catalogVenues]);
+  const hasCurrentCategoryOption = Boolean(
+    form.category && !activeCategories.some((category) => category.name === form.category)
+  );
+  const hasCurrentVenueOption = Boolean(
+    form.venue && !activeVenues.some((venue) => venue.name === form.venue)
+  );
+
   const updateField = (key: keyof EventFormState, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
     if (errors[key]) {
       setErrors((current) => {
         const next = { ...current };
         delete next[key];
+        return next;
+      });
+    }
+  };
+
+  const updateVenueFromCatalog = (value: string) => {
+    const selectedVenue = activeVenues.find((venue) => venue.name === value);
+    setForm((current) => ({
+      ...current,
+      venue: value,
+      ...(selectedVenue
+        ? {
+            city: selectedVenue.city,
+            address: selectedVenue.address,
+            capacity: selectedVenue.capacity > 0 ? String(selectedVenue.capacity) : current.capacity,
+          }
+        : {}),
+    }));
+
+    if (errors.venue || (selectedVenue && (errors.city || errors.address || errors.capacity))) {
+      setErrors((current) => {
+        const next = { ...current };
+        delete next.venue;
+        if (selectedVenue) {
+          delete next.city;
+          delete next.address;
+          delete next.capacity;
+        }
         return next;
       });
     }
@@ -355,6 +420,74 @@ export default function EventEditor({
                   }>
                 ).map((field) => {
                   const errorMessage = errors[field.key];
+                  if (field.key === "category") {
+                    return (
+                      <label key={field.key} className="block">
+                        <span className="mb-1.5 block text-sm font-semibold text-foreground">
+                          {field.label}
+                          {field.required && <RequiredMark />}
+                        </span>
+                        <select
+                          value={form.category}
+                          onChange={(inputEvent) => updateField("category", inputEvent.target.value)}
+                          aria-invalid={Boolean(errorMessage)}
+                          className={`ego-input ${
+                            errorMessage
+                              ? "border-[#dc2626] focus:border-[#dc2626] focus:ring-[rgba(220,38,38,0.12)]"
+                              : ""
+                          }`}
+                        >
+                          <option value="" disabled>
+                            {activeCategories.length ? "Select category" : "No active categories available"}
+                          </option>
+                          {hasCurrentCategoryOption && (
+                            <option value={form.category}>{form.category} (current)</option>
+                          )}
+                          {activeCategories.map((category) => (
+                            <option key={category.id} value={category.name}>
+                              {category.name}
+                            </option>
+                          ))}
+                        </select>
+                        {errorMessage && <FieldError message={errorMessage} />}
+                      </label>
+                    );
+                  }
+
+                  if (field.key === "venue") {
+                    return (
+                      <label key={field.key} className="block">
+                        <span className="mb-1.5 block text-sm font-semibold text-foreground">
+                          {field.label}
+                          {field.required && <RequiredMark />}
+                        </span>
+                        <select
+                          value={form.venue}
+                          onChange={(inputEvent) => updateVenueFromCatalog(inputEvent.target.value)}
+                          aria-invalid={Boolean(errorMessage)}
+                          className={`ego-input ${
+                            errorMessage
+                              ? "border-[#dc2626] focus:border-[#dc2626] focus:ring-[rgba(220,38,38,0.12)]"
+                              : ""
+                          }`}
+                        >
+                          <option value="" disabled>
+                            {activeVenues.length ? "Select venue" : "No active venues available"}
+                          </option>
+                          {hasCurrentVenueOption && (
+                            <option value={form.venue}>{form.venue} (current)</option>
+                          )}
+                          {activeVenues.map((venue) => (
+                            <option key={venue.id} value={venue.name}>
+                              {venue.name} - {venue.city}
+                            </option>
+                          ))}
+                        </select>
+                        {errorMessage && <FieldError message={errorMessage} />}
+                      </label>
+                    );
+                  }
+
                   return (
                     <label key={field.key} className="block">
                       <span className="mb-1.5 block text-sm font-semibold text-foreground">
