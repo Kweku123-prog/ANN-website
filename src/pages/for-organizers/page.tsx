@@ -70,8 +70,15 @@ export default function ForOrganizersPage() {
       <Navbar />
 
       <section className="relative overflow-hidden pb-20 pt-28 sm:pt-32 lg:pt-36">
-        <div className="absolute inset-0 -z-0 bg-gradient-to-br from-[#FFF9E6] via-white to-[#FFE6F5]" />
-        <div className="section-frame relative">
+        <div
+          className="absolute inset-0 bg-gradient-to-br from-[#FFF9E6] via-white to-[#FFE6F5] dark:hidden"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 hidden bg-[radial-gradient(circle_at_top_left,rgba(245,179,3,0.14),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(46,196,182,0.08),transparent_30%),linear-gradient(135deg,#0f1217_0%,#171b22_52%,#10151d_100%)] dark:block"
+          aria-hidden="true"
+        />
+        <div className="section-frame relative z-10">
           <div className="mx-auto max-w-4xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a3412] dark:text-[#fdba74] shadow-sm">
               <Ticket size={12} />
