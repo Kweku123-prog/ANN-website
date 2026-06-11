@@ -19,30 +19,6 @@ import Navbar from "../../components/feature/Navbar";
 import EventCard from "../../components/public/EventCard";
 import type { EventItem } from "../../types/api";
 
-const fallbackHeroSlides = [
-  {
-    image: "/media/ghana-screenings/accra-new-wave.png",
-    trailerVideo: "/media/ghana-screenings/accra-new-wave.mp4",
-    title: "Accra New Wave Premiere",
-    meta: "Cinema spotlight",
-    detail: "A Ghanaian film premiere with rooftop cinema energy, filmmaker Q&A, and fast QR entry.",
-  },
-  {
-    image: "/media/ghana-screenings/cape-coast-heritage.png",
-    trailerVideo: "/media/ghana-screenings/cape-coast-heritage.mp4",
-    title: "Cape Coast Heritage Documentary Night",
-    meta: "Heritage documentary showcase",
-    detail: "Outdoor documentary programming built around Ghanaian memory, place, and conversation.",
-  },
-  {
-    image: "/media/ghana-screenings/kumasi-kente-stories.png",
-    trailerVideo: "/media/ghana-screenings/kumasi-kente-stories.mp4",
-    title: "Kumasi Kente Stories Screening",
-    meta: "Community cinema programme",
-    detail: "Family-friendly screenings with Ashanti colour, folklore, and live ticket operations.",
-  },
-];
-
 const featureGrid = [
   {
     icon: CalendarDays,
@@ -84,26 +60,29 @@ export default function HomePage() {
       .finally(() => setIsLoading(false));
   }, []);
 
-  const heroSlides =
-    events.length > 0
-      ? events.map((event) => ({
-          image: event.image,
-          trailerVideo: event.trailerVideo,
-          title: event.title,
-          meta: `${event.city} • ${event.venue}`,
-          detail: event.description,
-        }))
-      : fallbackHeroSlides;
+  const heroSlides = events.map((event) => ({
+    image: event.image,
+    trailerVideo: event.trailerVideo,
+    title: event.title,
+    meta: `${event.city} • ${event.venue}`,
+    detail: event.description,
+  }));
 
   useEffect(() => {
+    if (heroSlides.length === 0) {
+      setActiveSlideIndex(0);
+      return;
+    }
     setActiveSlideIndex((currentIndex) => (currentIndex >= heroSlides.length ? 0 : currentIndex));
   }, [heroSlides.length]);
 
   const advanceHeroSlide = useCallback(() => {
+    if (heroSlides.length === 0) return;
     setActiveSlideIndex((currentIndex) => (currentIndex + 1) % heroSlides.length);
   }, [heroSlides.length]);
 
   const previousHeroSlide = useCallback(() => {
+    if (heroSlides.length === 0) return;
     setActiveSlideIndex((currentIndex) => (currentIndex - 1 + heroSlides.length) % heroSlides.length);
   }, [heroSlides.length]);
 
@@ -127,6 +106,11 @@ export default function HomePage() {
   const activeHeroSlide = heroSlides[activeSlideIndex] ?? heroSlides[0];
   const hasActiveHeroSlide = Boolean(activeHeroSlide);
   const activeHeroTrailerVideo = activeHeroSlide?.trailerVideo;
+  const heroTitle = activeHeroSlide?.title ?? "Ghana Cinema Train";
+  const heroMeta = activeHeroSlide?.meta ?? "Cinema ticketing for Ghana";
+  const heroDetail =
+    activeHeroSlide?.detail ??
+    "Browse published screenings when they are live, book tickets, and check in at the gate with QR validation.";
 
   useEffect(() => {
     if (!hasActiveHeroSlide || activeHeroTrailerVideo) return undefined;
@@ -140,7 +124,7 @@ export default function HomePage() {
       <Navbar />
 
       <section className="relative flex min-h-[100svh] items-center overflow-hidden pb-72 pt-28 sm:pb-60 sm:pt-32 lg:pb-60 lg:pt-32">
-        <div className="absolute inset-0">
+        <div className="absolute inset-0 bg-[#0b1220]">
           {heroSlides.map((slide, slideIndex) => (
             slide.trailerVideo ? (
               <video
@@ -196,15 +180,15 @@ export default function HomePage() {
           <div className="pointer-events-auto flex flex-col items-start gap-5">
             <div className="inline-flex max-w-full items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-[var(--pp-gold-soft)] backdrop-blur sm:tracking-[0.28em]">
               <AdinkraSymbol name="nsoromma" className="h-4 w-4" />
-              <span className="truncate">{activeHeroSlide?.meta ?? "Inspired by modern African ticketing platforms"}</span>
+              <span className="truncate">{heroMeta}</span>
             </div>
 
             <div>
               <h1 className="max-w-4xl text-3xl font-bold leading-[1.1] text-white sm:text-4xl lg:text-5xl">
-                {activeHeroSlide?.title}
+                {heroTitle}
               </h1>
               <p className="mt-4 line-clamp-3 max-w-3xl text-base leading-7 text-slate-200 sm:text-lg sm:leading-8">
-                {activeHeroSlide?.detail}
+                {heroDetail}
               </p>
             </div>
 
