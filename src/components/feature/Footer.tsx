@@ -1,14 +1,26 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { AdinkraPattern, AdinkraSymbol, KenteStripe } from "../common/GhanaMotifs";
 
 export default function Footer() {
   return (
-    <footer className="mt-24 bg-[var(--pp-charcoal)] py-16 text-white">
-      <div className="section-frame">
-        <div className="dark-card mb-8 overflow-hidden p-8 sm:p-10">
+    <footer className="relative mt-24 overflow-hidden bg-[var(--pp-charcoal)] py-16 text-white">
+      {/* Kente-cloth band across the top edge */}
+      <KenteStripe className="absolute inset-x-0 top-0" />
+      {/* Faint Adinkra watermark across the whole footer */}
+      <AdinkraPattern color="#FCD116" opacity={0.05} />
+
+      <div className="section-frame relative">
+        <div className="dark-card relative mb-8 overflow-hidden p-8 sm:p-10">
+          <AdinkraSymbol
+            name="sankofa"
+            color="#FCD116"
+            className="pointer-events-none absolute -right-6 -top-6 h-32 w-32 opacity-10"
+          />
           <div className="grid gap-10 lg:grid-cols-[1.3fr_0.7fr] lg:items-center">
             <div>
               <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/6 px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] text-[var(--pp-gold-soft)]">
+                <AdinkraSymbol name="adinkrahene" color="currentColor" className="h-4 w-4" />
                 Ticketing + gate ops
               </div>
               <h2 className="mb-4 text-4xl font-bold text-white">

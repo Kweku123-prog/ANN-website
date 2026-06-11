@@ -19,14 +19,14 @@
 
     /* Semantic tokens — light theme (default) */
     --bg: #ffffff;
-    --bg-admin: #f6f7f9;
+    --bg-admin: #fbf7ee;
     --surface: #ffffff;
-    --surface-muted: #f3f4f6;
+    --surface-muted: #f8f1e5;
     --foreground: #0b1220;
     --muted-foreground: #6b7280;
     --line: rgba(11, 18, 32, 0.08);
     --line-strong: rgba(11, 18, 32, 0.1);
-    --card-shadow: 0 8px 24px -16px rgba(11, 18, 32, 0.16);
+    --card-shadow: 0 12px 32px -20px rgba(15, 10, 5, 0.2);
     --navbar-bg: rgba(255, 255, 255, 0.95);
   }
 
@@ -144,12 +144,15 @@
 
   /* eGotickets-inspired admin design system */
   .ego-shell {
-    background: var(--bg-admin);
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--pp-gold) 7%, var(--bg-admin)) 0%, var(--bg-admin) 42%),
+      var(--bg-admin);
     color: var(--foreground);
+    isolation: isolate;
   }
 
   .ego-surface {
-    @apply rounded-2xl border;
+    @apply rounded-[24px] border;
     border-color: var(--line);
     background: var(--surface);
     box-shadow:
@@ -158,7 +161,7 @@
   }
 
   .ego-surface-muted {
-    @apply rounded-2xl border;
+    @apply rounded-[22px] border;
     border-color: var(--line);
     background: var(--surface-muted);
   }
@@ -180,8 +183,8 @@
   }
 
   .ego-btn-primary {
-    @apply ego-btn bg-[var(--pp-gold)] text-white hover:bg-[#e8480f] active:bg-[#d23e08];
-    box-shadow: 0 8px 24px -10px rgba(255, 90, 31, 0.55);
+    @apply ego-btn bg-[var(--pp-gold)] text-[var(--pp-charcoal)] hover:bg-[var(--pp-gold-soft)] active:bg-[#d69d02];
+    box-shadow: 0 10px 28px -12px rgba(245, 179, 3, 0.68);
   }
 
   .ego-btn-secondary {
@@ -238,8 +241,8 @@
     color: #374151;
   }
   .ego-badge-brand {
-    background: #fff1ea;
-    color: #c2410c;
+    background: rgba(245, 179, 3, 0.18);
+    color: #7c5a00;
   }
 
   .dark .ego-badge-success {
@@ -263,8 +266,8 @@
     color: #cbd5e1;
   }
   .dark .ego-badge-brand {
-    background: rgba(245, 158, 11, 0.16);
-    color: #fbbf24;
+    background: rgba(252, 209, 22, 0.16);
+    color: var(--pp-gold-soft);
   }
 
   .ego-divide > * + * {

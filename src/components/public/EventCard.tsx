@@ -93,18 +93,10 @@ export default function EventCard({ event }: { event: EventItem }) {
         <div className="absolute left-4 top-4 rounded-full bg-[var(--pp-charcoal)]/85 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--pp-gold-soft)]">
           {event.category}
         </div>
-        {event.featured && (
-          <div className="absolute right-4 top-4 rounded-full bg-[var(--pp-gold)] px-3 py-1 text-xs font-bold text-[var(--pp-charcoal)]">
-            Featured
-          </div>
-        )}
       </div>
 
       <div className="space-y-5 p-6">
         <div className="space-y-3">
-          <div className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">
-            {event.city} • {event.status.replace("-", " ")}
-          </div>
           <Link
             to={`/screening/${event.id}`}
             className="block text-2xl font-bold text-foreground transition-colors hover:text-[var(--pp-salmon)]"

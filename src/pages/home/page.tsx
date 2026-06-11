@@ -1,17 +1,19 @@
 import {
   ArrowRight,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   QrCode,
   ReceiptText,
   ShieldCheck,
-  Sparkles,
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { publicApi } from "../../api/client";
 import LoadingState from "../../components/common/LoadingState";
+import { AdinkraSymbol } from "../../components/common/GhanaMotifs";
 import Footer from "../../components/feature/Footer";
 import Navbar from "../../components/feature/Navbar";
 import EventCard from "../../components/public/EventCard";
@@ -19,25 +21,25 @@ import type { EventItem } from "../../types/api";
 
 const fallbackHeroSlides = [
   {
-    image: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1800&q=80",
-    trailerVideo: "",
-    title: "Ghanaian film premieres",
+    image: "/media/ghana-screenings/accra-new-wave.png",
+    trailerVideo: "/media/ghana-screenings/accra-new-wave.mp4",
+    title: "Accra New Wave Premiere",
     meta: "Cinema spotlight",
-    detail: "Opening nights, local stories, and audience-ready ticketing.",
+    detail: "A Ghanaian film premiere with rooftop cinema energy, filmmaker Q&A, and fast QR entry.",
   },
   {
-    image: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1800&q=80",
-    trailerVideo: "",
-    title: "Festival weekends",
-    meta: "Film festival showcase",
-    detail: "Curated film programmes built for discovery, ticketing, and fast gate access.",
+    image: "/media/ghana-screenings/cape-coast-heritage.png",
+    trailerVideo: "/media/ghana-screenings/cape-coast-heritage.mp4",
+    title: "Cape Coast Heritage Documentary Night",
+    meta: "Heritage documentary showcase",
+    detail: "Outdoor documentary programming built around Ghanaian memory, place, and conversation.",
   },
   {
-    image: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1800&q=80",
-    trailerVideo: "",
-    title: "Community screenings",
-    meta: "Alternative venue programmes",
-    detail: "Pop-up cinema nights, guestlists, and real-time order visibility.",
+    image: "/media/ghana-screenings/kumasi-kente-stories.png",
+    trailerVideo: "/media/ghana-screenings/kumasi-kente-stories.mp4",
+    title: "Kumasi Kente Stories Screening",
+    meta: "Community cinema programme",
+    detail: "Family-friendly screenings with Ashanti colour, folklore, and live ticket operations.",
   },
 ];
 
@@ -89,7 +91,7 @@ export default function HomePage() {
           trailerVideo: event.trailerVideo,
           title: event.title,
           meta: `${event.city} • ${event.venue}`,
-          detail: `${event.category} screenings with QR ticketing, live checkout, and gate validation.`,
+          detail: event.description,
         }))
       : fallbackHeroSlides;
 
@@ -97,12 +99,12 @@ export default function HomePage() {
     setActiveSlideIndex((currentIndex) => (currentIndex >= heroSlides.length ? 0 : currentIndex));
   }, [heroSlides.length]);
 
-  useEffect(() => {
-    const sliderTimer = window.setInterval(() => {
-      setActiveSlideIndex((currentIndex) => (currentIndex + 1) % heroSlides.length);
-    }, 5000);
+  const advanceHeroSlide = useCallback(() => {
+    setActiveSlideIndex((currentIndex) => (currentIndex + 1) % heroSlides.length);
+  }, [heroSlides.length]);
 
-    return () => window.clearInterval(sliderTimer);
+  const previousHeroSlide = useCallback(() => {
+    setActiveSlideIndex((currentIndex) => (currentIndex - 1 + heroSlides.length) % heroSlides.length);
   }, [heroSlides.length]);
 
   useEffect(() => {
@@ -124,11 +126,18 @@ export default function HomePage() {
 
   const activeHeroSlide = heroSlides[activeSlideIndex] ?? heroSlides[0];
 
+  useEffect(() => {
+    if (!activeHeroSlide || activeHeroSlide.trailerVideo) return undefined;
+
+    const imageSlideTimer = window.setTimeout(advanceHeroSlide, 5000);
+    return () => window.clearTimeout(imageSlideTimer);
+  }, [activeHeroSlide?.trailerVideo, activeSlideIndex, advanceHeroSlide]);
+
   return (
     <div className="min-h-screen">
       <Navbar />
 
-      <section className="relative flex min-h-[640px] items-center overflow-hidden pb-24 pt-36">
+      <section className="relative flex min-h-[100svh] items-center overflow-hidden pb-14 pt-28 sm:pb-16 sm:pt-32 lg:pt-32">
         <div className="absolute inset-0">
           {heroSlides.map((slide, slideIndex) => (
             slide.trailerVideo ? (
@@ -140,10 +149,15 @@ export default function HomePage() {
                 src={slide.trailerVideo}
                 autoPlay
                 muted={slideIndex !== activeSlideIndex || isHeroMuted}
-                loop
                 playsInline
                 preload="auto"
                 poster={slide.image}
+                onEnded={() => {
+                  if (slideIndex === activeSlideIndex) advanceHeroSlide();
+                }}
+                onError={() => {
+                  if (slideIndex === activeSlideIndex) advanceHeroSlide();
+                }}
                 className={`absolute inset-0 h-full w-full object-cover transition-all duration-1000 ${
                   slideIndex === activeSlideIndex ? "scale-100 opacity-100" : "scale-105 opacity-0"
                 }`}
@@ -160,15 +174,15 @@ export default function HomePage() {
               />
             )
           ))}
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(233,169,61,0.24),transparent_34%),linear-gradient(90deg,rgba(14,10,6,0.82)_0%,rgba(14,10,6,0.68)_42%,rgba(14,10,6,0.38)_100%)]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#090603]/85 via-transparent to-[#090603]/20" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-black/5" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
         </div>
 
         {activeHeroSlide?.trailerVideo && (
           <button
             type="button"
             onClick={() => setIsHeroMuted((current) => !current)}
-            className="absolute bottom-6 right-6 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-black/65 text-white shadow-xl backdrop-blur transition hover:bg-black dark:bg-[var(--pp-gold)] dark:text-[#0b1220] dark:hover:bg-[#e2a503] focus:outline-none focus:ring-2 focus:ring-[var(--pp-gold)]"
+            className="absolute bottom-5 right-5 z-20 flex h-12 w-12 items-center justify-center rounded-full bg-black/65 text-white shadow-xl backdrop-blur transition hover:bg-black dark:bg-[var(--pp-gold)] dark:text-[#0b1220] dark:hover:bg-[#e2a503] focus:outline-none focus:ring-2 focus:ring-[var(--pp-gold)] sm:bottom-6 sm:right-6"
             aria-label={isHeroMuted ? "Unmute hero trailer" : "Mute hero trailer"}
             title={isHeroMuted ? "Unmute trailer" : "Mute trailer"}
           >
@@ -178,19 +192,18 @@ export default function HomePage() {
 
         <div className="section-frame relative">
           <div className="relative z-10">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] text-[var(--pp-gold-soft)] backdrop-blur">
-              <Sparkles size={14} />
-              Inspired by modern African ticketing platforms
+            <div className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-[var(--pp-gold-soft)] backdrop-blur sm:tracking-[0.28em]">
+              <AdinkraSymbol name="nsoromma" className="h-4 w-4" />
+              <span className="truncate">{activeHeroSlide?.meta ?? "Inspired by modern African ticketing platforms"}</span>
             </div>
             <h1 className="max-w-4xl text-3xl font-bold leading-[1.1] text-white sm:text-4xl lg:text-5xl">
-              A full ticketing stack for film screenings, cinema nights, and venue operations.
+              {activeHeroSlide?.title}
             </h1>
-            <p className="mt-6 max-w-2xl text-base leading-8 text-slate-200 sm:text-lg">
-              Ghana Cinema Train gives attendees a polished discovery and checkout flow, while exhibitors get an Egotickets-style
-              control room for inventory, orders, payouts, and QR gate scanning.
+            <p className="mt-4 line-clamp-3 max-w-3xl text-base leading-7 text-slate-200 sm:text-lg sm:leading-8">
+              {activeHeroSlide?.detail}
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Link
                 to="/screenings"
                 className="pill-button gold-glow bg-[var(--pp-gold)] px-6 py-4 text-base text-[var(--pp-charcoal)]"
@@ -206,6 +219,45 @@ export default function HomePage() {
                 <ArrowRight size={18} />
               </Link>
             </div>
+
+            {heroSlides.length > 1 && (
+              <div className="mt-5 flex items-center gap-3" aria-label="Trailer slides">
+                <button
+                  type="button"
+                  onClick={previousHeroSlide}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white shadow-lg backdrop-blur transition hover:bg-black/55 focus:outline-none focus:ring-2 focus:ring-[var(--pp-gold)]"
+                  aria-label="Previous trailer"
+                  title="Previous trailer"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+                <div className="flex items-center gap-2">
+                  {heroSlides.map((slide, slideIndex) => (
+                    <button
+                      key={`${slide.title}-indicator`}
+                      type="button"
+                      onClick={() => setActiveSlideIndex(slideIndex)}
+                      className={`h-2.5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-[var(--pp-gold)] ${
+                        slideIndex === activeSlideIndex
+                          ? "w-8 bg-[var(--pp-gold)]"
+                          : "w-2.5 bg-white/45 hover:bg-white/75"
+                      }`}
+                      aria-label={`Show ${slide.title} trailer`}
+                      aria-current={slideIndex === activeSlideIndex ? "true" : undefined}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={advanceHeroSlide}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white shadow-lg backdrop-blur transition hover:bg-black/55 focus:outline-none focus:ring-2 focus:ring-[var(--pp-gold)]"
+                  aria-label="Next trailer"
+                  title="Next trailer"
+                >
+                  <ChevronRight size={20} />
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>
