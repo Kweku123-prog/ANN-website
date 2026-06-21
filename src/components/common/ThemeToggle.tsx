@@ -1,5 +1,5 @@
-import { Moon, Sun } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
+import { AdinkraSymbol } from "./GhanaMotifs";
 
 interface ThemeToggleProps {
   className?: string;
@@ -22,7 +22,13 @@ export default function ThemeToggle({ className = "", size = 18 }: ThemeTogglePr
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
       className={`inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-foreground transition hover:bg-surface-muted ${className}`}
     >
-      {isDark ? <Sun size={size} /> : <Moon size={size} />}
+      <span className="inline-flex items-center justify-center" style={{ height: size, width: size }}>
+        <AdinkraSymbol
+          name={isDark ? "nsoromma" : "adinkrahene"}
+          className="h-full w-full"
+          strokeWidth={isDark ? 7 : 8}
+        />
+      </span>
     </button>
   );
 }

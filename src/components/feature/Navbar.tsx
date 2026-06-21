@@ -1,6 +1,7 @@
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
+import { GhanaFlagMark } from "../common/GhanaMotifs";
 import ThemeToggle from "../common/ThemeToggle";
 
 const navLinks = [
@@ -32,17 +33,7 @@ export default function Navbar() {
           >
             <div className="flex items-center justify-between rounded-[28px] bg-white px-4 py-3 dark:bg-[#171b22] sm:px-5">
               <Link to="/" className="flex min-w-0 items-center gap-3">
-                <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full shadow-sm ring-1 ring-black/10 dark:ring-white/15">
-                  <svg viewBox="0 0 60 60" className="h-full w-full" role="img" aria-label="Ghana flag">
-                    <rect width="60" height="20" y="0" fill="#CE1126" />
-                    <rect width="60" height="20" y="20" fill="#FCD116" />
-                    <rect width="60" height="20" y="40" fill="#006B3F" />
-                    <polygon
-                      points="30,19 32.6,26.4 40.5,26.6 34.2,31.4 36.5,38.9 30,34.4 23.5,38.9 25.8,31.4 19.5,26.6 27.4,26.4"
-                      fill="#000000"
-                    />
-                  </svg>
-                </div>
+                <GhanaFlagMark className="h-11 w-11 shrink-0 shadow-sm ring-1 ring-black/10 dark:ring-white/15" />
                 <div className="min-w-0">
                   <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#9c6a1b] dark:text-[var(--pp-gold-soft)]">
                     Ghana Cinema Train

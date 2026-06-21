@@ -1,11 +1,7 @@
 import {
   ArrowRight,
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
-  QrCode,
-  ReceiptText,
-  ShieldCheck,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -13,7 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { publicApi } from "../../api/client";
 import LoadingState from "../../components/common/LoadingState";
-import { AdinkraSymbol } from "../../components/common/GhanaMotifs";
+import { AdinkraSymbol, type AdinkraName } from "../../components/common/GhanaMotifs";
 import Footer from "../../components/feature/Footer";
 import Navbar from "../../components/feature/Navbar";
 import EventCard from "../../components/public/EventCard";
@@ -21,26 +17,26 @@ import type { EventItem } from "../../types/api";
 
 const featureGrid = [
   {
-    icon: CalendarDays,
+    symbol: "fawohodie",
     title: "Screening publishing",
     description: "Create screenings, manage ticket tiers, and push listings live from one dashboard.",
   },
   {
-    icon: ReceiptText,
+    symbol: "akoma",
     title: "Fast checkout",
     description: "Collect customer details and process a clean payment flow across key methods.",
   },
   {
-    icon: QrCode,
+    symbol: "nkyinkyim",
     title: "QR ticket delivery",
     description: "Every confirmed order includes scanner-ready ticket payloads for the gate.",
   },
   {
-    icon: ShieldCheck,
+    symbol: "eban",
     title: "Gate validation",
     description: "Admins can validate entry instantly and block duplicate check-ins on scan.",
   },
-];
+] satisfies Array<{ symbol: AdinkraName; title: string; description: string }>;
 
 export default function HomePage() {
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -289,18 +285,15 @@ export default function HomePage() {
             </div>
 
             <div className="grid gap-5 md:grid-cols-2">
-              {featureGrid.map((feature) => {
-                const Icon = feature.icon;
-                return (
-                  <div key={feature.title} className="surface-card p-6">
-                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--pp-charcoal)] text-[var(--pp-gold-soft)]">
-                      <Icon size={18} />
-                    </div>
-                    <h3 className="text-2xl font-bold text-foreground">{feature.title}</h3>
-                    <p className="mt-3 text-sm leading-7 text-muted-foreground">{feature.description}</p>
+              {featureGrid.map((feature) => (
+                <div key={feature.title} className="surface-card p-6">
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--pp-charcoal)] text-[var(--pp-gold-soft)]">
+                    <AdinkraSymbol name={feature.symbol} className="h-7 w-7" strokeWidth={4.5} />
                   </div>
-                );
-              })}
+                  <h3 className="text-2xl font-bold text-foreground">{feature.title}</h3>
+                  <p className="mt-3 text-sm leading-7 text-muted-foreground">{feature.description}</p>
+                </div>
+              ))}
             </div>
           </div>
         </div>

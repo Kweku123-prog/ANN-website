@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" role="img" aria-label="Ghana Cinema Train Adinkra mark">
+  <circle cx="30" cy="30" r="30" fill="#0f1217"/>
+  <circle cx="30" cy="30" r="27.5" fill="none" stroke="#f5b303" stroke-width="3"/>
+  <path d="M14 6A28 28 0 0 1 46 6" fill="none" stroke="#ce1126" stroke-width="4" stroke-linecap="round"/>
+  <path d="M46 54A28 28 0 0 1 14 54" fill="none" stroke="#006b3f" stroke-width="4" stroke-linecap="round"/>
+  <g fill="none" stroke="#f5b303" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="30" cy="30" r="13.5"/>
+    <circle cx="30" cy="30" r="7"/>
+    <path d="M30 4L30 11M30 49L30 56M4 30L11 30M49 30L56 30M11 11L16 16M44 44L49 49M49 11L44 16M16 44L11 49M20 6L22 13M38 47L40 54M6 20L13 22M47 38L54 40M40 6L38 13M22 47L20 54M54 20L47 22M13 38L6 40"/>
+  </g>
+  <circle cx="30" cy="30" r="2.7" fill="#f5b303"/>
+</svg>

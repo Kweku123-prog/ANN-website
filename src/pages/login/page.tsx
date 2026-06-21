@@ -1,18 +1,16 @@
 import {
   AlertCircle,
   ArrowRight,
-  CalendarDays,
   Eye,
   EyeOff,
   Mail,
   Phone,
-  ShieldCheck,
-  Ticket,
   UserRound,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError } from "../../api/client";
+import { AdinkraSymbol, type AdinkraName } from "../../components/common/GhanaMotifs";
 import Footer from "../../components/feature/Footer";
 import Navbar from "../../components/feature/Navbar";
 import { useCustomerAuth } from "../../context/CustomerAuthContext";
@@ -22,21 +20,21 @@ type AuthMode = "login" | "register";
 
 const TRUST_POINTS = [
   {
-    icon: Ticket,
+    symbol: "sankofa",
     title: "Tickets saved to your account",
     body: "Open your QR codes from any device — no email lookup needed.",
   },
   {
-    icon: CalendarDays,
+    symbol: "nkyinkyim",
     title: "One-tap re-purchase",
     body: "Your details are pre-filled the next time you check out.",
   },
   {
-    icon: ShieldCheck,
+    symbol: "eban",
     title: "Secure by default",
     body: "Sessions auto-expire after inactivity to keep your account safe.",
   },
-];
+] satisfies Array<{ symbol: AdinkraName; title: string; body: string }>;
 
 export default function CustomerLoginPage() {
   const navigate = useNavigate();
@@ -177,7 +175,7 @@ export default function CustomerLoginPage() {
             {/* Hero */}
             <div className="order-2 lg:order-1">
               <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a3412] dark:text-[#fdba74] shadow-sm">
-                <Ticket size={12} />
+                <AdinkraSymbol name="akoma" className="h-3.5 w-3.5" />
                 Customer accounts
               </span>
               <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-[56px]">
@@ -192,23 +190,20 @@ export default function CustomerLoginPage() {
               </p>
 
               <div className="mt-8 grid gap-3 sm:grid-cols-1">
-                {TRUST_POINTS.map((point) => {
-                  const Icon = point.icon;
-                  return (
-                    <div
-                      key={point.title}
-                      className="flex items-start gap-3 rounded-2xl border border-line bg-white/80 dark:bg-white/5 p-4 shadow-[0_8px_24px_-16px_rgba(11,18,32,0.16)] backdrop-blur"
-                    >
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]">
-                        <Icon size={16} />
-                      </div>
-                      <div>
-                        <div className="text-sm font-bold text-foreground">{point.title}</div>
-                        <p className="mt-0.5 text-xs text-muted-foreground">{point.body}</p>
-                      </div>
+                {TRUST_POINTS.map((point) => (
+                  <div
+                    key={point.title}
+                    className="flex items-start gap-3 rounded-2xl border border-line bg-white/80 dark:bg-white/5 p-4 shadow-[0_8px_24px_-16px_rgba(11,18,32,0.16)] backdrop-blur"
+                  >
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#fff1ea] text-[#c2410c] dark:bg-[rgba(245,158,11,0.14)]">
+                      <AdinkraSymbol name={point.symbol} className="h-5 w-5" strokeWidth={4.5} />
                     </div>
-                  );
-                })}
+                    <div>
+                      <div className="text-sm font-bold text-foreground">{point.title}</div>
+                      <p className="mt-0.5 text-xs text-muted-foreground">{point.body}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 

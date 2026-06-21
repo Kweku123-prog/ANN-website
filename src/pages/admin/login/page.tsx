@@ -1,23 +1,23 @@
-import {
-  AlertCircle,
-  ArrowRight,
-  CalendarDays,
-  LineChart,
-  QrCode,
-  ShieldCheck,
-  Ticket,
-} from "lucide-react";
+import { AlertCircle, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import {
   AdinkraPattern,
   AdinkraSymbol,
+  type AdinkraName,
   GHANA_FLAG_BORDER,
   GhanaFlagMark,
   GhanaTopStrip,
   KenteStripe,
 } from "../../../components/common/GhanaMotifs";
 import { useAdminAuth } from "../../../context/AdminAuthContext";
+
+const ADMIN_ACCESS_POINTS = [
+  { symbol: "adinkrahene", label: "Live revenue", value: "Sales pulse" },
+  { symbol: "nyamedua", label: "Screening inventory", value: "Tier control" },
+  { symbol: "sankofa", label: "Order activity", value: "Buyer tracking" },
+  { symbol: "eban", label: "Gate scanner", value: "Fast check-in" },
+] satisfies Array<{ symbol: AdinkraName; label: string; value: string }>;
 
 export default function AdminLoginPage() {
   const { admin, signIn } = useAdminAuth();
@@ -77,7 +77,7 @@ export default function AdminLoginPage() {
           <div className="relative mt-auto">
             <span className="ego-badge bg-white/10 text-white/80">
               <AdinkraSymbol name="eban" className="h-3.5 w-3.5" />
-              <ShieldCheck size={12} /> Admin access
+              Admin access
             </span>
             <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight">
               Run your shows like a modern box office.
@@ -87,24 +87,20 @@ export default function AdminLoginPage() {
             </p>
 
             <div className="mt-10 grid gap-3 sm:grid-cols-2">
-              {[
-                { icon: LineChart, label: "Live revenue", value: "Sales pulse" },
-                { icon: CalendarDays, label: "Screening inventory", value: "Tier control" },
-                { icon: Ticket, label: "Order activity", value: "Buyer tracking" },
-                { icon: QrCode, label: "Gate scanner", value: "Fast check-in" },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.label}
-                    className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm"
-                  >
-                    <Icon size={18} className="text-[var(--pp-gold-soft)]" />
-                    <div className="mt-3 text-sm font-bold text-white">{item.label}</div>
-                    <div className="mt-0.5 text-xs text-white/60">{item.value}</div>
-                  </div>
-                );
-              })}
+              {ADMIN_ACCESS_POINTS.map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm"
+                >
+                  <AdinkraSymbol
+                    name={item.symbol}
+                    className="h-6 w-6 text-[var(--pp-gold-soft)]"
+                    strokeWidth={4.5}
+                  />
+                  <div className="mt-3 text-sm font-bold text-white">{item.label}</div>
+                  <div className="mt-0.5 text-xs text-white/60">{item.value}</div>
+                </div>
+              ))}
             </div>
           </div>
         </div>

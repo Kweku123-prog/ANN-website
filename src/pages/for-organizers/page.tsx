@@ -1,50 +1,43 @@
 import {
   ArrowRight,
-  BarChart3,
-  Banknote,
-  CalendarPlus,
-  CheckCircle2,
-  Megaphone,
-  QrCode,
-  ShieldCheck,
-  Ticket,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { AdinkraSymbol, type AdinkraName } from "../../components/common/GhanaMotifs";
 import Footer from "../../components/feature/Footer";
 import Navbar from "../../components/feature/Navbar";
 
 const FEATURES = [
   {
-    icon: CalendarPlus,
+    symbol: "neaonnim",
     title: "Create screenings in minutes",
     body: "Set tiers, perks, capacity, and sale windows. Publish to the marketplace or keep it unlisted.",
   },
   {
-    icon: Megaphone,
+    symbol: "nkyinkyim",
     title: "Sell across many channels",
     body: "Your screening page, embed link, and the marketplace — all sharing one inventory.",
   },
   {
-    icon: BarChart3,
+    symbol: "adinkrahene",
     title: "Live sales & attendees",
     body: "See tier-by-tier sales velocity, revenue, and check-ins as they happen.",
   },
   {
-    icon: QrCode,
+    symbol: "eban",
     title: "Validate at the gate",
     body: "Scan QR tickets from the same app — block duplicates and track entries in real time.",
   },
   {
-    icon: Banknote,
+    symbol: "fawohodie",
     title: "Get paid faster",
     body: "Mobile money, card, and bank transfer. Every payment tied back to its screening.",
   },
   {
-    icon: ShieldCheck,
+    symbol: "dwennimmen",
     title: "Trust by review",
     body: "Every exhibitor is reviewed by our team — keeping the marketplace high-quality.",
   },
-];
+] satisfies Array<{ symbol: AdinkraName; title: string; body: string }>;
 
 const STEPS = [
   {
@@ -81,7 +74,7 @@ export default function ForOrganizersPage() {
         <div className="section-frame relative z-10">
           <div className="mx-auto max-w-4xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a3412] dark:text-[#fdba74] shadow-sm">
-              <Ticket size={12} />
+              <AdinkraSymbol name="adinkrahene" className="h-3.5 w-3.5" />
               For cinema & content exhibitors
             </span>
             <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-[56px]">
@@ -122,18 +115,15 @@ export default function ForOrganizersPage() {
             </h2>
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((feature) => {
-              const Icon = feature.icon;
-              return (
-                <div key={feature.title} className="surface-card p-6">
-                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--pp-charcoal)] text-[var(--pp-gold-soft)]">
-                    <Icon size={18} />
-                  </div>
-                  <h3 className="text-lg font-bold text-foreground">{feature.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{feature.body}</p>
+            {FEATURES.map((feature) => (
+              <div key={feature.title} className="surface-card p-6">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--pp-charcoal)] text-[var(--pp-gold-soft)]">
+                  <AdinkraSymbol name={feature.symbol} className="h-7 w-7" strokeWidth={4.5} />
                 </div>
-              );
-            })}
+                <h3 className="text-lg font-bold text-foreground">{feature.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{feature.body}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -165,7 +155,7 @@ export default function ForOrganizersPage() {
       <section className="py-20">
         <div className="section-frame">
           <div className="mx-auto max-w-3xl rounded-3xl bg-[var(--pp-charcoal)] px-8 py-12 text-center text-white">
-            <CheckCircle2 className="mx-auto text-[var(--pp-gold-soft)]" size={36} />
+            <AdinkraSymbol name="binkabi" className="mx-auto h-10 w-10 text-[var(--pp-gold-soft)]" strokeWidth={4.5} />
             <h2 className="mt-4 text-3xl font-bold sm:text-4xl">Ready to run your next screening?</h2>
             <p className="mt-3 text-sm leading-7 text-slate-200">
               Set up your exhibitor account today. Our team reviews applications fast so you can
