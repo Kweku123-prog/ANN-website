@@ -93,7 +93,7 @@ export default function TermsOfServicePage() {
                 9. Contact Information
               </h2>
               <p className="text-muted-foreground leading-relaxed" style={{ fontFamily: 'Inter, sans-serif' }}>
-                For questions about these Terms of Service, contact us at support@ghanacinematrain.gov.gh or call +233 0595555981.
+                For questions about these Terms of Service, contact us at support@africanartnetwork.org or call +233 0595555981.
               </p>
             </div>
           </div>

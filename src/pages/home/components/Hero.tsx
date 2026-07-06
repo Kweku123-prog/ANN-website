@@ -21,7 +21,7 @@ export default function Hero() {
           <span className="text-[#FDB913]">Made Simple</span>
         </h1>
         <p className="text-xl text-white/90 mb-10 max-w-2xl mx-auto" style={{ fontFamily: 'Inter, sans-serif' }}>
-          Book tickets to Ghanaian cinema screenings and film programmes.
+          Book tickets to African art events, productions, and cultural programmes.
         </p>
         <div className="flex items-center justify-center gap-4">
           <Link

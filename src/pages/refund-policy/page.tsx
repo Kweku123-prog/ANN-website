@@ -66,7 +66,7 @@ export default function RefundPolicyPage() {
                 6. How to Request a Refund
               </h2>
               <p className="text-muted-foreground leading-relaxed mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                To request a refund, contact our support team at support@ghanacinematrain.gov.gh with your ticket reference number and order details. Include the reason for your refund request.
+                To request a refund, contact our support team at support@africanartnetwork.org with your ticket reference number and order details. Include the reason for your refund request.
               </p>
             </div>
 
@@ -93,7 +93,7 @@ export default function RefundPolicyPage() {
                 9. Contact Us
               </h2>
               <p className="text-muted-foreground leading-relaxed" style={{ fontFamily: 'Inter, sans-serif' }}>
-                For questions about refunds or to request a refund, contact us at support@ghanacinematrain.gov.gh or call +233 0595555981. Our support team is available Monday to Friday, 8am to 6pm.
+                For questions about refunds or to request a refund, contact us at support@africanartnetwork.org or call +233 0595555981. Our support team is available Monday to Friday, 8am to 6pm.
               </p>
             </div>
           </div>

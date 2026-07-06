@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: ghana-cinema-train-front-end
+    name: ANN-website
     runtime: static
     branch: main
     autoDeployTrigger: commit

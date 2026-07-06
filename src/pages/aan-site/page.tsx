@@ -610,7 +610,7 @@ function Footer() {
         </div>
       </div>
       <div className="bg-aan-footer px-6 pb-10 text-center text-[12px] text-white">
-        THIS WEBSITE IS OWNED BY AFRICA ARTS NETWORK LBG
+        THIS WEBSITE IS OWNED BY AFRICAN ART NETWORK LBG
       </div>
     </footer>
   )

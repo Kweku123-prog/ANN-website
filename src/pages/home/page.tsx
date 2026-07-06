@@ -103,7 +103,7 @@ export default function HomePage() {
   const hasActiveHeroSlide = Boolean(activeHeroSlide);
   const activeHeroTrailerVideo = activeHeroSlide?.trailerVideo;
   const heroTitle = activeHeroSlide?.title ?? "African Art Network";
-  const heroMeta = activeHeroSlide?.meta ?? "Cinema ticketing for Ghana";
+  const heroMeta = activeHeroSlide?.meta ?? "Ticketing for African arts experiences";
   const heroDetail =
     activeHeroSlide?.detail ??
     "Browse published screenings when they are live, book tickets, and check in at the gate with QR validation.";
