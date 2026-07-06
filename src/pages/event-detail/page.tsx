@@ -16,8 +16,14 @@ import LoadingState from "../../components/common/LoadingState";
 import Footer from "../../components/feature/Footer";
 import Navbar from "../../components/feature/Navbar";
 import { useCustomerAuth } from "../../context/CustomerAuthContext";
-import type { EventItem } from "../../types/api";
+import type { EventItem, RegistrationFormResponses } from "../../types/api";
 import { formatCurrency, formatEventDate, formatRelativeDate } from "../../utils/format";
+import {
+  emptyMasterclassRegistration,
+  isStorytellingMasterclassEvent,
+  loadMasterclassRegistration,
+  saveMasterclassRegistration,
+} from "../../utils/masterclassRegistration";
 
 function formatCompact(date: string) {
   return new Intl.DateTimeFormat("en-US", {
@@ -34,6 +40,9 @@ export default function EventDetailPage() {
   const [event, setEvent] = useState<EventItem | null>(null);
   const [selectedTierId, setSelectedTierId] = useState<string>("");
   const [quantity, setQuantity] = useState(1);
+  const [masterclassRegistration, setMasterclassRegistration] =
+    useState<RegistrationFormResponses>(emptyMasterclassRegistration);
+  const [registrationError, setRegistrationError] = useState<string | null>(null);
   const [isHeroMuted, setIsHeroMuted] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -47,7 +56,7 @@ export default function EventDetailPage() {
         setSelectedTierId(data.ticketTiers[0]?.id ?? "");
       })
       .catch((requestError) =>
-        setError(requestError instanceof Error ? requestError.message : "Could not load screening")
+        setError(requestError instanceof Error ? requestError.message : "Could not load event")
       )
       .finally(() => setIsLoading(false));
   }, [id]);
@@ -57,11 +66,25 @@ export default function EventDetailPage() {
     [event, selectedTierId]
   );
 
+  useEffect(() => {
+    if (!event || !isStorytellingMasterclassEvent(event)) return;
+
+    const saved = loadMasterclassRegistration(event.id)?.responses;
+    setMasterclassRegistration((current) => ({
+      ...emptyMasterclassRegistration,
+      ...current,
+      ...saved,
+      fullName: saved?.fullName || current.fullName || customer?.name || "",
+      email: saved?.email || current.email || customer?.email || "",
+      phone: saved?.phone || current.phone || customer?.phone || "",
+    }));
+  }, [customer?.email, customer?.name, customer?.phone, event]);
+
   if (isLoading) {
     return (
-      <div className="min-h-screen pt-36">
+      <div className="aan-ticket-flow min-h-screen bg-black pt-36 text-white">
         <div className="section-frame">
-          <LoadingState label="Loading screening..." />
+          <LoadingState label="Loading event..." />
         </div>
       </div>
     );
@@ -69,11 +92,11 @@ export default function EventDetailPage() {
 
   if (!event || error) {
     return (
-      <div className="min-h-screen">
-        <Navbar />
-        <div className="section-frame pt-36">
-          <div className="surface-card px-6 py-12 text-center text-sm font-semibold text-red-500">
-            {error ?? "Screening not found"}
+    <div className="aan-ticket-flow min-h-screen bg-black text-white">
+      <Navbar />
+      <div className="section-frame pt-36">
+        <div className="surface-card px-6 py-12 text-center text-sm font-semibold text-red-500">
+            {error ?? "Event not found"}
           </div>
         </div>
         <Footer />
@@ -83,9 +106,60 @@ export default function EventDetailPage() {
 
   const subtotal = (selectedTier?.price ?? 0) * quantity;
   const remaining = selectedTier ? selectedTier.quantity - selectedTier.sold : 0;
+  const isMasterclass = isStorytellingMasterclassEvent(event);
+
+  const updateMasterclassRegistration = (field: keyof RegistrationFormResponses, value: string) => {
+    setRegistrationError(null);
+    setMasterclassRegistration((current) => ({
+      ...current,
+      [field]: value,
+      ...(field === "attendedMasterclass" && value !== "Yes" ? { attendedMasterclassList: "" } : {}),
+    }));
+  };
+
+  const continueToCheckout = () => {
+    if (!event || !selectedTier) return;
+
+    if (isMasterclass) {
+      const responses = Object.fromEntries(
+        Object.entries(masterclassRegistration).map(([key, value]) => [key, value.trim()])
+      ) as unknown as RegistrationFormResponses;
+
+      const requiredFields: Array<[keyof RegistrationFormResponses, string]> = [
+        ["fullName", "Full name"],
+        ["gender", "Gender"],
+        ["phone", "Phone number"],
+        ["email", "Email address"],
+        ["occupation", "Occupation"],
+        ["institution", "Institution"],
+        ["attendedMasterclass", "Have you ever attended a masterclass"],
+        ["goals", "What you hope to achieve"],
+      ];
+      const missingField = requiredFields.find(([field]) => !responses[field]);
+
+      if (missingField) {
+        setRegistrationError(`${missingField[1]} is required.`);
+        return;
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(responses.email)) {
+        setRegistrationError("Enter a valid email address.");
+        return;
+      }
+
+      if (responses.attendedMasterclass === "Yes" && !responses.attendedMasterclassList) {
+        setRegistrationError("List the masterclass(es) you have attended.");
+        return;
+      }
+
+      saveMasterclassRegistration(event.id, responses);
+    }
+
+    navigate(`/checkout/${event.id}?tier=${selectedTier.id}&qty=${quantity}`);
+  };
 
   return (
-    <div className="min-h-screen">
+    <div className="aan-ticket-flow min-h-screen bg-black text-white">
       <Navbar />
 
       <section className="pt-32">
@@ -113,7 +187,7 @@ export default function EventDetailPage() {
                   <button
                     type="button"
                     onClick={() => setIsHeroMuted((current) => !current)}
-                    className="absolute right-6 top-6 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-black/65 text-white shadow-xl backdrop-blur transition hover:bg-black dark:bg-[var(--pp-gold)] dark:text-[#0b1220] dark:hover:bg-[#e2a503] focus:outline-none focus:ring-2 focus:ring-[var(--pp-gold)]"
+                    className="absolute right-6 top-6 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-black/65 text-white shadow-xl backdrop-blur transition hover:bg-black focus:outline-none focus:ring-2 focus:ring-aan-green"
                     aria-label={isHeroMuted ? `Unmute ${event.title} trailer` : `Mute ${event.title} trailer`}
                     title={isHeroMuted ? "Unmute trailer" : "Mute trailer"}
                   >
@@ -121,15 +195,15 @@ export default function EventDetailPage() {
                   </button>
                 )}
                 <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
-                  <div className="mb-3 inline-flex rounded-full bg-[var(--pp-gold)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-[var(--pp-charcoal)]">
+                  <div className="mb-3 inline-flex rounded-full bg-aan-green px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-black">
                     {event.category}
                   </div>
-                  <h1 className="max-w-3xl text-4xl font-bold text-white sm:text-5xl">{event.title}</h1>
+                  <h1 className="max-w-3xl font-display text-4xl font-black uppercase leading-none text-white sm:text-5xl">{event.title}</h1>
                   <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-white/80">
                     <span>{formatRelativeDate(event.date)}</span>
-                    <span>•</span>
+                    <span>-</span>
                     <span>{event.city}</span>
-                    <span>•</span>
+                    <span>-</span>
                     <span>{event.status.replace("-", " ")}</span>
                   </div>
                 </div>
@@ -151,7 +225,7 @@ export default function EventDetailPage() {
                         }}
                         className={`w-full rounded-[24px] border p-5 text-left transition ${
                           selectedTier?.id === tier.id
-                            ? "border-[var(--pp-gold)] bg-[var(--pp-charcoal)] text-white"
+                            ? "border-aan-green bg-black text-white"
                             : "border-line bg-surface hover:border-[var(--pp-gold)]/60"
                         }`}
                       >
@@ -172,7 +246,7 @@ export default function EventDetailPage() {
                   })}
                 </div>
 
-                <div className="rounded-[28px] bg-surface-muted p-5">
+                <div className="rounded-[8px] bg-surface-muted p-5">
                   <div className="mb-3 text-sm font-semibold text-muted-foreground">Quantity</div>
                   <div className="flex items-center justify-between rounded-full border border-line bg-surface px-4 py-3">
                     <button
@@ -193,7 +267,156 @@ export default function EventDetailPage() {
                   </div>
                 </div>
 
-                <div className="rounded-[28px] bg-[var(--pp-charcoal)] p-5 text-white">
+                {isMasterclass && (
+                  <div className="rounded-[8px] border border-line bg-surface-muted p-5">
+                    <div className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-aan-bright">
+                      Registration
+                    </div>
+                    <div className="mt-4 grid gap-4">
+                      <label>
+                        <span className="mb-2 block text-sm font-semibold text-muted-foreground">Full Name *</span>
+                        <input
+                          type="text"
+                          required
+                          value={masterclassRegistration.fullName}
+                          onChange={(inputEvent) =>
+                            updateMasterclassRegistration("fullName", inputEvent.target.value)
+                          }
+                          className="w-full rounded-[20px] border border-line bg-surface px-4 py-3 text-sm text-foreground outline-none focus:border-aan-green"
+                        />
+                      </label>
+
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <label>
+                          <span className="mb-2 block text-sm font-semibold text-muted-foreground">Gender *</span>
+                          <select
+                            required
+                            value={masterclassRegistration.gender}
+                            onChange={(inputEvent) =>
+                              updateMasterclassRegistration("gender", inputEvent.target.value)
+                            }
+                            className="w-full rounded-[20px] border border-line bg-surface px-4 py-3 text-sm text-foreground outline-none focus:border-aan-green"
+                          >
+                            <option value="">Select</option>
+                            <option value="Female">Female</option>
+                            <option value="Male">Male</option>
+                            <option value="Prefer not to say">Prefer not to say</option>
+                          </select>
+                        </label>
+                        <label>
+                          <span className="mb-2 block text-sm font-semibold text-muted-foreground">Phone number *</span>
+                          <input
+                            type="tel"
+                            required
+                            value={masterclassRegistration.phone}
+                            onChange={(inputEvent) =>
+                              updateMasterclassRegistration("phone", inputEvent.target.value)
+                            }
+                            className="w-full rounded-[20px] border border-line bg-surface px-4 py-3 text-sm text-foreground outline-none focus:border-aan-green"
+                          />
+                        </label>
+                      </div>
+
+                      <label>
+                        <span className="mb-2 block text-sm font-semibold text-muted-foreground">Email address *</span>
+                        <input
+                          type="email"
+                          required
+                          value={masterclassRegistration.email}
+                          onChange={(inputEvent) =>
+                            updateMasterclassRegistration("email", inputEvent.target.value)
+                          }
+                          className="w-full rounded-[20px] border border-line bg-surface px-4 py-3 text-sm text-foreground outline-none focus:border-aan-green"
+                        />
+                      </label>
+
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <label>
+                          <span className="mb-2 block text-sm font-semibold text-muted-foreground">Occupation *</span>
+                          <input
+                            type="text"
+                            required
+                            value={masterclassRegistration.occupation}
+                            onChange={(inputEvent) =>
+                              updateMasterclassRegistration("occupation", inputEvent.target.value)
+                            }
+                            className="w-full rounded-[20px] border border-line bg-surface px-4 py-3 text-sm text-foreground outline-none focus:border-aan-green"
+                          />
+                        </label>
+                        <label>
+                          <span className="mb-2 block text-sm font-semibold text-muted-foreground">Institution *</span>
+                          <input
+                            type="text"
+                            required
+                            value={masterclassRegistration.institution}
+                            onChange={(inputEvent) =>
+                              updateMasterclassRegistration("institution", inputEvent.target.value)
+                            }
+                            className="w-full rounded-[20px] border border-line bg-surface px-4 py-3 text-sm text-foreground outline-none focus:border-aan-green"
+                          />
+                        </label>
+                      </div>
+
+                      <label>
+                        <span className="mb-2 block text-sm font-semibold text-muted-foreground">
+                          Have you ever attended a masterclass? *
+                        </span>
+                        <select
+                          required
+                          value={masterclassRegistration.attendedMasterclass}
+                          onChange={(inputEvent) =>
+                            updateMasterclassRegistration("attendedMasterclass", inputEvent.target.value)
+                          }
+                          className="w-full rounded-[20px] border border-line bg-surface px-4 py-3 text-sm text-foreground outline-none focus:border-aan-green"
+                        >
+                          <option value="">Select</option>
+                          <option value="Yes">Yes</option>
+                          <option value="No">No</option>
+                        </select>
+                      </label>
+
+                      {masterclassRegistration.attendedMasterclass === "Yes" && (
+                        <label>
+                          <span className="mb-2 block text-sm font-semibold text-muted-foreground">
+                            If yes, kindly list which masterclass(es) you attended *
+                          </span>
+                          <textarea
+                            required
+                            rows={3}
+                            value={masterclassRegistration.attendedMasterclassList}
+                            onChange={(inputEvent) =>
+                              updateMasterclassRegistration("attendedMasterclassList", inputEvent.target.value)
+                            }
+                            className="w-full rounded-[20px] border border-line bg-surface px-4 py-3 text-sm text-foreground outline-none focus:border-aan-green"
+                          />
+                        </label>
+                      )}
+
+                      <label>
+                        <span className="mb-2 block text-sm font-semibold text-muted-foreground">
+                          What do you hope to achieve from the storytelling masterclass with Uncle Ebo Whyte? *
+                        </span>
+                        <textarea
+                          required
+                          rows={4}
+                          value={masterclassRegistration.goals}
+                          onChange={(inputEvent) =>
+                            updateMasterclassRegistration("goals", inputEvent.target.value)
+                          }
+                          className="w-full rounded-[20px] border border-line bg-surface px-4 py-3 text-sm text-foreground outline-none focus:border-aan-green"
+                        />
+                      </label>
+                    </div>
+
+                    {registrationError && (
+                      <div className="mt-4 rounded-[20px] border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">
+                        {registrationError}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="rounded-[8px] border border-white/15 bg-black p-5 text-white">
                   <div className="flex items-center justify-between text-sm text-slate-300">
                     <span>{selectedTier?.name}</span>
                     <span>{quantity} x</span>
@@ -205,10 +428,8 @@ export default function EventDetailPage() {
                   </div>
                   <button
                     type="button"
-                    onClick={() =>
-                      navigate(`/checkout/${event.id}?tier=${selectedTier?.id ?? ""}&qty=${quantity}`)
-                    }
-                    className="mt-5 w-full rounded-full bg-[var(--pp-gold)] px-5 py-4 text-base font-semibold text-[var(--pp-charcoal)]"
+                    onClick={continueToCheckout}
+                    className="mt-5 w-full rounded-full bg-aan-green px-5 py-4 font-display text-base font-black uppercase text-black hover:bg-aan-bright"
                   >
                     {customer ? "Continue to checkout" : "Sign in to buy tickets"}
                   </button>
@@ -224,7 +445,7 @@ export default function EventDetailPage() {
           <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
             <div className="space-y-6">
               <div className="surface-card p-6 sm:p-8">
-                <h2 className="text-3xl font-bold text-foreground">About the screening</h2>
+                <h2 className="font-display text-3xl font-black uppercase text-foreground">About the event</h2>
                 <p className="mt-4 text-sm leading-8 text-muted-foreground">{event.description}</p>
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
                   {event.highlights.map((highlight) => (
@@ -250,7 +471,7 @@ export default function EventDetailPage() {
 
               {!!event.gallery.length && (
                 <div className="surface-card p-6 sm:p-8">
-                  <h2 className="text-3xl font-bold text-foreground">Gallery</h2>
+                  <h2 className="font-display text-3xl font-black uppercase text-foreground">Gallery</h2>
                   <div className="mt-5 grid gap-4 md:grid-cols-2">
                     {event.gallery.map((image) => (
                       <img key={image} src={image} alt={event.title} className="h-60 w-full rounded-[24px] object-cover" />
@@ -262,7 +483,7 @@ export default function EventDetailPage() {
 
             <aside className="space-y-6">
               <div className="surface-card p-6">
-                <div className="mb-5 text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">Screening details</div>
+                <div className="mb-5 text-xs font-semibold uppercase tracking-[0.24em] text-aan-bright">Event details</div>
                 <div className="space-y-4 text-sm text-muted-foreground">
                   <div className="flex gap-3">
                     <CalendarDays size={18} className="mt-1 text-[var(--pp-salmon)]" />
@@ -296,13 +517,13 @@ export default function EventDetailPage() {
               </div>
 
               <div className="surface-card p-6">
-                <div className="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">Need another screening?</div>
-                <h3 className="text-2xl font-bold text-foreground">Keep browsing the marketplace</h3>
+                <div className="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-aan-bright">Need another event?</div>
+                <h3 className="font-display text-2xl font-black uppercase text-foreground">Keep browsing AAN tickets</h3>
                 <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                  Switch screenings without losing the new branded ticketing experience.
+                  Switch events without leaving the African Art Network ticketing experience.
                 </p>
-                <Link to="/screenings" className="mt-4 inline-flex rounded-full bg-[var(--pp-charcoal)] px-4 py-3 text-sm font-semibold text-white">
-                  View all screenings
+                <Link to="/screenings" className="mt-4 inline-flex rounded-full bg-aan-green px-4 py-3 font-display text-sm font-black uppercase text-black hover:bg-aan-bright">
+                  View all events
                 </Link>
               </div>
             </aside>

@@ -10,7 +10,6 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError } from "../../api/client";
-import { AdinkraSymbol, type AdinkraName } from "../../components/common/GhanaMotifs";
 import Footer from "../../components/feature/Footer";
 import Navbar from "../../components/feature/Navbar";
 import { useCustomerAuth } from "../../context/CustomerAuthContext";
@@ -20,21 +19,18 @@ type AuthMode = "login" | "register";
 
 const TRUST_POINTS = [
   {
-    symbol: "sankofa",
     title: "Tickets saved to your account",
-    body: "Open your QR codes from any device — no email lookup needed.",
+    body: "Open your QR codes from any device with no email lookup needed.",
   },
   {
-    symbol: "nkyinkyim",
-    title: "One-tap re-purchase",
+    title: "Fast return checkout",
     body: "Your details are pre-filled the next time you check out.",
   },
   {
-    symbol: "eban",
     title: "Secure by default",
     body: "Sessions auto-expire after inactivity to keep your account safe.",
   },
-] satisfies Array<{ symbol: AdinkraName; title: string; body: string }>;
+] satisfies Array<{ title: string; body: string }>;
 
 export default function CustomerLoginPage() {
   const navigate = useNavigate();
@@ -164,244 +160,216 @@ export default function CustomerLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-surface-muted">
+    <div className="aan-ticket-flow min-h-screen bg-black text-white">
       <Navbar />
 
-      <section className="relative overflow-hidden pb-20 pt-28 sm:pt-32 lg:pt-36">
-        <div className="pointer-events-none absolute inset-x-0 top-20 -z-0 mx-auto h-72 w-[90%] max-w-5xl rounded-[60px] bg-gradient-to-br from-[var(--pp-gold)]/15 via-[#ffd07a]/10 to-transparent blur-3xl" />
+      <section className="relative overflow-hidden pb-20 pt-36">
+        <div
+          className="absolute inset-0 bg-[url('/assets/hero-bg.jpeg')] bg-cover bg-center opacity-30"
+          aria-hidden="true"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-black via-black/90 to-black/55" aria-hidden="true" />
 
         <div className="section-frame relative">
-          <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-            {/* Hero */}
-            <div className="order-2 lg:order-1">
-              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a3412] dark:text-[#fdba74] shadow-sm">
-                <AdinkraSymbol name="akoma" className="h-3.5 w-3.5" />
-                Customer accounts
-              </span>
-              <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-[56px]">
-                {mode === "login"
-                  ? "Welcome back. Pick up where you left off."
-                  : "Set up an account to keep every ticket in one place."}
+          <div className="grid gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:items-center">
+            <div>
+              <img src="/assets/logo-white.png" alt="African Art Network" className="mb-8 w-48" />
+              <div className="font-display text-xs font-semibold uppercase tracking-[0.32em] text-aan-bright">
+                Secure AAN Tickets
+              </div>
+              <h1 className="mt-4 max-w-3xl font-display text-5xl font-black uppercase leading-none text-white sm:text-6xl">
+                {mode === "login" ? "Sign in for your tickets." : "Create your AAN ticket account."}
               </h1>
-              <p className="mt-4 max-w-lg text-base leading-7 text-muted-foreground">
+              <p className="mt-5 max-w-xl text-sm leading-7 text-white/75">
                 {mode === "login"
-                  ? "Sign in to access your tickets, see upcoming screenings, and breeze through checkout."
-                  : "It takes 30 seconds. After payment, your tickets land in your account so you can open them any time."}
+                  ? "Access your QR passes, continue checkout, and keep every African Art Network order in one place."
+                  : "Set up your account once, then buy AAN events and reopen your tickets whenever you return."}
               </p>
 
-              <div className="mt-8 grid gap-3 sm:grid-cols-1">
+              <div className="mt-8 hidden gap-4 sm:grid-cols-3 lg:grid lg:max-w-4xl">
                 {TRUST_POINTS.map((point) => (
-                  <div
-                    key={point.title}
-                    className="flex items-start gap-3 rounded-2xl border border-line bg-white/80 dark:bg-white/5 p-4 shadow-[0_8px_24px_-16px_rgba(11,18,32,0.16)] backdrop-blur"
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#fff1ea] text-[#c2410c] dark:bg-[rgba(245,158,11,0.14)]">
-                      <AdinkraSymbol name={point.symbol} className="h-5 w-5" strokeWidth={4.5} />
-                    </div>
-                    <div>
-                      <div className="text-sm font-bold text-foreground">{point.title}</div>
-                      <p className="mt-0.5 text-xs text-muted-foreground">{point.body}</p>
-                    </div>
+                  <div key={point.title} className="rounded-[8px] border border-white/15 bg-black/75 p-5">
+                    <div className="mb-4 h-1 w-12 bg-aan-green" />
+                    <h2 className="font-display text-lg font-black uppercase leading-none text-white">{point.title}</h2>
+                    <p className="mt-3 text-xs leading-6 text-white/65">{point.body}</p>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Form card */}
-            <div className="order-1 lg:order-2">
-              <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_24px_60px_-24px_rgba(11,18,32,0.18)]">
-                <div className="border-b border-line bg-surface-muted p-5">
-                  <div className="flex gap-1 rounded-xl bg-surface p-1 shadow-sm ring-1 ring-black/5">
-                    {(["login", "register"] as AuthMode[]).map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        onClick={() => {
-                          setMode(option);
-                          setError(null);
-                        }}
-                        className={`flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold capitalize transition ${
-                          mode === option
-                            ? "bg-[#0b1220] text-white dark:bg-[var(--pp-gold)] dark:text-[#0b1220]"
-                            : "text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        {option === "login" ? "Sign in" : "Create account"}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <form className="space-y-4 p-6 sm:p-7" onSubmit={handleSubmit}>
-                  <div className="space-y-3">
-                    {googleClientId ? (
-                      <div className="flex justify-center overflow-hidden" ref={googleButtonRef} />
-                    ) : (
-                      <button
-                        type="button"
-                        disabled
-                        className="flex w-full items-center justify-center rounded-xl border border-line bg-surface px-4 py-3 text-sm font-semibold text-[#9aa3b2]"
-                      >
-                        Google sign-in not configured
-                      </button>
-                    )}
-
+            <div className="surface-card overflow-hidden border-aan-green/70">
+              <div className="border-b border-white/15 bg-aan-footer/60 p-5">
+                <div className="grid grid-cols-2 gap-2 rounded-full border border-white/15 bg-black p-1">
+                  {(["login", "register"] as AuthMode[]).map((option) => (
                     <button
+                      key={option}
                       type="button"
-                      disabled={!appleClientId || isSubmitting}
-                      onClick={handleAppleLogin}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-[#0b1220] px-4 py-3 text-sm font-semibold text-white transition hover:bg-black dark:bg-[var(--pp-gold)] dark:text-[#0b1220] dark:hover:bg-[#e2a503] disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      <span className="text-base leading-none"></span>
-                      {appleClientId ? "Continue with Apple" : "Apple sign-in not configured"}
-                    </button>
-
-                    <div className="flex items-center gap-3 py-1">
-                      <div className="h-px flex-1 bg-black/5" />
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9aa3b2]">
-                        or
-                      </span>
-                      <div className="h-px flex-1 bg-black/5" />
-                    </div>
-                  </div>
-
-                  {mode === "register" && (
-                    <>
-                      <Field
-                        label="Full name"
-                        icon={UserRound}
-                        type="text"
-                        autoComplete="name"
-                        value={form.name}
-                        onChange={(value) => setForm((current) => ({ ...current, name: value }))}
-                        required
-                      />
-                      <Field
-                        label="Phone number"
-                        icon={Phone}
-                        type="tel"
-                        autoComplete="tel"
-                        placeholder="0244 000 000"
-                        value={form.phone}
-                        onChange={(value) => setForm((current) => ({ ...current, phone: value }))}
-                        required
-                      />
-                    </>
-                  )}
-
-                  <Field
-                    label="Email address"
-                    icon={Mail}
-                    type="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    value={form.email}
-                    onChange={(value) => setForm((current) => ({ ...current, email: value }))}
-                    required
-                  />
-
-                  <div>
-                    <label className="mb-1.5 flex items-center justify-between text-sm font-semibold text-foreground">
-                      <span>Password</span>
-                      {mode === "login" && (
-                        <span className="text-xs font-normal text-[#9aa3b2]">
-                          {/* placeholder for future "Forgot?" link */}
-                        </span>
-                      )}
-                    </label>
-                    <div
-                      className={`flex items-center gap-2 rounded-xl border bg-surface px-3 py-2.5 transition focus-within:border-[var(--pp-gold)] focus-within:ring-4 focus-within:ring-[rgba(245,179,3,0.18)] ${
-                        error ? "border-[#dc2626]" : "border-line"
+                      onClick={() => {
+                        setMode(option);
+                        setError(null);
+                      }}
+                      className={`rounded-full px-4 py-2.5 font-display text-xs font-black uppercase transition ${
+                        mode === option ? "bg-aan-green text-black" : "text-white/70 hover:text-white"
                       }`}
                     >
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        required
-                        minLength={mode === "register" ? 8 : undefined}
-                        autoComplete={mode === "login" ? "current-password" : "new-password"}
-                        placeholder={mode === "register" ? "At least 8 characters" : "••••••••"}
-                        value={form.password}
-                        onChange={(event) =>
-                          setForm((current) => ({ ...current, password: event.target.value }))
-                        }
-                        className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-[#9aa3b2]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((value) => !value)}
-                        className="rounded-md p-1 text-muted-foreground transition hover:bg-surface-muted"
-                        aria-label={showPassword ? "Hide password" : "Show password"}
-                      >
-                        {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                      </button>
-                    </div>
-                    {mode === "register" && (
-                      <p className="mt-1 text-[11px] text-[#9aa3b2]">
-                        Use 8+ characters with a mix of letters and numbers.
-                      </p>
-                    )}
-                  </div>
+                      {option === "login" ? "Sign in" : "Create account"}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-                  {error && (
-                    <div className="flex items-start gap-2.5 rounded-xl border border-[rgba(220,38,38,0.18)] bg-[#fef2f2] dark:bg-[rgba(239,68,68,0.14)] px-3 py-2.5 text-sm text-[#b91c1c]">
-                      <AlertCircle size={16} className="mt-0.5 shrink-0" />
-                      <span className="font-semibold">{error}</span>
-                    </div>
+              <form className="space-y-4 p-6 sm:p-8" onSubmit={handleSubmit}>
+                <div className="space-y-3">
+                  {googleClientId ? (
+                    <div className="flex justify-center overflow-hidden rounded-[8px] bg-white py-2" ref={googleButtonRef} />
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      className="flex w-full items-center justify-center rounded-full border border-white/15 bg-white px-4 py-3 font-display text-xs font-black uppercase text-black"
+                    >
+                      Google sign-in not configured
+                    </button>
                   )}
 
                   <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--pp-gold)] px-5 py-3 text-base font-bold text-foreground shadow-[0_8px_24px_-10px_rgba(245,179,3,0.55)] transition hover:bg-[#e2a503] active:bg-[#c79300] disabled:cursor-not-allowed disabled:opacity-60"
+                    type="button"
+                    disabled={!appleClientId || isSubmitting}
+                    onClick={handleAppleLogin}
+                    className="flex w-full items-center justify-center rounded-full border border-white/15 bg-black px-4 py-3 font-display text-xs font-black uppercase text-white transition hover:border-aan-green hover:text-aan-bright disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {submitLabel}
-                    {!isSubmitting && <ArrowRight size={16} />}
+                    {appleClientId ? "Continue with Apple" : "Apple sign-in not configured"}
                   </button>
 
-                  <p className="text-center text-xs text-muted-foreground">
-                    {mode === "login" ? (
-                      <>
-                        New here?{" "}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMode("register");
-                            setError(null);
-                          }}
-                          className="font-semibold text-[#c2410c] dark:text-[#fbbf24] hover:underline"
-                        >
-                          Create an account
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        Already have an account?{" "}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMode("login");
-                            setError(null);
-                          }}
-                          className="font-semibold text-[#c2410c] dark:text-[#fbbf24] hover:underline"
-                        >
-                          Sign in
-                        </button>
-                      </>
-                    )}
-                  </p>
-                </form>
-
-                <div className="border-t border-line bg-surface-muted px-6 py-4 text-center text-[11px] text-[#9aa3b2]">
-                  By {mode === "login" ? "signing in" : "creating an account"}, you agree to our{" "}
-                  <a href="/terms-of-service" className="font-semibold text-muted-foreground hover:text-foreground">
-                    Terms
-                  </a>{" "}
-                  and{" "}
-                  <a href="/privacy-policy" className="font-semibold text-muted-foreground hover:text-foreground">
-                    Privacy Policy
-                  </a>
-                  .
+                  <div className="flex items-center gap-3 py-1">
+                    <div className="h-px flex-1 bg-white/15" />
+                    <span className="font-display text-[11px] font-black uppercase tracking-[0.18em] text-white/50">or</span>
+                    <div className="h-px flex-1 bg-white/15" />
+                  </div>
                 </div>
+
+                {mode === "register" && (
+                  <>
+                    <Field
+                      label="Full name"
+                      icon={UserRound}
+                      type="text"
+                      autoComplete="name"
+                      value={form.name}
+                      onChange={(value) => setForm((current) => ({ ...current, name: value }))}
+                      required
+                    />
+                    <Field
+                      label="Phone number"
+                      icon={Phone}
+                      type="tel"
+                      autoComplete="tel"
+                      placeholder="0244 000 000"
+                      value={form.phone}
+                      onChange={(value) => setForm((current) => ({ ...current, phone: value }))}
+                      required
+                    />
+                  </>
+                )}
+
+                <Field
+                  label="Email address"
+                  icon={Mail}
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  value={form.email}
+                  onChange={(value) => setForm((current) => ({ ...current, email: value }))}
+                  required
+                />
+
+                <div>
+                  <label className="mb-1.5 block font-display text-xs font-black uppercase text-white">Password</label>
+                  <div
+                    className={`flex items-center gap-2 rounded-[8px] border bg-black px-3 py-3 transition focus-within:border-aan-green ${
+                      error ? "border-aan-red" : "border-white/20"
+                    }`}
+                  >
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      minLength={mode === "register" ? 8 : undefined}
+                      autoComplete={mode === "login" ? "current-password" : "new-password"}
+                      placeholder={mode === "register" ? "At least 8 characters" : "Password"}
+                      value={form.password}
+                      onChange={(event) =>
+                        setForm((current) => ({ ...current, password: event.target.value }))
+                      }
+                      className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/40"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((value) => !value)}
+                      className="rounded-md p-1 text-white/55 transition hover:bg-white/10 hover:text-white"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                    >
+                      {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                    </button>
+                  </div>
+                  {mode === "register" && (
+                    <p className="mt-1 text-[11px] text-white/50">
+                      Use 8+ characters with a mix of letters and numbers.
+                    </p>
+                  )}
+                </div>
+
+                {error && (
+                  <div className="flex items-start gap-2.5 rounded-[8px] border border-aan-red/40 bg-aan-red/10 px-3 py-2.5 text-sm text-red-100">
+                    <AlertCircle size={16} className="mt-0.5 shrink-0 text-aan-red" />
+                    <span className="font-semibold">{error}</span>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-aan-green px-5 py-3 font-display text-sm font-black uppercase text-black transition hover:bg-aan-bright disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {submitLabel}
+                  {!isSubmitting && <ArrowRight size={16} />}
+                </button>
+
+                <p className="text-center text-xs text-white/65">
+                  {mode === "login" ? (
+                    <>
+                      New here?{" "}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode("register");
+                          setError(null);
+                        }}
+                        className="font-semibold text-aan-bright hover:underline"
+                      >
+                        Create an account
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      Already have an account?{" "}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode("login");
+                          setError(null);
+                        }}
+                        className="font-semibold text-aan-bright hover:underline"
+                      >
+                        Sign in
+                      </button>
+                    </>
+                  )}
+                </p>
+              </form>
+
+              <div className="border-t border-white/15 bg-aan-footer/45 px-6 py-4 text-center text-[11px] text-white/50">
+                By {mode === "login" ? "signing in" : "creating an account"}, you agree to the ticketing terms for
+                African Art Network events.
               </div>
             </div>
           </div>
@@ -434,9 +402,9 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-semibold text-foreground">{label}</span>
-      <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2.5 transition focus-within:border-[var(--pp-gold)] focus-within:ring-4 focus-within:ring-[rgba(245,179,3,0.18)]">
-        <Icon size={16} className="shrink-0 text-[#9aa3b2]" />
+      <span className="mb-1.5 block font-display text-xs font-black uppercase text-white">{label}</span>
+      <div className="flex items-center gap-2 rounded-[8px] border border-white/20 bg-black px-3 py-3 transition focus-within:border-aan-green">
+        <Icon size={16} className="shrink-0 text-aan-bright" />
         <input
           type={type}
           required={required}
@@ -444,7 +412,7 @@ function Field({
           autoComplete={autoComplete}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-[#9aa3b2]"
+          className="flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/40"
         />
       </div>
     </label>

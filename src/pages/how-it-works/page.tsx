@@ -41,7 +41,7 @@ export default function HowItWorksPage() {
               How It Works
             </h1>
             <p className="text-lg text-muted-foreground" style={{ fontFamily: 'Inter, sans-serif' }}>
-              Getting tickets for your favorite screenings is simple and secure with Ghana Cinema Train
+              Getting tickets for your favorite screenings is simple and secure with African Art Network
             </p>
           </div>
 
@@ -77,7 +77,7 @@ export default function HowItWorksPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div>
                 <h2 className="text-3xl font-bold text-foreground mb-6" style={{ fontFamily: 'Inter, sans-serif' }}>
-                  Why Choose Ghana Cinema Train?
+                  Why Choose African Art Network?
                 </h2>
                 <div className="space-y-4">
                   <div className="flex items-start gap-4">

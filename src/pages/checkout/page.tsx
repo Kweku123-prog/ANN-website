@@ -6,8 +6,12 @@ import LoadingState from "../../components/common/LoadingState";
 import Footer from "../../components/feature/Footer";
 import Navbar from "../../components/feature/Navbar";
 import { useCustomerAuth } from "../../context/CustomerAuthContext";
-import type { EventItem } from "../../types/api";
+import type { EventItem, OrderRegistrationForm } from "../../types/api";
 import { formatCurrency, formatEventDate } from "../../utils/format";
+import {
+  isStorytellingMasterclassEvent,
+  loadMasterclassRegistration,
+} from "../../utils/masterclassRegistration";
 import { launchPaystackPopup } from "../../utils/paystack";
 
 export default function CheckoutPage() {
@@ -18,6 +22,7 @@ export default function CheckoutPage() {
 
   const [event, setEvent] = useState<EventItem | null>(null);
   const [customer, setCustomer] = useState({ name: "", email: "", phone: "" });
+  const [registrationForm, setRegistrationForm] = useState<OrderRegistrationForm | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,13 +58,30 @@ export default function CheckoutPage() {
     [event, tierId]
   );
 
+  useEffect(() => {
+    if (!event) return;
+
+    if (!isStorytellingMasterclassEvent(event)) {
+      setRegistrationForm(null);
+      return;
+    }
+
+    const savedRegistration = loadMasterclassRegistration(event.id);
+    if (!savedRegistration) {
+      navigate(`/screening/${event.id}?tier=${tierId}&qty=${quantity}`, { replace: true });
+      return;
+    }
+
+    setRegistrationForm(savedRegistration);
+  }, [event, navigate, quantity, tierId]);
+
   const subtotal = (selectedTier?.price ?? 0) * quantity;
   const fee = Number((subtotal * 0.035).toFixed(2));
   const total = subtotal + fee;
 
   if (isLoading) {
     return (
-      <div className="min-h-screen pt-36">
+      <div className="aan-ticket-flow min-h-screen bg-black pt-36 text-white">
         <div className="section-frame">
           <LoadingState label="Preparing checkout..." />
         </div>
@@ -69,7 +91,7 @@ export default function CheckoutPage() {
 
   if (!event || !selectedTier) {
     return (
-      <div className="min-h-screen">
+      <div className="aan-ticket-flow min-h-screen bg-black text-white">
         <Navbar />
         <div className="section-frame pt-36">
           <div className="surface-card px-6 py-12 text-center text-sm font-semibold text-red-500">
@@ -82,16 +104,16 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="aan-ticket-flow min-h-screen bg-black text-white">
       <Navbar />
 
       <section className="pb-24 pt-36">
         <div className="section-frame">
             <div className="mb-8 max-w-3xl">
-            <div className="text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">Checkout</div>
-            <h1 className="mt-2 text-5xl font-bold text-foreground">Complete payment and generate the QR ticket instantly.</h1>
+            <div className="font-display text-xs font-semibold uppercase tracking-[0.24em] text-aan-bright">AAN Checkout</div>
+            <h1 className="mt-2 font-display text-5xl font-black uppercase leading-none text-foreground">Complete payment and generate your QR ticket instantly.</h1>
             <p className="mt-4 text-sm leading-7 text-muted-foreground">
-              Your purchase is tied to your signed-in account so the ticket stays saved in My Tickets after payment.
+              Your African Art Network ticket stays saved in My Tickets after payment.
             </p>
           </div>
 
@@ -108,11 +130,17 @@ export default function CheckoutPage() {
                     throw new Error("Your session expired. Please sign in again.");
                   }
 
+                  if (isStorytellingMasterclassEvent(event) && !registrationForm) {
+                    navigate(`/screening/${event.id}?tier=${tierId}&qty=${quantity}`, { replace: true });
+                    return;
+                  }
+
                   const response = await customerApi.checkout(token, {
                     eventId: event.id,
                     customer,
                     items: [{ ticketTierId: selectedTier.id, quantity }],
                     paymentMethod: "paystack",
+                    registrationForm,
                   });
 
                   const popupResponse = await launchPaystackPopup(response.paymentSession);
@@ -163,9 +191,9 @@ export default function CheckoutPage() {
 
               <div className="mt-8">
                 <div className="mb-3 text-sm font-semibold text-muted-foreground">Payment method</div>
-                <div className="rounded-[24px] border border-[var(--pp-gold)] bg-[var(--pp-charcoal)] px-4 py-5 text-white">
-                  <CreditCard size={18} className="text-[var(--pp-gold-soft)]" />
-                  <div className="mt-4 text-base font-bold">Paystack</div>
+                <div className="rounded-[8px] border border-aan-green bg-black px-4 py-5 text-white">
+                  <CreditCard size={18} className="text-aan-bright" />
+                  <div className="mt-4 font-display text-base font-black uppercase">Paystack</div>
                   <div className="mt-1 text-sm text-slate-300">Card or Mobile Money</div>
                 </div>
               </div>
@@ -174,6 +202,17 @@ export default function CheckoutPage() {
                 Choose Card or Mobile Money inside Paystack.
               </p>
 
+              {registrationForm && (
+                <div className="mt-6 rounded-[24px] border border-aan-green/60 bg-aan-green/10 px-5 py-4 text-sm leading-7 text-muted-foreground">
+                  <div className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-aan-bright">
+                    Registration saved
+                  </div>
+                  <div className="mt-2 text-foreground">{registrationForm.responses.fullName}</div>
+                  <div>{registrationForm.responses.email}</div>
+                  <div>{registrationForm.responses.phone}</div>
+                </div>
+              )}
+
               {error && (
                 <div className="mt-6 flex items-start gap-3 rounded-[24px] border border-red-200 bg-red-50 px-4 py-4 text-sm text-red-600">
                   <AlertCircle size={18} className="mt-0.5 shrink-0" />
@@ -181,9 +220,9 @@ export default function CheckoutPage() {
                 </div>
               )}
 
-              <div className="mt-8 rounded-[28px] bg-[var(--pp-charcoal)] p-5 text-white">
+              <div className="mt-8 rounded-[8px] border border-white/15 bg-black p-5 text-white">
                 <div className="flex items-start gap-3">
-                  <Ticket size={18} className="mt-1 text-[var(--pp-gold-soft)]" />
+                  <Ticket size={18} className="mt-1 text-aan-bright" />
                     <div>
                       <div className="font-semibold">Ticket delivery</div>
                       <p className="mt-1 text-sm leading-7 text-slate-300">
@@ -196,7 +235,7 @@ export default function CheckoutPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="mt-6 w-full rounded-full bg-[var(--pp-gold)] px-5 py-4 text-base font-semibold text-[var(--pp-charcoal)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-6 w-full rounded-full bg-aan-green px-5 py-4 font-display text-base font-black uppercase text-black hover:bg-aan-bright disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting
                   ? "Opening Paystack..."

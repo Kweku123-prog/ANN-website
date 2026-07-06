@@ -38,7 +38,7 @@ interface GhanaFlagMarkProps {
 /** Round Adinkra mark used anywhere the product needs a compact brand signal. */
 export function GhanaFlagMark({
   className = "",
-  title = "Ghana Cinema Train Adinkra mark",
+  title = "African Art Network Adinkra mark",
   symbol = "adinkrahene",
 }: GhanaFlagMarkProps) {
   return (

@@ -16,11 +16,11 @@ import AdminUsers from "../pages/admin/users/page";
 import AdminLogin from "../pages/admin/login/page";
 import AdminOrders from "../pages/admin/orders/page";
 import AdminScanner from "../pages/admin/scanner/page";
+import AANWebsite from "../pages/aan-site/page";
 import Checkout from "../pages/checkout/page";
 import EventDetail from "../pages/event-detail/page";
 import Events from "../pages/events/page";
 import ForOrganizers from "../pages/for-organizers/page";
-import Home from "../pages/home/page";
 import CustomerLogin from "../pages/login/page";
 import OrderConfirmation from "../pages/order-confirmation/page";
 import OrganizerSignup from "../pages/organizer-signup/page";
@@ -41,7 +41,7 @@ function LegacyParamRedirect({ to }: { to: (params: Record<string, string | unde
 const routes: RouteObject[] = [
   {
     path: "/",
-    element: <Home />,
+    element: <AANWebsite />,
   },
   {
     path: "/screenings",

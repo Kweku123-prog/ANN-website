@@ -20,7 +20,6 @@ function validateEventForm(form: EventFormState): FormErrors {
   if (!form.date) errors.date = "Date is required";
   if (!form.time) errors.time = "Start time is required";
   if (!form.image.trim()) errors.image = "A cover image is required";
-  if (!form.trailerVideo.trim()) errors.trailerVideo = "A trailer video is required";
   if (!form.description.trim()) errors.description = "Description is required";
   if (!form.organizerName.trim()) errors.organizerName = "Exhibitor name is required";
 
@@ -386,9 +385,7 @@ export default function EventEditor({
             </section>
 
             <section>
-              <h3 className="ego-eyebrow">
-                Trailer video <RequiredMark />
-              </h3>
+              <h3 className="ego-eyebrow">Trailer video (optional)</h3>
               <VideoUploadField
                 value={form.trailerVideo}
                 error={errors.trailerVideo}
@@ -983,7 +980,7 @@ function VideoUploadField({
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#fff1ea] dark:bg-[rgba(245,158,11,0.14)] text-[#c2410c]">
                 <Video size={20} />
               </div>
-              <span className="text-sm font-semibold text-foreground">Click to upload trailer video</span>
+              <span className="text-sm font-semibold text-foreground">Click to upload optional trailer video</span>
               <span className="text-xs text-muted-foreground">MP4, MOV, MPEG, M4V, or WebM · up to 100 MB</span>
             </>
           )}

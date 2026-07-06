@@ -1,4 +1,4 @@
-Ghana Cinema Train screening trailer media attribution
+African Art Network screening trailer media attribution
 
 The MP4 trailer clips in this folder are shortened/transcoded derivatives of Wikimedia Commons videos.
 

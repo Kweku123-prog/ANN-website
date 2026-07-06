@@ -21,7 +21,7 @@ export default function TermsOfServicePage() {
                 1. Acceptance of Terms
               </h2>
               <p className="text-muted-foreground leading-relaxed mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                By accessing and using Ghana Cinema Train, you accept and agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our services.
+                By accessing and using African Art Network, you accept and agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our services.
               </p>
             </div>
 
@@ -30,7 +30,7 @@ export default function TermsOfServicePage() {
                 2. Use of Service
               </h2>
               <p className="text-muted-foreground leading-relaxed mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                Ghana Cinema Train provides a platform for purchasing screening tickets. You agree to use our service only for lawful purposes and in accordance with these terms. You are responsible for maintaining the confidentiality of your account information.
+                African Art Network provides a platform for purchasing screening tickets. You agree to use our service only for lawful purposes and in accordance with these terms. You are responsible for maintaining the confidentiality of your account information.
               </p>
             </div>
 
@@ -66,7 +66,7 @@ export default function TermsOfServicePage() {
                 6. Screening Changes and Cancellations
               </h2>
               <p className="text-muted-foreground leading-relaxed mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                Screening exhibitors reserve the right to change screening details or cancel screenings. In case of cancellation, refunds will be processed according to the screening exhibitor's refund policy. Ghana Cinema Train is not responsible for screening changes or cancellations.
+                Screening exhibitors reserve the right to change screening details or cancel screenings. In case of cancellation, refunds will be processed according to the screening exhibitor's refund policy. African Art Network is not responsible for screening changes or cancellations.
               </p>
             </div>
 
@@ -84,7 +84,7 @@ export default function TermsOfServicePage() {
                 8. Limitation of Liability
               </h2>
               <p className="text-muted-foreground leading-relaxed mb-4" style={{ fontFamily: 'Inter, sans-serif' }}>
-                Ghana Cinema Train acts as a ticketing platform and is not responsible for the quality, safety, or legality of screenings. Our liability is limited to the amount paid for tickets.
+                African Art Network acts as a ticketing platform and is not responsible for the quality, safety, or legality of screenings. Our liability is limited to the amount paid for tickets.
               </p>
             </div>
 

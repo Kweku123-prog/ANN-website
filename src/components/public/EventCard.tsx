@@ -90,7 +90,7 @@ export default function EventCard({ event }: { event: EventItem }) {
             {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
           </button>
         )}
-        <div className="absolute left-4 top-4 rounded-full bg-[var(--pp-charcoal)]/85 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--pp-gold-soft)]">
+        <div className="absolute left-4 top-4 rounded-full bg-black/85 px-3 py-1 font-display text-xs font-semibold uppercase tracking-[0.2em] text-aan-bright">
           {event.category}
         </div>
       </div>
@@ -99,7 +99,7 @@ export default function EventCard({ event }: { event: EventItem }) {
         <div className="space-y-3">
           <Link
             to={`/screening/${event.id}`}
-            className="block text-2xl font-bold text-foreground transition-colors hover:text-[var(--pp-salmon)]"
+            className="block font-display text-2xl font-black uppercase leading-none text-foreground transition-colors hover:text-aan-bright"
           >
             {event.title}
           </Link>
@@ -122,7 +122,7 @@ export default function EventCard({ event }: { event: EventItem }) {
             <div className="text-xs uppercase tracking-[0.2em] text-slate-400">From</div>
             <div className="text-2xl font-bold text-foreground">{formatCurrency(event.stats.minPrice)}</div>
           </div>
-          <Link to={`/screening/${event.id}`} className="pill-button bg-[var(--pp-charcoal)] text-white hover:bg-black dark:bg-[var(--pp-gold)] dark:text-[#0b1220] dark:hover:bg-[#e2a503]">
+          <Link to={`/screening/${event.id}`} className="pill-button bg-aan-green text-black hover:bg-aan-bright">
             <Ticket size={16} />
             Get tickets
           </Link>

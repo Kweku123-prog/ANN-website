@@ -1,4 +1,4 @@
-import { Receipt, Search } from "lucide-react";
+import { ClipboardList, Receipt, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { adminApi } from "../../../api/client";
 import LoadingState from "../../../components/common/LoadingState";
@@ -28,6 +28,23 @@ function initials(name?: string) {
     .slice(0, 2)
     .join("")
     .toUpperCase();
+}
+
+function registrationEntries(order: Order) {
+  const responses = order.registrationForm?.responses;
+  if (!responses) return [];
+
+  return [
+    ["Full Name", responses.fullName],
+    ["Gender", responses.gender],
+    ["Phone number", responses.phone],
+    ["Email address", responses.email],
+    ["Occupation", responses.occupation],
+    ["Institution", responses.institution],
+    ["Attended a masterclass", responses.attendedMasterclass],
+    ["Masterclass(es) attended", responses.attendedMasterclassList],
+    ["Hope to achieve", responses.goals],
+  ].filter(([, value]) => Boolean(value));
 }
 
 export default function AdminOrdersPage() {
@@ -79,9 +96,15 @@ export default function AdminOrdersPage() {
       const haystack = [
         order.customer?.name,
         order.customer?.email,
+        order.customer?.phone,
         order.event?.title,
         order.reference,
         order.event?.city,
+        order.registrationForm?.responses?.fullName,
+        order.registrationForm?.responses?.email,
+        order.registrationForm?.responses?.phone,
+        order.registrationForm?.responses?.occupation,
+        order.registrationForm?.responses?.institution,
       ]
         .filter(Boolean)
         .join(" ")
@@ -176,6 +199,7 @@ export default function AdminOrdersPage() {
             {filteredOrders.map((order) => {
               const tickets = order.tickets ?? [];
               const checkedIn = tickets.filter((ticket) => ticket.status === "checked-in").length;
+              const formEntries = registrationEntries(order);
               const lastCheckIn = [...tickets]
                 .map((ticket) => ticket.checkedInAt)
                 .filter((value): value is string => Boolean(value))
@@ -228,6 +252,32 @@ export default function AdminOrdersPage() {
                   </div>
 
                   <div className="text-sm text-muted-foreground">{formatCompactDate(order.createdAt)}</div>
+
+                  {!!formEntries.length && (
+                    <div className="rounded-[8px] border border-line bg-surface-muted px-5 py-4 lg:col-span-5">
+                      <div className="mb-4 flex items-center gap-2">
+                        <ClipboardList size={16} className="text-aan-bright" />
+                        <div>
+                          <div className="text-sm font-bold text-foreground">Masterclass registration</div>
+                          <div className="text-xs text-muted-foreground">
+                            {order.registrationForm?.formTitle ?? "Registration responses"}
+                          </div>
+                        </div>
+                      </div>
+                      <dl className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                        {formEntries.map(([label, value]) => (
+                          <div key={label} className={label === "Hope to achieve" ? "md:col-span-2 xl:col-span-3" : ""}>
+                            <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                              {label}
+                            </dt>
+                            <dd className="mt-1 whitespace-pre-wrap text-sm font-medium leading-6 text-foreground">
+                              {value}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  )}
                 </div>
               );
             })}

@@ -29,7 +29,7 @@ export default function ScreeningsPage() {
       })
       .then(({ events: results }) => setEvents(results))
       .catch((requestError) =>
-        setError(requestError instanceof Error ? requestError.message : "Could not load screenings")
+        setError(requestError instanceof Error ? requestError.message : "Could not load AAN events")
       )
       .finally(() => setIsLoading(false));
   }, [deferredSearch, selectedCategory]);
@@ -40,20 +40,24 @@ export default function ScreeningsPage() {
   );
 
   return (
-    <div className="min-h-screen">
+    <div className="aan-ticket-flow min-h-screen bg-black text-white">
       <Navbar />
 
-      <section className="pb-14 pt-36">
+      <section className="relative overflow-hidden pb-14 pt-36">
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[url('/assets/hero-bg.jpeg')] bg-cover bg-center opacity-25"
+          aria-hidden="true"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/20 via-black to-black" aria-hidden="true" />
         <div className="section-frame">
-          <div className="surface-card overflow-hidden p-6 sm:p-8 lg:p-10">
+          <div className="surface-card relative overflow-hidden p-6 sm:p-8 lg:p-10">
             <div>
-              <div className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">Marketplace</div>
-              <h1 className="text-5xl font-bold text-foreground">
-                Discover Ghanaian cinema screenings you can book now.
+              <div className="mb-3 font-display text-xs font-semibold uppercase tracking-[0.24em] text-aan-bright">AAN Events</div>
+              <h1 className="text-5xl font-black uppercase leading-none text-white">
+                Discover African Art Network experiences you can book now.
               </h1>
               <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-                Search film premieres, festival showings, community cinema nights, and alternative venue programmes
-                across Ghana.
+                Search productions, stage events, cinema experiences, and cultural programmes from African Art Network.
               </p>
             </div>
 
@@ -63,7 +67,7 @@ export default function ScreeningsPage() {
                 <input
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
-                  placeholder="Search by screening title, city, or venue"
+                  placeholder="Search by event title, city, or venue"
                   className="w-full bg-transparent text-sm text-muted-foreground outline-none placeholder:text-slate-400"
                 />
               </div>
@@ -78,7 +82,7 @@ export default function ScreeningsPage() {
                     type="button"
                     onClick={() => setSelectedCategory(category)}
                     className={`rounded-full px-4 py-3 text-sm font-semibold transition ${
-                      selectedCategory === category ? "bg-[var(--pp-charcoal)] text-white" : "bg-surface text-muted-foreground hover:bg-surface-muted"
+                      selectedCategory === category ? "bg-aan-green text-black" : "bg-surface text-muted-foreground hover:bg-surface-muted"
                     }`}
                   >
                     {category === "all" ? "All" : category}
@@ -94,18 +98,18 @@ export default function ScreeningsPage() {
         <div className="section-frame">
           <div className="mb-6 flex items-center justify-between">
             <div className="text-sm font-semibold text-muted-foreground">
-              {isLoading ? "Loading" : events.length} screening{events.length === 1 ? "" : "s"} found
+              {isLoading ? "Loading" : events.length} event{events.length === 1 ? "" : "s"} found
             </div>
           </div>
 
           {isLoading ? (
-            <LoadingState label="Loading screenings..." />
+            <LoadingState label="Loading AAN events..." />
           ) : error ? (
             <div className="surface-card px-6 py-12 text-center text-sm font-semibold text-red-500">{error}</div>
           ) : events.length === 0 ? (
             <EmptyState
-              title="No screenings match that filter"
-              description="Try another category, widen the search, or publish more screenings from the exhibitor dashboard."
+              title="No events match that filter"
+              description="Try another category, widen the search, or check back when more AAN events are published."
             />
           ) : (
             <div className="grid gap-6 lg:grid-cols-3">

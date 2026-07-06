@@ -8,7 +8,7 @@ export default function CTA() {
           Ready to Experience Amazing Screenings?
         </h2>
         <p className="text-lg text-muted-foreground mb-10 max-w-2xl mx-auto" style={{ fontFamily: 'Inter, sans-serif' }}>
-          Join cinema audiences who trust Ghana Cinema Train for seamless ticket booking and unforgettable film experiences
+          Join cinema audiences who trust African Art Network for seamless ticket booking and unforgettable film experiences
         </p>
         <Link
           to="/screenings"

@@ -87,6 +87,70 @@
 }
 
 @layer utilities {
+  .aan-site {
+    background: #000;
+    color: #fff;
+    font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  .aan-site :where(h1, h2, h3, h4, h5, h6) {
+    letter-spacing: 0;
+  }
+
+  .aan-site button,
+  .aan-site a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .aan-site summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .aan-ticket-flow {
+    --bg: #000000;
+    --surface: #050505;
+    --surface-muted: #111111;
+    --foreground: #ffffff;
+    --muted-foreground: rgba(255, 255, 255, 0.72);
+    --line: rgba(255, 255, 255, 0.16);
+    --line-strong: rgba(255, 255, 255, 0.24);
+    --card-shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+    --navbar-bg: rgba(0, 0, 0, 0.94);
+    --pp-charcoal: #000000;
+    --pp-panel: #111111;
+    --pp-gold: #55b94d;
+    --pp-gold-soft: #61ce70;
+    --pp-salmon: #eb3443;
+    --pp-teal: #f0b84a;
+    background: #000000;
+    color: #ffffff;
+    font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  .aan-ticket-flow :where(h1, h2, h3, h4, h5, h6) {
+    font-family: "Barlow Semi Condensed", "Poppins", ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: 0;
+  }
+
+  .aan-ticket-flow .section-frame {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-7 lg:px-8;
+  }
+
+  .aan-ticket-flow .surface-card {
+    @apply rounded-[8px] border border-white/15 bg-black text-white shadow-none;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015)),
+      #000000;
+  }
+
+  .aan-ticket-flow .dark-card {
+    @apply rounded-[8px] border border-white/15 bg-black text-white shadow-none;
+  }
+
+  .aan-ticket-flow .pill-button {
+    @apply rounded-full font-display uppercase tracking-normal;
+  }
+
   .surface-card {
     @apply rounded-[28px] border backdrop-blur;
     border-color: var(--line);
@@ -142,59 +206,96 @@
     @apply inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em];
   }
 
-  /* eGotickets-inspired admin design system */
+  /* AAN-inspired admin design system */
   .ego-shell {
+    --bg-admin: #000000;
+    --surface: #050505;
+    --surface-muted: #111111;
+    --foreground: #ffffff;
+    --muted-foreground: rgba(255, 255, 255, 0.7);
+    --line: rgba(255, 255, 255, 0.14);
+    --line-strong: rgba(255, 255, 255, 0.22);
+    --card-shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+    --pp-charcoal: #000000;
+    --pp-panel: #111111;
+    --pp-gold: #55b94d;
+    --pp-gold-soft: #61ce70;
+    --pp-salmon: #eb3443;
+    --pp-teal: #f0b84a;
     background:
-      linear-gradient(180deg, color-mix(in srgb, var(--pp-gold) 7%, var(--bg-admin)) 0%, var(--bg-admin) 42%),
-      var(--bg-admin);
+      linear-gradient(180deg, rgba(85, 185, 77, 0.14) 0%, rgba(0, 0, 0, 0) 34%),
+      linear-gradient(90deg, rgba(235, 52, 67, 0.06) 0%, transparent 24%, transparent 76%, rgba(240, 184, 74, 0.06) 100%),
+      #000000;
     color: var(--foreground);
+    font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
     isolation: isolate;
   }
 
+  .ego-shell :where(h1, h2, h3, h4, h5, h6) {
+    font-family: "Barlow Semi Condensed", "Poppins", ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: 0;
+  }
+
   .ego-surface {
-    @apply rounded-[24px] border;
+    @apply rounded-[8px] border;
     border-color: var(--line);
-    background: var(--surface);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015)),
+      var(--surface);
     box-shadow:
-      0 1px 0 rgba(11, 18, 32, 0.02),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04),
+      var(--card-shadow);
+  }
+
+  .ego-card {
+    @apply rounded-[8px] border;
+    border-color: var(--line);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015)),
+      var(--surface);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.04),
       var(--card-shadow);
   }
 
   .ego-surface-muted {
-    @apply rounded-[22px] border;
+    @apply rounded-[8px] border;
     border-color: var(--line);
-    background: var(--surface-muted);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01)),
+      var(--surface-muted);
   }
 
   .ego-eyebrow {
-    @apply text-[11px] font-semibold uppercase tracking-[0.18em];
-    color: var(--muted-foreground);
+    @apply font-display text-[11px] font-black uppercase tracking-[0.2em];
+    color: var(--pp-gold-soft);
   }
 
   .ego-input {
-    @apply w-full rounded-xl border px-4 py-3 text-sm outline-none transition placeholder:text-[#9aa3b2] focus:border-[var(--pp-gold)] focus:ring-4 focus:ring-[rgba(245,179,3,0.18)];
+    @apply w-full rounded-[8px] border px-4 py-3 text-sm outline-none transition placeholder:text-white/35 focus:border-[var(--pp-gold)] focus:ring-4 focus:ring-[rgba(85,185,77,0.2)];
     border-color: var(--line-strong);
-    background: var(--surface);
+    background: rgba(255, 255, 255, 0.045);
     color: var(--foreground);
   }
 
   .ego-btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 font-display text-sm font-black uppercase transition disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .ego-btn-primary {
-    @apply ego-btn bg-[var(--pp-gold)] text-[var(--pp-charcoal)] hover:bg-[var(--pp-gold-soft)] active:bg-[#d69d02];
-    box-shadow: 0 10px 28px -12px rgba(245, 179, 3, 0.68);
+    @apply ego-btn bg-[var(--pp-gold)] text-black hover:bg-[var(--pp-gold-soft)] active:bg-[#40993b];
+    box-shadow: 0 14px 32px -18px rgba(85, 185, 77, 0.9);
   }
 
   .ego-btn-secondary {
     @apply ego-btn border;
     border-color: var(--line-strong);
-    background: var(--surface);
+    background: rgba(255, 255, 255, 0.045);
     color: var(--foreground);
   }
   .ego-btn-secondary:hover {
-    background: var(--surface-muted);
+    border-color: rgba(85, 185, 77, 0.55);
+    color: var(--pp-gold-soft);
   }
 
   .ego-btn-ghost {
@@ -202,71 +303,40 @@
     color: var(--foreground);
   }
   .ego-btn-ghost:hover {
-    background: var(--surface-muted);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--pp-gold-soft);
   }
 
   .ego-btn-danger {
-    @apply ego-btn bg-[#fef2f2] text-[#dc2626] hover:bg-[#fee2e2];
-  }
-  .dark .ego-btn-danger {
-    background: rgba(220, 38, 38, 0.16);
-    color: #fca5a5;
-  }
-  .dark .ego-btn-danger:hover {
-    background: rgba(220, 38, 38, 0.24);
+    @apply ego-btn border border-[rgba(235,52,67,0.45)] bg-[rgba(235,52,67,0.14)] text-[#ff8f99] hover:bg-[rgba(235,52,67,0.24)];
   }
 
   .ego-badge {
-    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide;
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-display text-[11px] font-black uppercase tracking-wide;
   }
 
   .ego-badge-success {
-    background: #ecfdf5;
-    color: #047857;
+    background: rgba(85, 185, 77, 0.18);
+    color: #8ee68a;
   }
   .ego-badge-warning {
-    background: #fffbeb;
-    color: #b45309;
+    background: rgba(240, 184, 74, 0.18);
+    color: #f8d779;
   }
   .ego-badge-danger {
-    background: #fef2f2;
-    color: #b91c1c;
+    background: rgba(235, 52, 67, 0.18);
+    color: #ff9aa3;
   }
   .ego-badge-info {
-    background: #eff6ff;
-    color: #1d4ed8;
+    background: rgba(240, 184, 74, 0.18);
+    color: #f8d779;
   }
   .ego-badge-neutral {
-    background: #f3f4f6;
-    color: #374151;
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.78);
   }
   .ego-badge-brand {
-    background: rgba(245, 179, 3, 0.18);
-    color: #7c5a00;
-  }
-
-  .dark .ego-badge-success {
-    background: rgba(16, 185, 129, 0.16);
-    color: #6ee7b7;
-  }
-  .dark .ego-badge-warning {
-    background: rgba(245, 158, 11, 0.16);
-    color: #fcd34d;
-  }
-  .dark .ego-badge-danger {
-    background: rgba(239, 68, 68, 0.16);
-    color: #fca5a5;
-  }
-  .dark .ego-badge-info {
-    background: rgba(59, 130, 246, 0.16);
-    color: #93c5fd;
-  }
-  .dark .ego-badge-neutral {
-    background: rgba(148, 163, 184, 0.16);
-    color: #cbd5e1;
-  }
-  .dark .ego-badge-brand {
-    background: rgba(252, 209, 22, 0.16);
+    background: rgba(85, 185, 77, 0.18);
     color: var(--pp-gold-soft);
   }
 

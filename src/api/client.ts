@@ -14,6 +14,7 @@ import type {
   EventItem,
   MobileMoneyNetwork,
   Order,
+  OrderRegistrationForm,
   PaymentSession,
   OrganizerApplication,
   OrganizerApplicationStatus,
@@ -153,6 +154,7 @@ export const customerApi = {
       items: Array<{ ticketTierId: string; quantity: number }>;
       paymentMethod: PaymentMethod;
       mobileNetwork?: MobileMoneyNetwork;
+      registrationForm?: OrderRegistrationForm | null;
     }
   ) =>
     request<{ order: Order; paymentSession: PaymentSession }>("/orders/checkout", {

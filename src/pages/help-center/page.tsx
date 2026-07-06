@@ -29,7 +29,7 @@ export default function HelpCenterPage() {
     {
       icon: 'ri-account-circle-line',
       title: 'Account Management',
-      description: 'Manage your Ghana Cinema Train account',
+      description: 'Manage your African Art Network account',
       articles: [
         { title: 'Create account', slug: 'create-account' },
         { title: 'Reset password', slug: 'reset-password' },

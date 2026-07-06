@@ -102,7 +102,7 @@ export default function HomePage() {
   const activeHeroSlide = heroSlides[activeSlideIndex] ?? heroSlides[0];
   const hasActiveHeroSlide = Boolean(activeHeroSlide);
   const activeHeroTrailerVideo = activeHeroSlide?.trailerVideo;
-  const heroTitle = activeHeroSlide?.title ?? "Ghana Cinema Train";
+  const heroTitle = activeHeroSlide?.title ?? "African Art Network";
   const heroMeta = activeHeroSlide?.meta ?? "Cinema ticketing for Ghana";
   const heroDetail =
     activeHeroSlide?.detail ??

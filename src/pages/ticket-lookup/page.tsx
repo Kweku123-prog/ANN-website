@@ -69,16 +69,16 @@ export default function TicketLookupPage() {
   }, [token]);
 
   return (
-    <div className="min-h-screen">
+    <div className="aan-ticket-flow min-h-screen bg-black text-white">
       <Navbar />
 
       <section className="pb-24 pt-36">
         <div className="section-frame">
           <div className="surface-card mb-8 p-6 sm:p-8">
-            <div className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">Lookup tickets</div>
-            <h1 className="text-5xl font-bold text-foreground">Your saved tickets.</h1>
+            <div className="mb-3 font-display text-xs font-semibold uppercase tracking-[0.24em] text-aan-bright">AAN Tickets</div>
+            <h1 className="font-display text-5xl font-black uppercase leading-none text-foreground">Your saved tickets.</h1>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-              Tickets bought while signed in stay attached to your account so you can open them again whenever you return.
+              Tickets bought while signed in stay attached to your African Art Network account.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-line bg-surface-muted px-5 py-4 text-sm text-muted-foreground">
               <div>
@@ -87,7 +87,7 @@ export default function TicketLookupPage() {
               <button
                 type="button"
                 onClick={signOut}
-                className="rounded-full bg-surface px-4 py-2 font-semibold text-muted-foreground"
+                className="rounded-full bg-white px-4 py-2 font-display text-xs font-black uppercase text-black hover:bg-aan-bright"
               >
                 Sign out
               </button>
@@ -121,9 +121,9 @@ export default function TicketLookupPage() {
                           Payment {order.paymentStatus}
                         </div>
                       </div>
-                      <h2 className="text-4xl font-bold text-foreground">{order.reference}</h2>
+                      <h2 className="font-display text-4xl font-black uppercase leading-none text-foreground">{order.reference}</h2>
                       <p className="mt-3 text-sm text-muted-foreground">
-                        {order.event.title} • {formatEventDate(order.event.date, order.event.time)}
+                        {order.event.title} - {formatEventDate(order.event.date, order.event.time)}
                       </p>
                       <p className="text-sm text-muted-foreground">
                         {order.event.venue}, {order.event.city}
@@ -131,7 +131,7 @@ export default function TicketLookupPage() {
 
                       <div className="mt-6 grid gap-5 md:grid-cols-2">
                         {order.tickets.map((ticketItem) => (
-                          <div key={ticketItem.code} className="rounded-[28px] border border-line bg-surface-muted p-5">
+                          <div key={ticketItem.code} className="rounded-[8px] border border-line bg-surface-muted p-5">
                             <div className="mb-4 flex items-center justify-between">
                               <div>
                                 <div className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
@@ -145,7 +145,7 @@ export default function TicketLookupPage() {
                                 {ticketItem.status}
                               </div>
                             </div>
-                            <div className="rounded-[20px] bg-surface p-4">
+                            <div className="rounded-[8px] bg-white p-4">
                               <QRCodeSVG value={ticketItem.payload} size={200} className="mx-auto" />
                             </div>
                             <div className="mt-4 text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">
@@ -163,8 +163,8 @@ export default function TicketLookupPage() {
                     </div>
 
                     <aside className="space-y-4">
-                      <div className="rounded-[28px] bg-[var(--pp-charcoal)] p-6 text-white">
-                        <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] text-[var(--pp-gold-soft)]">
+                      <div className="rounded-[8px] border border-white/15 bg-black p-6 text-white">
+                        <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] text-aan-bright">
                           <Ticket size={14} />
                           Payment summary
                         </div>

@@ -78,6 +78,24 @@ export interface IssuedTicket {
   checkedInAt?: string;
 }
 
+export interface RegistrationFormResponses {
+  fullName: string;
+  gender: string;
+  phone: string;
+  email: string;
+  occupation: string;
+  institution: string;
+  attendedMasterclass: string;
+  attendedMasterclassList: string;
+  goals: string;
+}
+
+export interface OrderRegistrationForm {
+  formKey: string;
+  formTitle: string;
+  responses: RegistrationFormResponses;
+}
+
 export interface Order {
   id?: string;
   _id?: string;
@@ -96,6 +114,7 @@ export interface Order {
     email: string;
     phone: string;
   };
+  registrationForm?: OrderRegistrationForm | null;
   items: OrderItem[];
   tickets: IssuedTicket[];
   subtotal: number;

@@ -120,8 +120,8 @@ export default function AdminExhibitorApplicationsPage() {
             onClick={() => setFilter(tab.key)}
             className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
               filter === tab.key
-                ? "bg-[#0b1220] text-white dark:bg-[var(--pp-gold)] dark:text-[#0b1220]"
-                : "bg-surface text-muted-foreground hover:bg-surface-muted"
+                ? "bg-aan-green text-black"
+                : "border border-white/15 bg-white/5 text-muted-foreground hover:border-aan-green hover:text-foreground"
             }`}
           >
             {tab.label}

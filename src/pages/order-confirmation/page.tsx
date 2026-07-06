@@ -134,7 +134,7 @@ export default function OrderConfirmationPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen pt-36">
+      <div className="aan-ticket-flow min-h-screen bg-black pt-36 text-white">
         <div className="section-frame">
           <LoadingState label="Loading order confirmation..." />
         </div>
@@ -144,7 +144,7 @@ export default function OrderConfirmationPage() {
 
   if (!order || error) {
     return (
-      <div className="min-h-screen">
+      <div className="aan-ticket-flow min-h-screen bg-black text-white">
         <Navbar />
         <div className="section-frame pt-36">
           <div className="surface-card px-6 py-12 text-center text-sm font-semibold text-red-500">
@@ -165,7 +165,7 @@ export default function OrderConfirmationPage() {
 
   if (isPollingActive) {
     return (
-      <div className="min-h-screen bg-surface">
+      <div className="aan-ticket-flow min-h-screen bg-black text-white">
         <Navbar />
 
         <section className="pb-24 pt-36">
@@ -179,33 +179,33 @@ export default function OrderConfirmationPage() {
                   <Clock3 size={16} />
                   Checking payment status
                 </div>
-                <h1 className="text-4xl font-bold text-foreground sm:text-5xl">Please approve payment on your phone.</h1>
+                <h1 className="font-display text-4xl font-black uppercase leading-none text-foreground sm:text-5xl">Please approve payment on your phone.</h1>
                 <p className="mx-auto mt-4 max-w-2xl text-sm leading-8 text-muted-foreground">
                   Your payment request has been initiated. Keep this page open while we confirm Paystack and generate your
                   tickets immediately after verification.
                 </p>
               </div>
 
-              <div className="mt-8 rounded-[28px] bg-[var(--pp-charcoal)] p-6 text-white">
+              <div className="mt-8 rounded-[8px] border border-white/15 bg-black p-6 text-white">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--pp-gold-soft)]">
+                    <div className="text-xs font-semibold uppercase tracking-[0.24em] text-aan-bright">
                       Order reference
                     </div>
                     <div className="mt-2 text-2xl font-bold">{order.reference}</div>
                   </div>
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--pp-gold-soft)]">
+                    <div className="text-xs font-semibold uppercase tracking-[0.24em] text-aan-bright">
                       Payment reference
                     </div>
                     <div className="mt-2 text-sm font-semibold text-white">{order.payment?.clientReference || "Pending"}</div>
                   </div>
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--pp-gold-soft)]">Network</div>
+                    <div className="text-xs font-semibold uppercase tracking-[0.24em] text-aan-bright">Network</div>
                     <div className="mt-2 text-sm font-semibold uppercase text-white">{order.payment?.network || "Mobile money"}</div>
                   </div>
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--pp-gold-soft)]">Mobile</div>
+                    <div className="text-xs font-semibold uppercase tracking-[0.24em] text-aan-bright">Mobile</div>
                     <div className="mt-2 text-sm font-semibold text-white">{order.payment?.mobile || order.customer.phone}</div>
                   </div>
                 </div>
@@ -233,7 +233,7 @@ export default function OrderConfirmationPage() {
                     type="button"
                     onClick={handleResumePayment}
                     disabled={isResumingPayment}
-                    className="rounded-full bg-[var(--pp-charcoal)] px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rounded-full bg-aan-green px-5 py-3 font-display text-sm font-black uppercase text-black hover:bg-aan-bright disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {isResumingPayment ? "Opening Paystack..." : "Continue payment"}
                   </button>
@@ -249,7 +249,7 @@ export default function OrderConfirmationPage() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="aan-ticket-flow min-h-screen bg-black text-white">
       <Navbar />
 
       <section className="pb-24 pt-36">
@@ -275,7 +275,7 @@ export default function OrderConfirmationPage() {
                         ? "Status saved"
                         : "Payment initiated"}
                 </div>
-                <h1 className="text-5xl font-bold text-foreground">
+                <h1 className="font-display text-5xl font-black uppercase leading-none text-foreground">
                   {isPaid
                     ? "Your tickets are ready."
                     : isFailed
@@ -294,10 +294,10 @@ export default function OrderConfirmationPage() {
                         : "The order has been saved as initiated. This page refreshes automatically and tickets appear immediately after Paystack verification succeeds."}
                 </p>
 
-                <div className="mt-8 rounded-[28px] bg-[var(--pp-charcoal)] p-6 text-white">
+                <div className="mt-8 rounded-[8px] border border-white/15 bg-black p-6 text-white">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                      <div className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--pp-gold-soft)]">
+                      <div className="text-xs font-semibold uppercase tracking-[0.24em] text-aan-bright">
                         Order reference
                       </div>
                       <div className="mt-2 text-3xl font-bold">{order.reference}</div>
@@ -313,7 +313,7 @@ export default function OrderConfirmationPage() {
                 {order.tickets.length > 0 ? (
                   <div className="mt-8 grid gap-5 md:grid-cols-2">
                     {order.tickets.map((ticket) => (
-                      <div key={ticket.code} className="rounded-[28px] border border-line bg-surface-muted p-5">
+                      <div key={ticket.code} className="rounded-[8px] border border-line bg-surface-muted p-5">
                         <div className="mb-4 flex items-center justify-between">
                           <div>
                             <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
@@ -325,7 +325,7 @@ export default function OrderConfirmationPage() {
                             {ticket.status}
                           </div>
                         </div>
-                        <div className="rounded-[24px] bg-surface p-4">
+                        <div className="rounded-[8px] bg-white p-4">
                           <QRCodeSVG value={ticket.payload} size={220} className="mx-auto" />
                         </div>
                         <div className="mt-4 text-sm text-muted-foreground">
@@ -335,7 +335,7 @@ export default function OrderConfirmationPage() {
                     ))}
                   </div>
                 ) : (
-                  <div className="mt-8 rounded-[28px] border border-line bg-surface-muted p-6 text-sm leading-7 text-muted-foreground">
+                  <div className="mt-8 rounded-[8px] border border-line bg-surface-muted p-6 text-sm leading-7 text-muted-foreground">
                     {isPollingActive
                       ? "No ticket has been issued yet. Keep this page open while we verify Paystack."
                       : isPollingExpired
@@ -406,7 +406,7 @@ export default function OrderConfirmationPage() {
                       </div>
                     )}
                     {order.payment?.providerMessage && (
-                      <div className="rounded-[20px] bg-surface-muted px-4 py-4 text-sm leading-7 text-muted-foreground">
+                      <div className="rounded-[8px] bg-surface-muted px-4 py-4 text-sm leading-7 text-muted-foreground">
                         {order.payment.providerMessage}
                       </div>
                     )}
@@ -416,7 +416,7 @@ export default function OrderConfirmationPage() {
                   </div>
                   <Link
                     to="/tickets"
-                    className="mt-4 inline-flex rounded-full bg-[var(--pp-charcoal)] px-4 py-3 text-sm font-semibold text-white"
+                    className="mt-4 inline-flex rounded-full bg-aan-green px-4 py-3 font-display text-sm font-black uppercase text-black hover:bg-aan-bright"
                   >
                     Open My Tickets
                   </Link>

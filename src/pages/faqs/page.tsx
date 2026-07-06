@@ -60,7 +60,7 @@ export default function FAQsPage() {
               Frequently Asked Questions
             </h1>
             <p className="text-lg text-muted-foreground" style={{ fontFamily: 'Inter, sans-serif' }}>
-              Find answers to common questions about Ghana Cinema Train
+              Find answers to common questions about African Art Network
             </p>
           </div>
 

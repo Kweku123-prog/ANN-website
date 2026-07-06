@@ -1,75 +1,79 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { AdinkraPattern, AdinkraSymbol, KenteStripe } from "../common/GhanaMotifs";
+
+const projectLinks = [
+  "AAN Productions",
+  "AAN Events",
+  "AAN Educ8",
+  "TalentAfrica.net",
+  "Adinkra Experience",
+];
 
 export default function Footer() {
   return (
-    <footer className="relative mt-24 overflow-hidden bg-[var(--pp-charcoal)] py-16 text-white">
-      {/* Kente-cloth band across the top edge */}
-      <KenteStripe className="absolute inset-x-0 top-0" />
-      {/* Faint Adinkra watermark across the whole footer */}
-      <AdinkraPattern color="#FCD116" opacity={0.05} />
+    <footer className="bg-aan-footer text-white">
+      <div className="mx-auto grid max-w-[1130px] gap-10 px-8 py-16 md:grid-cols-[1.15fr_1fr_1.05fr_1.2fr] md:gap-8 lg:py-20">
+        <div className="text-center md:text-left">
+          <img className="mx-auto w-52 md:mx-0" src="/assets/logo-white.png" alt="African Art Network" />
+          <p className="mt-3 font-display text-[12px] font-semibold uppercase text-white">
+            Promoting the African Experience
+          </p>
+        </div>
 
-      <div className="section-frame relative">
-        <div className="dark-card relative mb-8 overflow-hidden p-8 sm:p-10">
-          <AdinkraSymbol
-            name="sankofa"
-            color="#FCD116"
-            className="pointer-events-none absolute -right-6 -top-6 h-32 w-32 opacity-10"
-          />
-          <div className="grid gap-10 lg:grid-cols-[1.3fr_0.7fr] lg:items-center">
-            <div>
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/6 px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] text-[var(--pp-gold-soft)]">
-                <AdinkraSymbol name="adinkrahene" color="currentColor" className="h-4 w-4" />
-                Ticketing + gate ops
-              </div>
-              <h2 className="mb-4 text-4xl font-bold text-white">
-                Launch screenings, move inventory fast, and control entry from one admin panel.
-              </h2>
-              <p className="max-w-2xl text-sm leading-7 text-slate-300">
-                Ghana Cinema Train combines public discovery, checkout, QR ticket delivery, sales reporting, and scanner-based gate
-                control in one stack.
-              </p>
-            </div>
-
-            <div className="space-y-4 rounded-[24px] border border-white/10 bg-white/5 p-6">
-              <Link
-                to="/screenings"
-                className="flex items-center justify-between rounded-2xl bg-[var(--pp-gold)] px-5 py-4 font-semibold text-[var(--pp-charcoal)] transition-transform hover:translate-y-[-1px]"
-              >
-                Browse screenings
-                <ArrowRight size={18} />
+        <div className="border-white/60 md:border-r md:pr-8">
+          <h3 className="font-display text-xl font-semibold text-aan-bright">Ticketing</h3>
+          <ul className="mt-3 space-y-1 text-[12px] uppercase leading-tight text-white">
+            <li>
+              <Link className="hover:text-aan-bright" to="/screenings">
+                Browse AAN Events
               </Link>
-            </div>
-          </div>
+            </li>
+            <li>
+              <Link className="hover:text-aan-bright" to="/tickets">
+                My Tickets
+              </Link>
+            </li>
+            <li>
+              <Link className="hover:text-aan-bright" to="/login">
+                Customer Login
+              </Link>
+            </li>
+          </ul>
+          <p className="mt-5 text-justify text-[12px] leading-relaxed text-white/90">
+            Buy African Art Network tickets, complete secure payment, and keep your QR passes ready for entry.
+          </p>
         </div>
 
-        <div className="grid gap-8 border-t border-white/10 pt-8 md:grid-cols-3">
-          <div>
-            <div className="mb-3 text-sm font-semibold uppercase tracking-[0.28em] text-[var(--pp-gold-soft)]">Ghana Cinema Train</div>
-            <p className="max-w-sm text-sm leading-7 text-slate-400">
-              A full-stack ticketing app for exhibitors, cinemas, and alternative venues that need a fast screening
-              sales workflow.
-            </p>
-          </div>
-
-          <div className="space-y-3 text-sm text-slate-300">
-            <div className="font-semibold text-white">Explore</div>
-            <Link to="/screenings" className="block hover:text-[var(--pp-gold-soft)]">
-              Screenings marketplace
-            </Link>
-            <Link to="/tickets" className="block hover:text-[var(--pp-gold-soft)]">
-              Ticket lookup
-            </Link>
-          </div>
-
-          <div className="space-y-3 text-sm text-slate-300">
-            <div className="font-semibold text-white">Platform</div>
-            <div>Checkout with mobile money, card, or bank transfer flows</div>
-            <div>Ticket QR generation and scanner-ready payloads</div>
-            <div>Exhibitor analytics, order ops, and gate validation</div>
-          </div>
+        <div className="border-white/60 md:border-r md:pr-8">
+          <h3 className="font-display text-xl font-semibold text-aan-bright">Projects and Initiatives</h3>
+          <ul className="mt-3 space-y-1 text-[12px] uppercase leading-tight text-white">
+            {projectLinks.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <h3 className="mt-7 font-display text-xl font-semibold text-aan-bright">Vision:</h3>
+          <p className="mt-2 text-justify text-[12px] leading-relaxed text-white/90">
+            African Art Network promotes African arts and culture through productions, events, education, and creative
+            platforms.
+          </p>
         </div>
+
+        <div>
+          <h3 className="font-display text-xl font-semibold text-aan-bright">Book an Experience</h3>
+          <p className="mt-3 text-justify text-[12px] leading-relaxed text-white/90">
+            Discover upcoming AAN events and reserve your place through the ticketing flow.
+          </p>
+          <Link
+            to="/screenings"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-2 font-display text-[12px] font-black uppercase text-black transition hover:bg-aan-bright"
+          >
+            Browse Tickets
+            <ArrowRight size={15} />
+          </Link>
+        </div>
+      </div>
+      <div className="bg-aan-footer px-6 pb-10 text-center text-[12px] text-white">
+        THIS WEBSITE IS OWNED BY AFRICA ARTS NETWORK LBG
       </div>
     </footer>
   );

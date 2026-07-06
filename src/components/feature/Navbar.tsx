@@ -1,125 +1,86 @@
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { GhanaFlagMark } from "../common/GhanaMotifs";
-import ThemeToggle from "../common/ThemeToggle";
 
 const navLinks = [
   { to: "/", label: "Home" },
-  { to: "/screenings", label: "Screenings" },
-  { to: "/for-exhibitors", label: "For Exhibitors" },
+  { to: "/screenings", label: "AAN Events" },
   { to: "/tickets", label: "My Tickets" },
+  { to: "/login", label: "Sign In" },
 ];
 
-// Ghana flag colours wrapped around the navbar as a conic-gradient border.
-const FLAG_BORDER =
-  "bg-[conic-gradient(from_135deg,#006B3F,#CE1126,#FCD116,#006B3F)]";
+function navLinkClass(isActive: boolean) {
+  return `border-l border-white/35 px-4 py-2 font-display text-[12px] font-semibold uppercase leading-none transition-colors hover:text-aan-bright ${
+    isActive ? "text-aan-bright" : "text-white"
+  }`;
+}
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <>
-      {/* Ghana flag tricolor accent strip across the very top of the site */}
-      <div className="fixed inset-x-0 top-0 z-[60] flex h-1.5" aria-hidden="true">
-        <span className="h-full w-[28%] bg-[#006B3F]" />
-        <span className="h-full w-[9%] bg-[#CE1126]" />
-        <span className="h-full flex-1 bg-[#FCD116]" />
-      </div>
-      <nav className="fixed inset-x-0 top-4 z-50 px-4">
-        <div className="mx-auto w-full max-w-6xl">
-          <div
-            className={`rounded-[30px] p-[2.5px] shadow-[0_18px_45px_rgba(15,10,5,0.18)] ${FLAG_BORDER}`}
+    <nav className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-black/95 text-white shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur">
+      <div className="mx-auto flex h-24 max-w-7xl items-center justify-between px-4 sm:px-8 lg:h-28">
+        <Link to="/" className="flex items-center" aria-label="African Art Network home">
+          <img
+            src="/assets/logo-white.png"
+            alt="African Art Network"
+            className="h-auto w-28 sm:w-36 lg:w-44"
+          />
+        </Link>
+
+        <div className="hidden items-center lg:flex">
+          {navLinks.map((link) => (
+            <NavLink key={link.to} to={link.to} className={({ isActive }) => navLinkClass(isActive)}>
+              {link.label}
+            </NavLink>
+          ))}
+          <Link
+            to="/screenings"
+            className="ml-4 rounded-full bg-aan-green px-6 py-2.5 font-display text-[12px] font-black uppercase text-white transition hover:bg-aan-bright hover:text-black"
           >
-            <div className="flex items-center justify-between rounded-[28px] bg-white px-4 py-3 dark:bg-[#171b22] sm:px-5">
-              <Link to="/" className="flex min-w-0 items-center gap-3">
-                <GhanaFlagMark className="h-11 w-11 shrink-0 shadow-sm ring-1 ring-black/10 dark:ring-white/15" />
-                <div className="min-w-0">
-                  <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#9c6a1b] dark:text-[var(--pp-gold-soft)]">
-                    Ghana Cinema Train
-                  </div>
-                  <div className="truncate text-base font-bold text-[var(--pp-charcoal)] dark:text-white">
-                    Screening Hub
-                  </div>
-                </div>
-              </Link>
-
-              <div className="hidden items-center gap-3 md:flex">
-                <div className="flex items-center gap-1 rounded-full bg-black/5 p-1 dark:bg-white/10">
-                  {navLinks.map((link) => (
-                    <NavLink
-                      key={link.to}
-                      to={link.to}
-                      className={({ isActive }) =>
-                        `pill-button px-4 py-2 ${
-                          isActive
-                            ? "bg-[var(--pp-charcoal)] text-white shadow-[0_12px_25px_rgba(15,18,23,0.18)] dark:bg-[var(--pp-gold)] dark:text-[var(--pp-charcoal)]"
-                            : "text-slate-600 hover:bg-black/5 dark:text-slate-300 dark:hover:bg-white/10"
-                        }`
-                      }
-                    >
-                      {link.label}
-                    </NavLink>
-                  ))}
-                </div>
-
-                <ThemeToggle />
-
-                <Link
-                  to="/screenings"
-                  className="pill-button gold-glow bg-[var(--pp-gold)] px-5 py-3 text-[var(--pp-charcoal)] hover:translate-y-[-1px]"
-                >
-                  Browse screenings
-                </Link>
-              </div>
-
-              <div className="flex items-center gap-2 md:hidden">
-                <ThemeToggle />
-                <button
-                  type="button"
-                  aria-label="Toggle navigation"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/5 text-[var(--pp-charcoal)] dark:bg-white/10 dark:text-white"
-                  onClick={() => setIsOpen((value) => !value)}
-                >
-                  {isOpen ? <X size={18} /> : <Menu size={18} />}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {isOpen && (
-            <div
-              className={`mt-3 rounded-[26px] p-[2.5px] shadow-[0_18px_45px_rgba(15,10,5,0.14)] md:hidden ${FLAG_BORDER}`}
-            >
-              <div className="rounded-[24px] bg-white p-3 dark:bg-[#1d232d]">
-                {navLinks.map((link) => (
-                  <NavLink
-                    key={link.to}
-                    to={link.to}
-                    onClick={() => setIsOpen(false)}
-                    className={({ isActive }) =>
-                      `block rounded-2xl px-4 py-3 text-sm font-semibold ${
-                        isActive
-                          ? "bg-[var(--pp-charcoal)] text-white dark:bg-[var(--pp-gold)] dark:text-[var(--pp-charcoal)]"
-                          : "text-slate-600 hover:bg-black/5 dark:text-slate-300 dark:hover:bg-white/10"
-                      }`
-                    }
-                  >
-                    {link.label}
-                  </NavLink>
-                ))}
-                <Link
-                  to="/screenings"
-                  onClick={() => setIsOpen(false)}
-                  className="mt-2 inline-flex w-full items-center justify-center rounded-2xl bg-[var(--pp-gold)] px-4 py-3 text-sm font-semibold text-[var(--pp-charcoal)]"
-                >
-                  Browse screenings
-                </Link>
-              </div>
-            </div>
-          )}
+            Buy Tickets
+          </Link>
         </div>
-      </nav>
-    </>
+
+        <button
+          type="button"
+          aria-label="Toggle navigation"
+          aria-expanded={isOpen}
+          className="inline-flex h-10 w-10 items-center justify-center border border-white/40 bg-black text-white lg:hidden"
+          onClick={() => setIsOpen((value) => !value)}
+        >
+          {isOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
+      </div>
+
+      {isOpen ? (
+        <div className="border-t border-white/10 bg-black px-4 pb-5 lg:hidden">
+          <div className="mx-auto max-w-7xl border border-white/15">
+            {navLinks.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                onClick={() => setIsOpen(false)}
+                className={({ isActive }) =>
+                  `block border-b border-white/10 px-4 py-3 font-display text-xs font-semibold uppercase ${
+                    isActive ? "bg-aan-green text-black" : "text-white hover:bg-white/10"
+                  }`
+                }
+              >
+                {link.label}
+              </NavLink>
+            ))}
+            <Link
+              to="/screenings"
+              onClick={() => setIsOpen(false)}
+              className="block px-4 py-3 text-center font-display text-xs font-black uppercase text-aan-bright"
+            >
+              Buy Tickets
+            </Link>
+          </div>
+        </div>
+      ) : null}
+    </nav>
   );
 }
