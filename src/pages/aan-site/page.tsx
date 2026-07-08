@@ -64,18 +64,21 @@ const menu: MenuItem[] = [
 
 const promos = [
   {
-    src: '/assets/promo-call-actors.jpg',
-    alt: 'Call for actors banner',
+    id: 'storytelling-masterclass-1',
+    src: '/assets/STORYTELLING.jpg',
+    alt: 'Storytelling master class banner',
     href: ticketMarketplacePath,
   },
   {
-    src: '/assets/promo-black-star.jpg',
-    alt: 'The Black Star stage play banner',
+    id: 'storytelling-masterclass-2',
+    src: '/assets/STORYTELLING.jpg',
+    alt: 'Storytelling master class banner',
     href: ticketMarketplacePath,
   },
   {
-    src: '/assets/promo-ob.jpg',
-    alt: 'African Art Network event banner',
+    id: 'storytelling-masterclass-3',
+    src: '/assets/STORYTELLING.jpg',
+    alt: 'Storytelling master class banner',
     href: ticketMarketplacePath,
   },
 ]
@@ -296,7 +299,7 @@ function Hero() {
 }
 
 function PromoSlider() {
-  const [active, setActive] = useState(1)
+  const [active, setActive] = useState(0)
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -313,7 +316,7 @@ function PromoSlider() {
         style={{ transform: `translateX(-${active * 100}%)` }}
       >
         {promos.map((promo) => (
-          <Link className="block min-w-full" to={promo.href} key={promo.src}>
+          <Link className="block min-w-full" to={promo.href} key={promo.id}>
             <img className="w-full object-cover" src={promo.src} alt={promo.alt} />
           </Link>
         ))}
@@ -325,7 +328,7 @@ function PromoSlider() {
             className={`h-2.5 w-2.5 rounded-full border border-white/80 ${
               active === index ? 'bg-white' : 'bg-white/35'
             }`}
-            key={promo.src}
+            key={promo.id}
             onClick={() => setActive(index)}
             type="button"
           />
