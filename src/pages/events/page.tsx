@@ -9,14 +9,33 @@ import EventCard from "../../components/public/EventCard";
 import type { EventItem } from "../../types/api";
 
 const defaultCategories = ["all", "Premiere", "Festival", "Community", "Classic", "Documentary"];
+type EventPeriod = "upcoming" | "past";
 
-export default function ScreeningsPage() {
+const pageCopy: Record<EventPeriod, { eyebrow: string; title: string; description: string; empty: string }> = {
+  upcoming: {
+    eyebrow: "AAN Upcoming Events",
+    title: "Discover African Art Network experiences you can book now.",
+    description:
+      "Search upcoming productions, stage events, cinema experiences, and cultural programmes from African Art Network.",
+    empty: "Try another category, widen the search, or check back when more AAN events are published.",
+  },
+  past: {
+    eyebrow: "AAN Past Events",
+    title: "Explore past African Art Network experiences.",
+    description:
+      "Browse completed productions, stage events, cinema experiences, and cultural programmes from African Art Network.",
+    empty: "Try another category, widen the search, or check back as past AAN events are added.",
+  },
+};
+
+export default function ScreeningsPage({ period = "upcoming" }: { period?: EventPeriod }) {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const deferredSearch = useDeferredValue(searchQuery);
+  const copy = pageCopy[period];
 
   useEffect(() => {
     setIsLoading(true);
@@ -26,13 +45,14 @@ export default function ScreeningsPage() {
       .listEvents({
         search: deferredSearch,
         category: selectedCategory === "all" ? undefined : selectedCategory,
+        period,
       })
       .then(({ events: results }) => setEvents(results))
       .catch((requestError) =>
         setError(requestError instanceof Error ? requestError.message : "Could not load AAN events")
       )
       .finally(() => setIsLoading(false));
-  }, [deferredSearch, selectedCategory]);
+  }, [deferredSearch, period, selectedCategory]);
 
   const categories = useMemo(
     () => Array.from(new Set([...defaultCategories, ...events.map((event) => event.category)])).filter(Boolean),
@@ -52,12 +72,12 @@ export default function ScreeningsPage() {
         <div className="section-frame">
           <div className="surface-card relative overflow-hidden p-6 sm:p-8 lg:p-10">
             <div>
-              <div className="mb-3 font-display text-xs font-semibold uppercase tracking-[0.24em] text-aan-bright">AAN Events</div>
+              <div className="mb-3 font-display text-xs font-semibold uppercase tracking-[0.24em] text-aan-bright">{copy.eyebrow}</div>
               <h1 className="text-5xl font-black uppercase leading-none text-white">
-                Discover African Art Network experiences you can book now.
+                {copy.title}
               </h1>
               <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-                Search productions, stage events, cinema experiences, and cultural programmes from African Art Network.
+                {copy.description}
               </p>
             </div>
 
@@ -109,12 +129,12 @@ export default function ScreeningsPage() {
           ) : events.length === 0 ? (
             <EmptyState
               title="No events match that filter"
-              description="Try another category, widen the search, or check back when more AAN events are published."
+              description={copy.empty}
             />
           ) : (
             <div className="grid gap-6 lg:grid-cols-3">
               {events.map((event) => (
-                <EventCard key={event.id} event={event} />
+                <EventCard key={event.id} event={event} mode={period === "past" ? "past" : "default"} />
               ))}
             </div>
           )}

@@ -1,6 +1,7 @@
 export type PaymentMethod = "paystack" | "mobile-money" | "card" | "bank-transfer" | "cash" | "comp";
 export type MobileMoneyNetwork = "mtn" | "vodafone" | "airteltigo";
 export type EventApprovalStatus = "pending" | "approved" | "rejected";
+export type EventAdmissionType = "ticket" | "registration";
 
 export interface PaymentSession {
   provider: "paystack";
@@ -29,6 +30,7 @@ export interface EventItem {
   slug: string;
   category: string;
   status: "draft" | "published" | "sold-out" | "completed";
+  admissionType: EventAdmissionType;
   approvalStatus: EventApprovalStatus;
   approvalNotes: string;
   approvalReviewedBy: string | null;
@@ -42,6 +44,7 @@ export interface EventItem {
   time: string;
   doorsOpen?: string;
   image: string;
+  landscapeImage?: string;
   trailerVideo: string;
   gallery: string[];
   description: string;
@@ -59,6 +62,19 @@ export interface EventItem {
   };
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface SiteVideoBand {
+  active: boolean;
+  title: string;
+  videoUrl: string;
+  posterImage: string;
+  embedUrl: string;
+}
+
+export interface SiteContent {
+  videoBand: SiteVideoBand;
+  updatedAt: string | null;
 }
 
 export interface OrderItem {
@@ -163,6 +179,7 @@ export type AdminPermission =
   | "tickets:issue"
   | "users:view"
   | "catalog:manage"
+  | "site:manage"
   | "team:manage"
   | "organizers:review";
 

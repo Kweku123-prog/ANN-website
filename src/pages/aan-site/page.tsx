@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { publicApi } from '../../api/client'
-import type { EventItem } from '../../types/api'
+import type { EventItem, SiteVideoBand } from '../../types/api'
+import { getEventPrimaryActionLabel } from '../../utils/eventLabels'
 
 type MenuItem = {
   label: string
@@ -20,9 +21,26 @@ type NewsItem = {
   title: string
   excerpt: string
   href: string
+  image: string
+  imageAlt: string
 }
 
-const ticketMarketplacePath = '/screenings'
+const ticketMarketplacePath = '/events/upcoming'
+const aadFundUrl = 'https://africaartsnetwork.com/aad-fund/'
+const donatePaymentUrl = 'https://paystack.com/pay/africa-arts-network'
+const landscapeImageFallbacks: Record<string, string> = {
+  'storytelling-masterclass-with-uncle-ebo-whyte': '/assets/STORYTELLING.jpg',
+}
+type FeaturedEvent = EventItem & { slideImage: string }
+
+const defaultVideoBand: SiteVideoBand = {
+  active: true,
+  title: 'African Art Network video',
+  videoUrl: '',
+  posterImage: '',
+  embedUrl:
+    'https://player.vimeo.com/video/1104958818?autoplay=1&playsinline=1&loop=1&muted=1&title=0&portrait=0&byline=0',
+}
 
 const menu: MenuItem[] = [
   { label: 'HOME', href: '#' },
@@ -58,29 +76,15 @@ const menu: MenuItem[] = [
       { label: 'MEMBERS', href: '#members' },
     ],
   },
-  { label: 'CALL FOR ACTORS', href: '#call-for-actors' },
+  {
+    label: 'EVENTS',
+    href: ticketMarketplacePath,
+    children: [
+      { label: 'UPCOMING EVENTS', href: '/events/upcoming' },
+      { label: 'PAST EVENTS', href: '/events/past' },
+    ],
+  },
   { label: 'DONATE', href: '#donate' },
-]
-
-const promos = [
-  {
-    id: 'storytelling-masterclass-1',
-    src: '/assets/STORYTELLING.jpg',
-    alt: 'Storytelling master class banner',
-    href: ticketMarketplacePath,
-  },
-  {
-    id: 'storytelling-masterclass-2',
-    src: '/assets/STORYTELLING.jpg',
-    alt: 'Storytelling master class banner',
-    href: ticketMarketplacePath,
-  },
-  {
-    id: 'storytelling-masterclass-3',
-    src: '/assets/STORYTELLING.jpg',
-    alt: 'Storytelling master class banner',
-    href: ticketMarketplacePath,
-  },
 ]
 
 const fallbackEvents = [
@@ -134,6 +138,9 @@ const news: NewsItem[] = [
     excerpt:
       'The Kotoka International Airport came alive yesterday as Nollywood veteran Segun Arinze arrived in...',
     href: '#news-segun-arrives',
+    image: '/assets/news-segun-arrives.jpg',
+    imageAlt:
+      'Segun Arinze arriving in Ghana ahead of The Black Star stage play',
   },
   {
     title:
@@ -141,6 +148,9 @@ const news: NewsItem[] = [
     excerpt:
       "The spirit of Pan-Africanism is set to come alive on stage as two of Africa's finest actors prepare...",
     href: '#news-segun-andrew',
+    image: '/assets/news-segun-andrew.jpeg',
+    imageAlt:
+      'Segun Arinze and Andrew Tandoh-Adote for The Black Star theatre production',
   },
   {
     title:
@@ -148,6 +158,8 @@ const news: NewsItem[] = [
     excerpt:
       'By Mustapha Yahaya Last weekend at the National Theatre, Accra, the curtains rose on one of the most...',
     href: '#news-honeymoon',
+    image: '/assets/news-honeymoon.jpg',
+    imageAlt: 'Honeymoon Hotel theatre production cast on stage',
   },
   {
     title:
@@ -155,10 +167,20 @@ const news: NewsItem[] = [
     excerpt:
       "Award-winning filmmaker and one of Africa's most celebrated storytellers, Shirley Frimpong-Manso, is...",
     href: '#news-shirley',
+    image: '/assets/news-shirley.jpg',
+    imageAlt: 'Shirley Frimpong-Manso at the Honeymoon Hotel theatre debut',
   },
 ]
 
 const footerMenu = ['HOME', 'ABOUT AAN', 'PROJECTS AND INITIATIVES', 'JOIN AAN', 'DONATE']
+
+const footerMenuLinks: Record<string, string> = {
+  HOME: '#',
+  'ABOUT AAN': '#about',
+  'PROJECTS AND INITIATIVES': '#projects',
+  'JOIN AAN': '#join',
+  DONATE: '#donate',
+}
 
 const projectLinks = [
   'AAN PRODUCTIONS',
@@ -212,7 +234,6 @@ function DesktopNav() {
               href={item.href}
             >
               {item.label}
-              {item.children ? <span className="ml-1 text-[10px]">v</span> : null}
             </SiteLink>
             {item.children ? (
               <ul className="invisible absolute left-0 top-full z-30 min-w-48 border border-neutral-200 bg-white py-1 text-[12px] text-neutral-800 opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100">
@@ -254,7 +275,6 @@ function MobileNav() {
             <details className="border-b border-white/10" key={item.label}>
               <summary className="cursor-pointer list-none px-4 py-3 text-xs font-semibold uppercase text-white">
                 <SiteLink href={item.href}>{item.label}</SiteLink>
-                {item.children ? <span className="float-right">v</span> : null}
               </summary>
               {item.children ? (
                 <div className="bg-white py-1 text-neutral-900">
@@ -299,54 +319,153 @@ function Hero() {
 }
 
 function PromoSlider() {
+  const [events, setEvents] = useState<FeaturedEvent[]>([])
   const [active, setActive] = useState(0)
+  const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
+    let mounted = true
+
+    void publicApi
+      .listEvents({ featured: true, period: 'upcoming' })
+      .then(({ events: results }) => {
+        if (!mounted) return
+        setEvents(
+          results.flatMap((event) => {
+            const slideImage = event.landscapeImage?.trim() || landscapeImageFallbacks[event.slug] || ''
+            return slideImage ? [{ ...event, slideImage }] : []
+          })
+        )
+        setActive(0)
+      })
+      .catch(() => {
+        if (!mounted) return
+        setEvents([])
+      })
+      .finally(() => {
+        if (mounted) setIsLoading(false)
+      })
+
+    return () => {
+      mounted = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (events.length < 2) return undefined
+
     const timer = window.setInterval(() => {
-      setActive((current) => (current + 1) % promos.length)
+      setActive((current) => (current + 1) % events.length)
     }, 6000)
 
     return () => window.clearInterval(timer)
-  }, [])
+  }, [events.length])
+
+  if (isLoading || events.length === 0) {
+    return null
+  }
 
   return (
-    <section aria-label="Featured promotions" className="relative overflow-hidden bg-black">
+    <section aria-label="Featured events" className="relative overflow-hidden bg-black">
       <div
         className="flex transition-transform duration-700 ease-out"
         style={{ transform: `translateX(-${active * 100}%)` }}
       >
-        {promos.map((promo) => (
-          <Link className="block min-w-full" to={promo.href} key={promo.id}>
-            <img className="w-full object-cover" src={promo.src} alt={promo.alt} />
+        {events.map((event) => (
+          <Link className="group relative block min-w-full" to={`/screening/${event.id}`} key={event.id}>
+            <img className="aspect-[2.12/1] w-full object-cover" src={event.slideImage} alt={event.title} />
+            <span className="absolute bottom-6 right-6 inline-flex min-h-12 items-center justify-center rounded-full bg-aan-bright px-7 font-display text-sm font-black uppercase tracking-[0.1em] text-black shadow-glow transition group-hover:bg-white sm:bottom-8 sm:right-8">
+              {getEventPrimaryActionLabel(event)}
+            </span>
           </Link>
         ))}
       </div>
-      <div className="absolute bottom-3 left-0 right-0 flex items-center justify-center gap-1.5">
-        {promos.map((promo, index) => (
-          <button
-            aria-label={`Show promotion ${index + 1}`}
-            className={`h-2.5 w-2.5 rounded-full border border-white/80 ${
-              active === index ? 'bg-white' : 'bg-white/35'
-            }`}
-            key={promo.id}
-            onClick={() => setActive(index)}
-            type="button"
-          />
-        ))}
-      </div>
+      {events.length > 1 ? (
+        <div className="absolute bottom-3 left-0 right-0 flex items-center justify-center gap-1.5">
+          {events.map((event, index) => (
+            <button
+              aria-label={`Show ${event.title}`}
+              className={`h-2.5 w-2.5 rounded-full border border-white/80 ${
+                active === index ? 'bg-white' : 'bg-white/35'
+              }`}
+              key={event.id}
+              onClick={() => setActive(index)}
+              type="button"
+            />
+          ))}
+        </div>
+      ) : null}
     </section>
   )
 }
 
 function VideoBand() {
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const [videoBand, setVideoBand] = useState<SiteVideoBand>(defaultVideoBand)
+  const [isMuted, setIsMuted] = useState(true)
+
+  useEffect(() => {
+    let active = true
+
+    void publicApi
+      .getSiteContent()
+      .then(({ content }) => {
+        if (active) setVideoBand(content.videoBand)
+      })
+      .catch(() => undefined)
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!videoRef.current) return
+    videoRef.current.muted = isMuted
+    videoRef.current.volume = isMuted ? 0 : 1
+  }, [isMuted, videoBand.videoUrl])
+
+  if (!videoBand.active) {
+    return null
+  }
+
+  if (videoBand.videoUrl) {
+    return (
+      <section className="bg-black">
+        <div className="relative aspect-video w-full overflow-hidden bg-black">
+          <video
+            ref={videoRef}
+            aria-label={videoBand.title}
+            autoPlay
+            className="absolute inset-0 h-full w-full object-cover"
+            loop
+            muted={isMuted}
+            playsInline
+            poster={videoBand.posterImage || undefined}
+            preload="auto"
+            src={videoBand.videoUrl}
+          />
+          <button
+            aria-label={isMuted ? `Unmute ${videoBand.title}` : `Mute ${videoBand.title}`}
+            className="absolute left-1/2 top-5 z-10 min-h-12 -translate-x-1/2 rounded-[8px] bg-black px-6 font-display text-base font-black text-white transition hover:bg-aan-bright hover:text-black focus:outline-none focus:ring-2 focus:ring-aan-bright"
+            onClick={() => setIsMuted((current) => !current)}
+            type="button"
+          >
+            {isMuted ? 'Unmute' : 'Mute'}
+          </button>
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section className="bg-black">
       <div className="relative aspect-video w-full overflow-hidden bg-black">
         <iframe
           allow="autoplay; fullscreen; picture-in-picture"
           className="absolute inset-0 h-full w-full border-0"
-          src="https://player.vimeo.com/video/1104958818?autoplay=1&playsinline=1&loop=1&muted=1&title=0&portrait=0&byline=0"
-          title="African Art Network video"
+          src={videoBand.embedUrl || defaultVideoBand.embedUrl}
+          title={videoBand.title}
         />
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 lg:hidden">
           <span className="h-12 w-12 animate-spin rounded-full border-2 border-white/90 border-t-transparent" />
@@ -359,11 +478,11 @@ function VideoBand() {
 function CtaTileCard({ tile }: { tile: CtaTile }) {
   return (
     <a
-      className="group flex min-h-[220px] flex-col items-start justify-center rounded-[8px] border-2 bg-black px-10 py-8 transition-transform hover:-translate-y-1 sm:min-h-[250px] lg:min-h-[360px] lg:px-11"
+      className="group flex min-h-[300px] flex-col items-start justify-center rounded-[20px] border-[3px] bg-black px-10 py-20 transition-transform hover:-translate-y-1 lg:min-h-[360px]"
       href={tile.href}
       style={{ borderColor: tile.color, color: tile.color }}
     >
-      <h2 className="font-display text-[25px] font-black uppercase leading-[0.9] sm:text-[30px] lg:text-[28px] xl:text-[30px]">
+      <h2 className="font-display text-[30px] font-semibold uppercase leading-[30px]">
         <span>{tile.label}</span>
         <br />
         {tile.lines.map((line) => (
@@ -373,7 +492,7 @@ function CtaTileCard({ tile }: { tile: CtaTile }) {
           </span>
         ))}
       </h2>
-      <span className="mt-5 rounded-full bg-white px-6 py-1.5 text-[10px] font-bold uppercase text-neutral-800 transition group-hover:bg-aan-bright group-hover:text-black">
+      <span className="mt-6 rounded-full bg-white px-[30px] py-2 font-aan text-base font-medium uppercase text-neutral-800 transition group-hover:bg-aan-bright group-hover:text-black">
         Click Here
       </span>
     </a>
@@ -432,12 +551,16 @@ function Events() {
   const [events, setEvents] = useState<EventItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [hasLoadedFromApi, setHasLoadedFromApi] = useState(false)
+  const eventGridClass =
+    events.length === 1
+      ? 'mx-auto grid max-w-md gap-5 px-0 pb-10 sm:px-6 lg:pb-20'
+      : 'mx-auto grid max-w-md gap-5 px-0 pb-10 sm:px-6 lg:max-w-6xl lg:grid-cols-3 lg:gap-8 lg:pb-20'
 
   useEffect(() => {
     let active = true
 
     void publicApi
-      .listEvents()
+      .listEvents({ period: 'upcoming' })
       .then(({ events: results }) => {
         if (!active) return
         setEvents(results)
@@ -468,7 +591,7 @@ function Events() {
           Loading events...
         </div>
       ) : hasLoadedFromApi && events.length > 0 ? (
-        <div className="mx-auto grid max-w-md gap-5 px-0 pb-10 sm:px-6 lg:max-w-6xl lg:grid-cols-3 lg:gap-8 lg:pb-20">
+        <div className={eventGridClass}>
           {events.map((event) => (
             <Link
               className="group block overflow-hidden rounded-[8px] border border-white/15 bg-black transition hover:-translate-y-1 hover:border-aan-bright"
@@ -496,7 +619,7 @@ function Events() {
               <div className="flex items-center justify-between px-5 py-4">
                 <span className="text-xs font-semibold text-white/70">{event.venue}</span>
                 <span className="rounded-full bg-white px-4 py-1.5 font-display text-[10px] font-black uppercase text-black transition group-hover:bg-aan-bright">
-                  Get Tickets
+                  {getEventPrimaryActionLabel(event)}
                 </span>
               </div>
             </Link>
@@ -531,10 +654,17 @@ function News() {
   return (
     <section id="news" className="bg-black px-6 py-12 sm:py-16 lg:py-20">
       <SectionHeading>News</SectionHeading>
-      <div className="mx-auto mt-24 grid max-w-[1100px] gap-28 sm:grid-cols-2 sm:gap-16 lg:grid-cols-4 lg:gap-10">
+      <div className="mx-auto mt-16 grid max-w-[1100px] gap-10 sm:grid-cols-2 lg:grid-cols-4">
         {news.map((item) => (
           <article className="text-left" key={item.title}>
-            <h3 className="font-display text-[18px] font-black leading-[1.08] text-white lg:text-[16px]">
+            <a className="group block overflow-hidden rounded-[8px] bg-neutral-900" href={item.href}>
+              <img
+                className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105"
+                src={item.image}
+                alt={item.imageAlt}
+              />
+            </a>
+            <h3 className="mt-5 font-display text-[18px] font-black leading-[1.08] text-white lg:text-[16px]">
               <a className="transition hover:text-aan-bright" href={item.href}>
                 {item.title}
               </a>
@@ -542,6 +672,60 @@ function News() {
             <p className="mt-5 text-[12px] leading-relaxed text-white/70">{item.excerpt}</p>
           </article>
         ))}
+      </div>
+    </section>
+  )
+}
+
+function Donate() {
+  return (
+    <section id="donate" className="bg-black px-6 py-14 sm:py-20 lg:py-24">
+      <div className="mx-auto max-w-[1080px]">
+        <SectionHeading>Donate</SectionHeading>
+        <div className="mt-14 grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch">
+          <div className="border-l-4 border-aan-bright pl-6">
+            <p className="font-display text-[17px] font-black uppercase leading-tight text-aan-bright sm:text-[22px]">
+              Support the future of arts in Africa
+            </p>
+            <div className="mt-6 space-y-5 text-sm leading-7 text-white/80 sm:text-base">
+              <p>
+                The Africa Arts Development Fund supports artists, cultural workers, and creative institutions across
+                the continent through funding, opportunities, and development programs.
+              </p>
+              <p>
+                Your donation helps sustain creative education, artist support, cultural exchange, and platforms that
+                connect African talent with wider audiences.
+              </p>
+            </div>
+            <a
+              className="mt-7 inline-flex items-center justify-center rounded-full border border-aan-bright px-7 py-3 font-display text-xs font-black uppercase tracking-[0.14em] text-aan-bright transition hover:bg-aan-bright hover:text-black"
+              href={aadFundUrl}
+              rel="noreferrer"
+              target="_blank"
+            >
+              Read more about AADF
+            </a>
+          </div>
+          <div className="flex flex-col justify-center rounded-[8px] border border-aan-bright bg-aan-footer px-7 py-9 text-center shadow-glow sm:px-10">
+            <p className="font-display text-[13px] font-semibold uppercase tracking-[0.24em] text-white/70">
+              Africa Arts Development Fund
+            </p>
+            <h3 className="mt-4 font-display text-4xl font-black uppercase leading-none text-white sm:text-5xl">
+              Donate to AAD Fund
+            </h3>
+            <p className="mx-auto mt-5 max-w-sm text-sm leading-6 text-white/75">
+              Continue to the secure Paystack donation page to make your contribution.
+            </p>
+            <a
+              className="mx-auto mt-8 inline-flex min-h-12 items-center justify-center rounded-full bg-aan-bright px-8 font-display text-sm font-black uppercase tracking-[0.12em] text-black transition hover:bg-white"
+              href={donatePaymentUrl}
+              rel="noreferrer"
+              target="_blank"
+            >
+              Donate Now
+            </a>
+          </div>
+        </div>
       </div>
     </section>
   )
@@ -562,7 +746,7 @@ function Footer() {
           <ul className="mt-3 space-y-1 text-[12px] uppercase leading-tight text-white">
             {footerMenu.map((item) => (
               <li key={item}>
-                <a className="hover:text-aan-bright" href="#">
+                <a className="hover:text-aan-bright" href={footerMenuLinks[item]}>
                   {item}
                 </a>
               </li>
@@ -635,6 +819,7 @@ function AANWebsitePage() {
       <Events />
       <AdinkraExperience />
       <News />
+      <Donate />
       <Footer />
     </main>
   )

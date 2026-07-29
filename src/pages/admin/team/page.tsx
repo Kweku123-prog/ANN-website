@@ -34,6 +34,7 @@ const PERMISSION_LABELS: Record<AdminPermission, string> = {
   "tickets:issue": "Issue tickets in person",
   "users:view": "View users",
   "catalog:manage": "Manage venues & categories",
+  "site:manage": "Manage public site content",
   "team:manage": "Manage team & roles",
   "organizers:review": "Review exhibitor applications",
 };
@@ -46,6 +47,7 @@ const ALL_PERMISSIONS: AdminPermission[] = [
   "tickets:issue",
   "users:view",
   "catalog:manage",
+  "site:manage",
   "team:manage",
   "organizers:review",
 ];

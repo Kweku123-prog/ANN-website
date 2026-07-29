@@ -20,6 +20,7 @@ import type {
   OrganizerApplicationStatus,
   PaymentMethod,
   SignupRange,
+  SiteContent,
   UsersDashboard,
 } from "../types/api";
 
@@ -89,15 +90,17 @@ export type DashboardFilters = {
 };
 
 export const publicApi = {
-  listEvents: (params?: { search?: string; category?: string; featured?: boolean }) =>
+  listEvents: (params?: { search?: string; category?: string; featured?: boolean; period?: "upcoming" | "past" }) =>
     request<{ events: EventItem[] }>(
       `/events${queryString({
         search: params?.search,
         category: params?.category,
         featured: params?.featured ? "true" : undefined,
+        period: params?.period,
       })}`
     ),
   getEvent: (id: string) => request<{ event: EventItem }>(`/events/${id}`),
+  getSiteContent: () => request<{ content: SiteContent }>("/site-content"),
   lookupOrders: (params: { email?: string; reference?: string }) =>
     request<{ orders: Order[] }>(
       `/orders/lookup${queryString({
@@ -205,6 +208,13 @@ export const adminApi = {
     request<void>(`/admin/events/${id}`, {
       token,
       method: "DELETE",
+    }),
+  getSiteContent: (token: string) => request<{ content: SiteContent }>("/admin/site-content", { token }),
+  updateSiteContent: (token: string, payload: Partial<SiteContent>) =>
+    request<{ content: SiteContent }>("/admin/site-content", {
+      token,
+      method: "PATCH",
+      body: JSON.stringify(payload),
     }),
   listEventApprovals: (token: string, status?: EventApprovalStatus) =>
     request<{ events: EventItem[] }>(

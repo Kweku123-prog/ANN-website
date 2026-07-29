@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { adminApi } from "../../api/client";
 import { useAdminAuth } from "../../context/AdminAuthContext";
 import { useToast } from "../../context/ToastContext";
-import type { AdminVenue, EventCategory, EventItem } from "../../types/api";
+import type { AdminVenue, EventAdmissionType, EventCategory, EventItem } from "../../types/api";
 
 type FormErrors = Record<string, string>;
 
@@ -69,6 +69,7 @@ type EventFormState = {
   title: string;
   category: string;
   status: EventItem["status"];
+  admissionType: EventAdmissionType;
   featured: boolean;
   city: string;
   venue: string;
@@ -77,6 +78,7 @@ type EventFormState = {
   time: string;
   doorsOpen: string;
   image: string;
+  landscapeImage: string;
   trailerVideo: string;
   gallery: string[];
   description: string;
@@ -92,6 +94,7 @@ const defaultState: EventFormState = {
   title: "",
   category: "",
   status: "draft",
+  admissionType: "ticket",
   featured: false,
   city: "",
   venue: "",
@@ -100,6 +103,7 @@ const defaultState: EventFormState = {
   time: "",
   doorsOpen: "",
   image: "",
+  landscapeImage: "",
   trailerVideo: "",
   gallery: [],
   description: "",
@@ -147,6 +151,7 @@ function toFormState(
     title: event.title,
     category: event.category,
     status: event.status,
+    admissionType: event.admissionType ?? "ticket",
     featured: event.featured,
     city: event.city,
     venue: event.venue,
@@ -155,6 +160,7 @@ function toFormState(
     time: event.time,
     doorsOpen: event.doorsOpen ?? "",
     image: event.image,
+    landscapeImage: event.landscapeImage ?? "",
     trailerVideo: event.trailerVideo ?? "",
     gallery: [...event.gallery],
     description: event.description,
@@ -344,6 +350,7 @@ export default function EventEditor({
               title: form.title,
               category: form.category,
               status: form.status,
+              admissionType: form.admissionType,
               featured: form.featured,
               city: form.city,
               venue: form.venue,
@@ -352,6 +359,7 @@ export default function EventEditor({
               time: form.time,
               doorsOpen: form.doorsOpen,
               image: form.image,
+              landscapeImage: form.landscapeImage,
               trailerVideo: form.trailerVideo,
               gallery: form.gallery,
               description: form.description,
@@ -381,6 +389,19 @@ export default function EventEditor({
                 value={form.image}
                 error={errors.image}
                 onChange={(url) => updateField("image", url)}
+              />
+            </section>
+
+            <section>
+              <h3 className="ego-eyebrow">Landscape event image</h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Used for the full-width homepage event slider. Upload a landscape image only.
+              </p>
+              <ImageUploadField
+                value={form.landscapeImage}
+                onChange={(url) => updateField("landscapeImage", url)}
+                previewAlt="Landscape event artwork"
+                requireLandscape
               />
             </section>
 
@@ -546,6 +567,23 @@ export default function EventEditor({
                     <option value="published">Published</option>
                     <option value="sold-out">Sold out</option>
                     <option value="completed">Completed</option>
+                  </select>
+                </label>
+
+                <label className="block">
+                  <span className="mb-1.5 block text-sm font-semibold text-foreground">Public action</span>
+                  <select
+                    value={form.admissionType}
+                    onChange={(inputEvent) =>
+                      setForm((current) => ({
+                        ...current,
+                        admissionType: inputEvent.target.value as EventAdmissionType,
+                      }))
+                    }
+                    className="ego-input"
+                  >
+                    <option value="ticket">Buy Tickets</option>
+                    <option value="registration">Register now</option>
                   </select>
                 </label>
 
@@ -1000,17 +1038,37 @@ function ImageUploadField({
   value,
   onChange,
   error: externalError,
+  previewAlt = "Screening cover",
+  requireLandscape = false,
 }: {
   value: string;
   onChange: (url: string) => void;
   error?: string;
+  previewAlt?: string;
+  requireLandscape?: boolean;
 }) {
   const { token } = useAdminAuth();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const pickFile = (file: File) => {
+  const readImageDimensions = (file: File) =>
+    new Promise<{ width: number; height: number }>((resolve, reject) => {
+      const objectUrl = URL.createObjectURL(file);
+      const image = new Image();
+
+      image.onload = () => {
+        resolve({ width: image.naturalWidth, height: image.naturalHeight });
+        URL.revokeObjectURL(objectUrl);
+      };
+      image.onerror = () => {
+        reject(new Error("Could not read image dimensions"));
+        URL.revokeObjectURL(objectUrl);
+      };
+      image.src = objectUrl;
+    });
+
+  const pickFile = async (file: File) => {
     if (!token) {
       setError("Your session has expired. Please sign in again.");
       return;
@@ -1025,6 +1083,19 @@ function ImageUploadField({
     }
 
     setError(null);
+    if (requireLandscape) {
+      try {
+        const dimensions = await readImageDimensions(file);
+        if (dimensions.width <= dimensions.height) {
+          setError("Upload a landscape image where width is greater than height.");
+          return;
+        }
+      } catch (dimensionError) {
+        setError(dimensionError instanceof Error ? dimensionError.message : "Could not read image dimensions");
+        return;
+      }
+    }
+
     setUploading(true);
     adminApi
       .uploadImage(token, file)
@@ -1055,7 +1126,7 @@ function ImageUploadField({
 
       {value ? (
         <div className="relative overflow-hidden rounded-xl border border-line bg-[#0b1220]">
-          <img src={value} alt="Screening cover" className="h-56 w-full object-cover" />
+          <img src={value} alt={previewAlt} className="h-56 w-full object-cover" />
           <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/70 to-transparent p-3">
             <span className="truncate text-xs text-white/80">{value}</span>
             <div className="flex gap-2">
@@ -1097,7 +1168,9 @@ function ImageUploadField({
                 <ImagePlus size={20} />
               </div>
               <span className="text-sm font-semibold text-foreground">Click to upload image</span>
-              <span className="text-xs text-muted-foreground">PNG, JPG, or WebP · up to 8 MB</span>
+              <span className="text-xs text-muted-foreground">
+                PNG, JPG, or WebP · up to 8 MB{requireLandscape ? " · landscape only" : ""}
+              </span>
             </>
           )}
         </button>

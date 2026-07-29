@@ -16,6 +16,7 @@ import AdminUsers from "../pages/admin/users/page";
 import AdminLogin from "../pages/admin/login/page";
 import AdminOrders from "../pages/admin/orders/page";
 import AdminScanner from "../pages/admin/scanner/page";
+import AdminSiteContent from "../pages/admin/site-content/page";
 import AANWebsite from "../pages/aan-site/page";
 import Checkout from "../pages/checkout/page";
 import EventDetail from "../pages/event-detail/page";
@@ -45,11 +46,19 @@ const routes: RouteObject[] = [
   },
   {
     path: "/screenings",
-    element: <Events />,
+    element: <Events period="upcoming" />,
+  },
+  {
+    path: "/events/upcoming",
+    element: <Events period="upcoming" />,
+  },
+  {
+    path: "/events/past",
+    element: <Events period="past" />,
   },
   {
     path: "/events",
-    element: <LegacyRedirect to="/screenings" />,
+    element: <LegacyRedirect to="/events/upcoming" />,
   },
   {
     path: "/screening/:id",
@@ -174,6 +183,10 @@ const routes: RouteObject[] = [
       {
         path: "catalog",
         element: <AdminCatalog />,
+      },
+      {
+        path: "site-content",
+        element: <AdminSiteContent />,
       },
       {
         path: "team",

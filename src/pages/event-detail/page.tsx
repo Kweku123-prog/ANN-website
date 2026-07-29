@@ -17,6 +17,7 @@ import Footer from "../../components/feature/Footer";
 import Navbar from "../../components/feature/Navbar";
 import { useCustomerAuth } from "../../context/CustomerAuthContext";
 import type { EventItem, RegistrationFormResponses } from "../../types/api";
+import { getEventAuthActionLabel } from "../../utils/eventLabels";
 import { formatCurrency, formatEventDate, formatRelativeDate } from "../../utils/format";
 import {
   emptyMasterclassRegistration,
@@ -431,7 +432,7 @@ export default function EventDetailPage() {
                     onClick={continueToCheckout}
                     className="mt-5 w-full rounded-full bg-aan-green px-5 py-4 font-display text-base font-black uppercase text-black hover:bg-aan-bright"
                   >
-                    {customer ? "Continue to checkout" : "Sign in to buy tickets"}
+                    {getEventAuthActionLabel(event, Boolean(customer))}
                   </button>
                 </div>
               </div>

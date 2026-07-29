@@ -2,9 +2,10 @@ import { CalendarDays, MapPin, Ticket, Volume2, VolumeX } from "lucide-react";
 import { useRef, useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import type { EventItem } from "../../types/api";
+import { getEventPrimaryActionLabel } from "../../utils/eventLabels";
 import { formatCurrency, formatEventDate } from "../../utils/format";
 
-export default function EventCard({ event }: { event: EventItem }) {
+export default function EventCard({ event, mode = "default" }: { event: EventItem; mode?: "default" | "past" }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
@@ -124,7 +125,7 @@ export default function EventCard({ event }: { event: EventItem }) {
           </div>
           <Link to={`/screening/${event.id}`} className="pill-button bg-aan-green text-black hover:bg-aan-bright">
             <Ticket size={16} />
-            Get tickets
+            {mode === "past" ? "View event" : getEventPrimaryActionLabel(event)}
           </Link>
         </div>
       </div>

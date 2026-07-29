@@ -8,6 +8,7 @@ import {
   ReceiptText,
   Search,
   ShieldCheck,
+  MonitorPlay,
   Tags,
   UserCheck,
   Users,
@@ -36,6 +37,7 @@ const navItems: Array<{
   },
   { to: "/admin/users", label: "Users", icon: Users, permission: "users:view" },
   { to: "/admin/catalog", label: "Venues & categories", icon: Tags, permission: "catalog:manage" },
+  { to: "/admin/site-content", label: "Site content", icon: MonitorPlay, permission: "site:manage" },
   {
     to: "/admin/exhibitor-applications",
     label: "Exhibitor applications",
@@ -69,6 +71,10 @@ const pageTitles: Record<string, { title: string; subtitle: string }> = {
   "/admin/catalog": {
     title: "Venues & categories",
     subtitle: "Manage reusable screening locations and customer-facing categories.",
+  },
+  "/admin/site-content": {
+    title: "Site content",
+    subtitle: "Upload and publish public AAN website media.",
   },
   "/admin/team": {
     title: "Team",

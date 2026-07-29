@@ -1,3 +1,4 @@
+/* global console, process */
 import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
@@ -11,6 +12,8 @@ if (!existsSync(indexFile)) {
 const routes = [
   "/screenings",
   "/events",
+  "/events/upcoming",
+  "/events/past",
   "/login",
   "/for-exhibitors",
   "/for-organizers",
@@ -28,6 +31,7 @@ const routes = [
   "/admin/scanner",
   "/admin/users",
   "/admin/catalog",
+  "/admin/site-content",
   "/admin/team",
   "/admin/exhibitor-applications",
   "/admin/organizer-applications",
