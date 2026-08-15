@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { publicApi } from '../../api/client'
-import type { EventItem, SiteVideoBand } from '../../types/api'
+import type { EventItem, SiteNewsItem, SiteVideoBand } from '../../types/api'
 import { getEventPrimaryActionLabel } from '../../utils/eventLabels'
+import { fallbackNews, newsDetailPath } from './newsData'
 
 type MenuItem = {
   label: string
@@ -15,14 +16,6 @@ type CtaTile = {
   lines: string[]
   href: string
   color: string
-}
-
-type NewsItem = {
-  title: string
-  excerpt: string
-  href: string
-  image: string
-  imageAlt: string
 }
 
 const ticketMarketplacePath = '/events/upcoming'
@@ -128,47 +121,6 @@ const ctaTiles: CtaTile[] = [
     lines: ['EXPLORE', 'AMAZING AFRICAN', 'TALENTS'],
     href: '#talents',
     color: '#d9ef00',
-  },
-]
-
-const news: NewsItem[] = [
-  {
-    title:
-      'Nollywood Legend Segun Arinze Arrives In Ghana Ahead Of The Black Star (The Teacher Of Africa) Stage Play',
-    excerpt:
-      'The Kotoka International Airport came alive yesterday as Nollywood veteran Segun Arinze arrived in...',
-    href: '#news-segun-arrives',
-    image: '/assets/news-segun-arrives.jpg',
-    imageAlt:
-      'Segun Arinze arriving in Ghana ahead of The Black Star stage play',
-  },
-  {
-    title:
-      'Segun Arinze Joins Andrew Tandoh-Adote to Star in The Black Star (The Teacher of Africa) Theatre Production',
-    excerpt:
-      "The spirit of Pan-Africanism is set to come alive on stage as two of Africa's finest actors prepare...",
-    href: '#news-segun-andrew',
-    image: '/assets/news-segun-andrew.jpeg',
-    imageAlt:
-      'Segun Arinze and Andrew Tandoh-Adote for The Black Star theatre production',
-  },
-  {
-    title:
-      "African Art Network's HONEYMOON HOTEL Delivers a Bold, Brilliant, Powerful Shift for Ghana's Theatre Industry",
-    excerpt:
-      'By Mustapha Yahaya Last weekend at the National Theatre, Accra, the curtains rose on one of the most...',
-    href: '#news-honeymoon',
-    image: '/assets/news-honeymoon.jpg',
-    imageAlt: 'Honeymoon Hotel theatre production cast on stage',
-  },
-  {
-    title:
-      "Shirley Frimpong-Manso Makes Her Theatre Debut with 'Honeymoon Hotel' - Courtesy African Art Network",
-    excerpt:
-      "Award-winning filmmaker and one of Africa's most celebrated storytellers, Shirley Frimpong-Manso, is...",
-    href: '#news-shirley',
-    image: '/assets/news-shirley.jpg',
-    imageAlt: 'Shirley Frimpong-Manso at the Honeymoon Hotel theatre debut',
   },
 ]
 
@@ -651,28 +603,79 @@ function AdinkraExperience() {
 }
 
 function News() {
+  const [items, setItems] = useState<SiteNewsItem[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+
+    void publicApi
+      .getSiteContent()
+      .then(({ content }) => {
+        if (active) setItems(content.news)
+      })
+      .catch(() => {
+        if (active) setItems(fallbackNews)
+      })
+      .finally(() => {
+        if (active) setIsLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const visibleNews = items.filter((item) => item.published)
+
+  if (!isLoading && visibleNews.length === 0) {
+    return null
+  }
+
   return (
     <section id="news" className="bg-black px-6 py-12 sm:py-16 lg:py-20">
       <SectionHeading>News</SectionHeading>
-      <div className="mx-auto mt-16 grid max-w-[1100px] gap-10 sm:grid-cols-2 lg:grid-cols-4">
-        {news.map((item) => (
-          <article className="text-left" key={item.title}>
-            <a className="group block overflow-hidden rounded-[8px] bg-neutral-900" href={item.href}>
-              <img
-                className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105"
-                src={item.image}
-                alt={item.imageAlt}
-              />
-            </a>
-            <h3 className="mt-5 font-display text-[18px] font-black leading-[1.08] text-white lg:text-[16px]">
-              <a className="transition hover:text-aan-bright" href={item.href}>
-                {item.title}
-              </a>
-            </h3>
-            <p className="mt-5 text-[12px] leading-relaxed text-white/70">{item.excerpt}</p>
-          </article>
-        ))}
-      </div>
+      {isLoading ? (
+        <div className="mx-auto mt-14 max-w-md text-center font-display text-sm font-semibold uppercase tracking-[0.24em] text-white/60">
+          Loading news...
+        </div>
+      ) : (
+        <div className="mx-auto mt-16 grid max-w-[1100px] gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          {visibleNews.map((item) => {
+            const detailPath = newsDetailPath(item.slug)
+            const preview = item.excerpt || item.body
+            return (
+              <article className="text-left" key={item.slug}>
+                <Link className="group block overflow-hidden rounded-[8px] bg-neutral-900" to={detailPath}>
+                  {item.image ? (
+                    <img
+                      className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105"
+                      src={item.image}
+                      alt={item.imageAlt || item.title}
+                    />
+                  ) : (
+                    <div className="flex aspect-[4/3] items-center justify-center bg-neutral-900 px-6 text-center font-display text-xs font-black uppercase tracking-[0.18em] text-white/50">
+                      African Art Network
+                    </div>
+                  )}
+                </Link>
+                <h3 className="mt-5 font-display text-[18px] font-black leading-[1.08] text-white lg:text-[16px]">
+                  <Link className="transition hover:text-aan-bright" to={detailPath}>
+                    {item.title}
+                  </Link>
+                </h3>
+                {preview ? <p className="mt-5 text-[12px] leading-relaxed text-white/70">{preview}</p> : null}
+                <Link
+                  className="mt-5 inline-flex min-h-10 items-center justify-center rounded-full border border-aan-bright px-5 font-display text-[11px] font-black uppercase tracking-[0.14em] text-aan-bright transition hover:bg-aan-bright hover:text-black"
+                  to={detailPath}
+                >
+                  Read more
+                </Link>
+              </article>
+            )
+          })}
+        </div>
+      )}
     </section>
   )
 }

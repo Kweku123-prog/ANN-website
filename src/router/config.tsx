@@ -22,6 +22,7 @@ import Checkout from "../pages/checkout/page";
 import EventDetail from "../pages/event-detail/page";
 import Events from "../pages/events/page";
 import ForOrganizers from "../pages/for-organizers/page";
+import NewsDetail from "../pages/news-detail/page";
 import CustomerLogin from "../pages/login/page";
 import OrderConfirmation from "../pages/order-confirmation/page";
 import OrganizerSignup from "../pages/organizer-signup/page";
@@ -43,6 +44,10 @@ const routes: RouteObject[] = [
   {
     path: "/",
     element: <AANWebsite />,
+  },
+  {
+    path: "/news/:slug",
+    element: <NewsDetail />,
   },
   {
     path: "/screenings",

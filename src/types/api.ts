@@ -72,8 +72,21 @@ export interface SiteVideoBand {
   embedUrl: string;
 }
 
+export interface SiteNewsItem {
+  title: string;
+  slug: string;
+  excerpt: string;
+  body: string;
+  image: string;
+  imageAlt: string;
+  author: string;
+  publishedAt: string;
+  published: boolean;
+}
+
 export interface SiteContent {
   videoBand: SiteVideoBand;
+  news: SiteNewsItem[];
   updatedAt: string | null;
 }
 

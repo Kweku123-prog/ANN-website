@@ -74,7 +74,7 @@ const pageTitles: Record<string, { title: string; subtitle: string }> = {
   },
   "/admin/site-content": {
     title: "Site content",
-    subtitle: "Upload and publish public AAN website media.",
+    subtitle: "Upload public website media and manage homepage news.",
   },
   "/admin/team": {
     title: "Team",
