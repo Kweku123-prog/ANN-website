@@ -18,6 +18,9 @@ import AdminOrders from "../pages/admin/orders/page";
 import AdminScanner from "../pages/admin/scanner/page";
 import AdminSiteContent from "../pages/admin/site-content/page";
 import AANWebsite from "../pages/aan-site/page";
+import AANContentPage from "../pages/aan-site/ContentPage";
+import AANContact from "../pages/aan-site/ContactPage";
+import AANDonate from "../pages/aan-site/DonatePage";
 import Checkout from "../pages/checkout/page";
 import EventDetail from "../pages/event-detail/page";
 import Events from "../pages/events/page";
@@ -48,6 +51,70 @@ const routes: RouteObject[] = [
   {
     path: "/news/:slug",
     element: <NewsDetail />,
+  },
+  {
+    path: "/about",
+    element: <AANContentPage path="/about" />,
+  },
+  {
+    path: "/about/team",
+    element: <AANContentPage path="/about/team" />,
+  },
+  {
+    path: "/projects",
+    element: <AANContentPage path="/projects" />,
+  },
+  {
+    path: "/projects/aan-productions",
+    element: <AANContentPage path="/projects/aan-productions" />,
+  },
+  {
+    path: "/projects/aan-educ8",
+    element: <AANContentPage path="/projects/aan-educ8" />,
+  },
+  {
+    path: "/projects/talent-africa",
+    element: <AANContentPage path="/projects/talent-africa" />,
+  },
+  {
+    path: "/projects/adinkra-experience",
+    element: <AANContentPage path="/projects/adinkra-experience" />,
+  },
+  {
+    path: "/projects/sankofa-episode",
+    element: <AANContentPage path="/projects/sankofa-episode" />,
+  },
+  {
+    path: "/projects/aecinemax",
+    element: <AANContentPage path="/projects/aecinemax" />,
+  },
+  {
+    path: "/projects/aad-fund",
+    element: <AANContentPage path="/projects/aad-fund" />,
+  },
+  {
+    path: "/join",
+    element: <AANContentPage path="/join" />,
+  },
+  {
+    path: "/join/partners",
+    element: <AANContentPage path="/join/partners" />,
+  },
+  {
+    path: "/join/volunteers",
+    element: <AANContentPage path="/join/volunteers" />,
+  },
+  {
+    path: "/join/members",
+    element: <AANContentPage path="/join/members" />,
+  },
+  {
+    path: "/contact",
+    element: <AANContact />,
+  },
+  {
+    path: "/donate",
+    element: <AANDonate />,
   },
   {
     path: "/screenings",
